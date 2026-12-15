@@ -5,6 +5,7 @@ import { AdminLogin } from "./pages/auth/AdminLogin";
 import { ShopLogin } from "./pages/auth/ShopLogin";
 import { AdminCustomers, AdminDashboard, AdminReports, AdminRewards, AdminSettings, AdminShopDetail, AdminShopForm, AdminShops, AdminTransactions } from "./pages/admin/AdminPages";
 import { ShopCards, ShopCustomers, ShopDashboard, ShopOfferCreate, ShopOfferDetail, ShopOffers, ShopProfile, ShopRedemptions, ShopReports, ShopScan, ShopSettings, ShopTransactions } from "./pages/shop/ShopPages";
+import { LandingPage } from "./pages/LandingPage";
 
 const adminItems = [
   { to: "/admin/dashboard", label: "Dashboard" },
@@ -32,7 +33,7 @@ const shopItems = [
 export function App() {
   return (
     <Routes>
-      <Route path="/" element={<Navigate to="/admin/login" replace />} />
+      <Route path="/" element={<LandingPage />} />
       <Route path="/admin/login" element={<AdminLogin />} />
       <Route path="/shop/login" element={<ShopLogin />} />
       <Route element={<ProtectedRoute roles={["super_admin"]} login="/admin/login" />}>
