@@ -1,0 +1,28 @@
+node_modules/
+dist/
+build/
+coverage/
+.env
+.env.local
+*.log
+uploads/
+.DS_Store
+.idea/
+.vscode/
+*.iml
+
+# Flutter
+mobile/.dart_tool/
+mobile/.flutter-plugins
+mobile/.flutter-plugins-dependencies
+mobile/.packages
+mobile/build/
+mobile/.idea/
+mobile/android/.gradle/
+mobile/ios/Pods/
+mobile/ios/.symlinks/
+mobile/*.iml
+
+# Local data
+mongo-data/
+backend/uploads/

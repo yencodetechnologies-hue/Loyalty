@@ -1,0 +1,83 @@
+import axios from "axios";
+
+const ACCESS_KEY = "lr_access";
+const REFRESH_KEY = "lr_refresh";
+const USER_KEY = "lr_user";
+
+export const api = axios.create({
+  baseURL: import.meta.env.VITE_API_URL || "/api",
+});
+
+export function getAccessToken() {
+  return sessionStorage.getItem(ACCESS_KEY);
+}
+
+export function getStoredUser() {
+  const raw = sessionStorage.getItem(USER_KEY);
+  return raw ? JSON.parse(raw) : null;
+}
+
+export function setSession(data: { accessToken: string; refreshToken: string; user: unknown }) {
+  sessionStorage.setItem(ACCESS_KEY, data.accessToken);
+  sessionStorage.setItem(REFRESH_KEY, data.refreshToken);
+  sessionStorage.setItem(USER_KEY, JSON.stringify(data.user));
+}
+
+export function clearSession() {
+  sessionStorage.removeItem(ACCESS_KEY);
+  sessionStorage.removeItem(REFRESH_KEY);
+  sessionStorage.removeItem(USER_KEY);
+}
+
+api.interceptors.request.use((config) => {
+  const token = getAccessToken();
+  if (token) config.headers.Authorization = `Bearer ${token}`;
+  return config;
+});
+
+let refreshing: Promise<string | null> | null = null;
+
+api.interceptors.response.use(
+  (response) => response,
+  async (error) => {
+    const original = error.config;
+    if (error.response?.status !== 401 || original._retry) throw error;
+    const refreshToken = sessionStorage.getItem(REFRESH_KEY);
+    if (!refreshToken) throw error;
+    original._retry = true;
+    refreshing ??= api
+      .post("/auth/refresh-token", { refreshToken })
+      .then((res) => {
+        const data = res.data.data;
+        sessionStorage.setItem(ACCESS_KEY, data.accessToken);
+        sessionStorage.setItem(REFRESH_KEY, data.refreshToken);
+        return data.accessToken as string;
+      })
+      .catch(() => {
+        clearSession();
+        return null;
+      })
+      .finally(() => {
+        refreshing = null;
+      });
+    const token = await refreshing;
+    if (!token) throw error;
+    original.headers.Authorization = `Bearer ${token}`;
+    return api(original);
+  }
+);
+
+export function apiError(error: unknown) {
+  const err = error as { response?: { data?: { error?: { message?: string } } }; message?: string };
+  return err.response?.data?.error?.message || err.message || "Something went wrong";
+}
+
+export async function downloadExport(path: string, filename: string) {
+  const response = await api.get(path, { responseType: "blob" });
+  const url = URL.createObjectURL(response.data);
+  const link = document.createElement("a");
+  link.href = url;
+  link.download = filename;
+  link.click();
+  URL.revokeObjectURL(url);
+}

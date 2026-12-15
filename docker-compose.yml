@@ -1,0 +1,59 @@
+services:
+  mongo:
+    image: mongo:7
+    container_name: loyalty-mongo
+    restart: unless-stopped
+    command: ["--replSet", "rs0", "--bind_ip_all", "--port", "27017"]
+    ports:
+      - "27018:27017"
+    volumes:
+      - loyalty_mongo_data:/data/db
+    healthcheck:
+      test: ["CMD", "mongosh", "--quiet", "--eval", "db.adminCommand('ping').ok"]
+      interval: 5s
+      timeout: 5s
+      retries: 20
+      start_period: 10s
+
+  mongo-init:
+    image: mongo:7
+    container_name: loyalty-mongo-init
+    depends_on:
+      mongo:
+        condition: service_healthy
+    restart: "no"
+    entrypoint:
+      - bash
+      - -c
+      - |
+        mongosh --host mongo:27017 --quiet --eval '
+          try {
+            rs.status();
+            print("replica set already initialized");
+          } catch (e) {
+            rs.initiate({_id: "rs0", members: [{_id: 0, host: "localhost:27017"}]});
+            print("replica set initiated");
+          }
+        '
+
+  backend:
+    profiles: ["full"]
+    build: ./backend
+    container_name: loyalty-backend
+    restart: unless-stopped
+    depends_on:
+      mongo:
+        condition: service_healthy
+    env_file:
+      - ./backend/.env
+    environment:
+      MONGODB_URI: mongodb://mongo:27017/loyalty?directConnection=true
+      PORT: "4000"
+    ports:
+      - "4000:4000"
+    volumes:
+      - loyalty_uploads:/app/uploads
+
+volumes:
+  loyalty_mongo_data:
+  loyalty_uploads:

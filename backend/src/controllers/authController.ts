@@ -1,0 +1,139 @@
+import { Request, Response } from "express";
+import bcrypt from "bcryptjs";
+import { User } from "../models/User";
+import { Shop } from "../models/Shop";
+import { badRequest, unauthorized, conflict } from "../utils/errors";
+import { normalizeMobile, sha256 } from "../utils/crypto";
+import { createOtp, verifyOtp } from "../services/otp";
+import { authPayload } from "../services/authResponse";
+import { rotateRefreshToken, revokeRefreshToken } from "../services/tokens";
+import { writeAudit } from "../services/audit";
+
+export async function adminLogin(req: Request, res: Response) {
+  const { email, password } = req.body;
+  const user = await User.findOne({ email: String(email).toLowerCase(), role: "super_admin" });
+  if (!user?.passwordHash || !(await bcrypt.compare(password, user.passwordHash))) {
+    throw unauthorized("Invalid email or password");
+  }
+  if (user.status !== "active") throw unauthorized("Account is inactive");
+  await writeAudit(req, "auth.admin.login", "User", String(user._id));
+  res.json({ success: true, data: await authPayload(user) });
+}
+
+export async function shopLogin(req: Request, res: Response) {
+  const identifier = String(req.body.identifier).trim();
+  const password = String(req.body.password);
+  const mobile = normalizeMobile(identifier);
+  const user = await User.findOne({
+    role: { $in: ["shop_owner", "shop_staff"] },
+    $or: [{ email: identifier.toLowerCase() }, { mobile }],
+  });
+  if (!user?.passwordHash || !(await bcrypt.compare(password, user.passwordHash))) {
+    throw unauthorized("Invalid credentials");
+  }
+  if (user.status !== "active") throw unauthorized("Account is inactive");
+  const shop = user.shopId ? await Shop.findById(user.shopId) : null;
+  if (!shop || shop.status !== "active") throw unauthorized("Shop is not active");
+  await writeAudit(req, "auth.shop.login", "User", String(user._id), {}, String(shop._id));
+  res.json({ success: true, data: await authPayload(user) });
+}
+
+export async function customerRegister(req: Request, res: Response) {
+  const mobile = normalizeMobile(req.body.mobile);
+  const existing = await User.findOne({ mobile, role: "customer" });
+  if (existing) throw conflict("An account already exists for this mobile number");
+  if (req.body.email) {
+    const emailTaken = await User.findOne({ email: String(req.body.email).toLowerCase() });
+    if (emailTaken) throw conflict("Email is already in use");
+  }
+  const user = await User.create({
+    name: req.body.fullName,
+    mobile,
+    email: req.body.email || undefined,
+    passwordHash: req.body.password ? await bcrypt.hash(req.body.password, 10) : undefined,
+    role: "customer",
+    status: "pending",
+    mobileVerified: false,
+    profileImage: req.file ? `/uploads/${req.file.filename}` : undefined,
+  });
+  const otp = await createOtp(mobile, "register", String(user._id));
+  res.status(201).json({ success: true, data: { userId: String(user._id), ...otp } });
+}
+
+export async function sendCustomerOtp(req: Request, res: Response) {
+  const mobile = normalizeMobile(req.body.mobile);
+  const purpose = req.body.purpose as "login" | "register" | "change_mobile";
+  if (purpose === "login") {
+    const user = await User.findOne({ mobile, role: "customer" });
+    if (!user) throw badRequest("No customer account exists for this mobile number");
+    if (user.status === "inactive") throw unauthorized("Account is inactive");
+  }
+  if (purpose === "register") {
+    const user = await User.findOne({ mobile, role: "customer", status: "pending" });
+    if (!user) throw badRequest("Start registration before requesting a registration OTP");
+  }
+  const otp = await createOtp(mobile, purpose);
+  res.json({ success: true, data: otp });
+}
+
+export async function verifyCustomerOtp(req: Request, res: Response) {
+  const mobile = normalizeMobile(req.body.mobile);
+  const purpose = req.body.purpose as "login" | "register" | "change_mobile";
+  await verifyOtp(mobile, purpose, String(req.body.otp));
+  const user = await User.findOne({ mobile, role: "customer" });
+  if (!user) throw badRequest("Customer account not found");
+  if (purpose === "register" || !user.mobileVerified) {
+    user.mobileVerified = true;
+    if (user.status === "pending") user.status = "active";
+    await user.save();
+  }
+  if (user.status === "inactive") throw unauthorized("Account is inactive");
+  await writeAudit(req, "auth.customer.otp", "User", String(user._id));
+  res.json({ success: true, data: await authPayload(user) });
+}
+
+export async function refreshToken(req: Request, res: Response) {
+  const rotated = await rotateRefreshToken(req.body.refreshToken);
+  res.json({
+    success: true,
+    data: {
+      accessToken: rotated.accessToken,
+      refreshToken: rotated.refreshToken,
+      user: {
+        id: String(rotated.user._id),
+        name: rotated.user.name,
+        role: rotated.user.role,
+        shopId: rotated.user.shopId ? String(rotated.user.shopId) : undefined,
+      },
+    },
+  });
+}
+
+export async function logout(req: Request, res: Response) {
+  if (req.auth) await revokeRefreshToken(req.auth.id, req.body.refreshToken);
+  res.json({ success: true, data: { loggedOut: true } });
+}
+
+export async function acceptInvite(req: Request, res: Response) {
+  const hash = sha256(req.body.token);
+  const user = await User.findOne({ inviteTokenHash: hash, role: "shop_owner" });
+  if (!user || !user.inviteExpiresAt || user.inviteExpiresAt.getTime() < Date.now()) {
+    throw badRequest("Invitation is invalid or expired");
+  }
+  user.passwordHash = await bcrypt.hash(req.body.password, 10);
+  user.inviteTokenHash = undefined;
+  user.inviteExpiresAt = undefined;
+  user.status = "active";
+  await user.save();
+  res.json({ success: true, data: await authPayload(user) });
+}
+
+export async function customerPasswordLogin(req: Request, res: Response) {
+  const mobile = normalizeMobile(req.body.mobile);
+  const user = await User.findOne({ mobile, role: "customer" });
+  if (!user?.passwordHash || !(await bcrypt.compare(req.body.password, user.passwordHash))) {
+    throw unauthorized("Invalid credentials");
+  }
+  if (user.status !== "active") throw unauthorized("Account is not active");
+  res.json({ success: true, data: await authPayload(user) });
+}

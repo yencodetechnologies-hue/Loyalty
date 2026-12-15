@@ -1,0 +1,146 @@
+import { Router } from "express";
+import rateLimit from "express-rate-limit";
+import { authenticate, authorize, requireShopScope } from "../middleware/auth";
+import { validate } from "../middleware/validate";
+import { upload } from "../middleware/upload";
+import { asyncHandler } from "../utils/asyncHandler";
+import * as auth from "../controllers/authController";
+import * as admin from "../controllers/adminController";
+import * as shop from "../controllers/shopController";
+import * as customer from "../controllers/customerController";
+import * as loyalty from "../controllers/loyaltyController";
+import * as schemas from "../validators/schemas";
+import { env } from "../config/env";
+
+const router = Router();
+
+const authLimiter = rateLimit({
+  windowMs: 15 * 60 * 1000,
+  max: env.isTest ? 1000 : 40,
+  standardHeaders: true,
+  legacyHeaders: false,
+  message: { success: false, error: { message: "Too many requests", code: "RATE_LIMIT" } },
+});
+
+const otpLimiter = rateLimit({
+  windowMs: 15 * 60 * 1000,
+  max: env.isTest ? 1000 : 12,
+  standardHeaders: true,
+  legacyHeaders: false,
+  message: { success: false, error: { message: "Too many OTP requests", code: "RATE_LIMIT" } },
+});
+
+router.post("/auth/admin/login", authLimiter, validate(schemas.adminLoginSchema), asyncHandler(auth.adminLogin));
+router.post("/auth/shop/login", authLimiter, validate(schemas.shopLoginSchema), asyncHandler(auth.shopLogin));
+router.post("/auth/shop/accept-invite", authLimiter, validate(schemas.acceptInviteSchema), asyncHandler(auth.acceptInvite));
+router.post("/auth/customer/register", otpLimiter, upload.single("profilePicture"), validate(schemas.registerCustomerSchema), asyncHandler(auth.customerRegister));
+router.post("/auth/customer/send-otp", otpLimiter, validate(schemas.sendOtpSchema), asyncHandler(auth.sendCustomerOtp));
+router.post("/auth/customer/verify-otp", authLimiter, validate(schemas.verifyOtpSchema), asyncHandler(auth.verifyCustomerOtp));
+router.post("/auth/customer/login-password", authLimiter, asyncHandler(auth.customerPasswordLogin));
+router.post("/auth/refresh-token", validate(schemas.refreshSchema), asyncHandler(auth.refreshToken));
+router.post("/auth/logout", authenticate, validate(schemas.logoutSchema), asyncHandler(auth.logout));
+
+const adminRouter = Router();
+adminRouter.use(authenticate, authorize("super_admin"));
+adminRouter.get("/dashboard", asyncHandler(admin.dashboard));
+adminRouter.get("/shops", asyncHandler(admin.listShops));
+adminRouter.post("/shops", upload.single("logo"), validate(schemas.shopCreateSchema), asyncHandler(admin.createShop));
+adminRouter.get("/shops/:id", asyncHandler(admin.getShop));
+adminRouter.put("/shops/:id", upload.single("logo"), validate(schemas.shopUpdateSchema), asyncHandler(admin.updateShop));
+adminRouter.delete("/shops/:id", asyncHandler(admin.deleteShop));
+adminRouter.post("/shops/:id/approve", asyncHandler(admin.approveShop));
+adminRouter.post("/shops/:id/reject", validate(schemas.rejectSchema), asyncHandler(admin.rejectShop));
+adminRouter.get("/owners", asyncHandler(admin.listOwners));
+adminRouter.get("/customers", asyncHandler(admin.listCustomers));
+adminRouter.put("/customers/:id", validate(schemas.customerUpdateSchema), asyncHandler(admin.updateCustomer));
+adminRouter.get("/transactions", asyncHandler(admin.listTransactions));
+adminRouter.get("/qr-activity", asyncHandler(admin.qrActivity));
+adminRouter.get("/rewards", asyncHandler(admin.listRewards));
+adminRouter.get("/redemptions", asyncHandler(admin.listRedemptions));
+adminRouter.get("/reports", asyncHandler(admin.reports));
+adminRouter.get("/reports/export", asyncHandler(admin.exportReports));
+adminRouter.get("/settings", asyncHandler(admin.getSettings));
+adminRouter.put("/settings", validate(schemas.settingsSchema), asyncHandler(admin.updateSettings));
+adminRouter.get("/plans", asyncHandler(admin.listPlans));
+adminRouter.post("/plans", validate(schemas.planSchema), asyncHandler(admin.createPlan));
+adminRouter.put("/plans/:id", validate(schemas.planSchema.partial()), asyncHandler(admin.updatePlan));
+adminRouter.get("/audit-logs", asyncHandler(admin.auditLogs));
+router.use("/admin", adminRouter);
+
+const shopRouter = Router();
+shopRouter.use(authenticate, authorize("shop_owner", "shop_staff"), requireShopScope);
+shopRouter.get("/dashboard", asyncHandler(shop.dashboard));
+shopRouter.get("/profile", asyncHandler(shop.getProfile));
+shopRouter.put("/profile", validate(schemas.shopProfileSchema), asyncHandler(shop.updateProfile));
+shopRouter.post("/logo", upload.single("logo"), asyncHandler(shop.uploadLogo));
+shopRouter.get("/offers", asyncHandler(shop.listOffers));
+shopRouter.post("/offers", upload.single("image"), validate(schemas.offerSchema), asyncHandler(shop.createOffer));
+shopRouter.get("/offers/:id", asyncHandler(shop.getOffer));
+shopRouter.put("/offers/:id", upload.single("image"), validate(schemas.offerUpdateSchema), asyncHandler(shop.updateOffer));
+shopRouter.delete("/offers/:id", asyncHandler(shop.deleteOffer));
+shopRouter.post("/offers/:id/image", upload.single("image"), asyncHandler(shop.uploadOfferImage));
+shopRouter.get("/customers", asyncHandler(shop.listCustomers));
+shopRouter.get("/loyalty-cards", asyncHandler(shop.listCards));
+shopRouter.post("/loyalty-cards/:id/adjust", authorize("shop_owner"), validate(schemas.adjustSchema), asyncHandler(shop.adjustCard));
+shopRouter.get("/transactions", asyncHandler(shop.listTransactions));
+shopRouter.get("/redemptions", asyncHandler(shop.listRedemptions));
+shopRouter.get("/reports", asyncHandler(shop.reports));
+shopRouter.get("/reports/export", asyncHandler(shop.exportReports));
+shopRouter.get("/qr-activity", asyncHandler(shop.qrActivity));
+shopRouter.get("/staff", asyncHandler(shop.listStaff));
+shopRouter.post("/staff", validate(schemas.staffSchema), asyncHandler(shop.createStaff));
+shopRouter.get("/settings", asyncHandler(shop.getSettings));
+shopRouter.put("/settings", validate(schemas.shopProfileSchema), asyncHandler(shop.updateProfile));
+router.use("/shop", shopRouter);
+
+router.post("/qr/generate", authenticate, authorize("customer"), asyncHandler(loyalty.generate));
+router.post(
+  "/qr/verify",
+  authenticate,
+  authorize("shop_owner", "shop_staff"),
+  requireShopScope,
+  validate(schemas.qrVerifySchema),
+  asyncHandler(loyalty.verify)
+);
+router.post(
+  "/loyalty/award-stamp",
+  authenticate,
+  authorize("shop_owner", "shop_staff"),
+  requireShopScope,
+  validate(schemas.awardSchema),
+  asyncHandler(loyalty.award)
+);
+router.post(
+  "/loyalty/redeem-reward",
+  authenticate,
+  authorize("shop_owner", "shop_staff"),
+  requireShopScope,
+  validate(schemas.redeemSchema),
+  asyncHandler(loyalty.redeem)
+);
+router.get("/loyalty/my-cards", authenticate, authorize("customer"), asyncHandler(customer.myCards));
+router.get("/loyalty/my-cards/:id", authenticate, authorize("customer"), asyncHandler(customer.cardHistory));
+router.get("/loyalty/history", authenticate, authorize("customer"), asyncHandler(customer.history));
+router.get("/loyalty/my-rewards", authenticate, authorize("customer"), asyncHandler(customer.myRewards));
+
+const customerRouter = Router();
+customerRouter.use(authenticate, authorize("customer"));
+customerRouter.get("/home", asyncHandler(customer.home));
+customerRouter.get("/shops", asyncHandler(customer.listShops));
+customerRouter.get("/shops/:id", asyncHandler(customer.getShop));
+customerRouter.get("/profile", asyncHandler(customer.getProfile));
+customerRouter.put("/profile", upload.single("profilePicture"), validate(schemas.profileSchema), asyncHandler(customer.updateProfile));
+customerRouter.put("/settings", validate(schemas.customerSettingsSchema), asyncHandler(customer.updateSettings));
+customerRouter.post("/mobile/send-otp", otpLimiter, validate(schemas.changeMobileSchema), asyncHandler(customer.sendChangeMobileOtp));
+customerRouter.post("/mobile/verify", validate(schemas.changeMobileVerifySchema), asyncHandler(customer.verifyChangeMobile));
+customerRouter.post("/delete-request", asyncHandler(customer.requestDeletion));
+customerRouter.post("/device-token", validate(schemas.deviceTokenSchema), asyncHandler(customer.saveDeviceToken));
+customerRouter.get("/notifications", asyncHandler(customer.listNotifications));
+customerRouter.post("/notifications/:id/read", asyncHandler(customer.markNotificationRead));
+router.use("/customer", customerRouter);
+
+router.get("/health", (_req, res) => {
+  res.json({ success: true, data: { status: "ok" } });
+});
+
+export default router;

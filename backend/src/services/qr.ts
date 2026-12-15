@@ -1,0 +1,112 @@
+import { QrSession } from "../models/QrSession";
+import { User } from "../models/User";
+import { Shop } from "../models/Shop";
+import { Offer } from "../models/Offer";
+import { LoyaltyCard } from "../models/LoyaltyCard";
+import { Reward } from "../models/Reward";
+import { env } from "../config/env";
+import { randomId, maskMobile } from "../utils/crypto";
+import { badRequest, forbidden, notFound, unauthorized } from "../utils/errors";
+import { signQrToken, signScanTicket, verifyQrToken } from "./tokens";
+import { AdminSettings } from "../models/AdminSettings";
+import { writeAudit } from "./audit";
+import { Request } from "express";
+
+export async function generateQr(customerId: string) {
+  const customer = await User.findById(customerId);
+  if (!customer || customer.role !== "customer") throw forbidden("Only customers can generate a QR code");
+  if (customer.status !== "active") throw forbidden("Customer account is not active");
+
+  const settings = await AdminSettings.findOne({ key: "platform" });
+  const ttl = settings?.qrTtlSeconds || env.qrTtlSeconds;
+  const jti = randomId();
+  const expiresAt = new Date(Date.now() + ttl * 1000);
+  await QrSession.create({ jti, customerId, expiresAt, consumed: false });
+  const token = signQrToken(customerId, jti, ttl);
+  return { token, expiresAt, expiresIn: ttl };
+}
+
+function offerIsLive(offer: { status: string; startDate: Date; expiryDate: Date }) {
+  const now = Date.now();
+  return offer.status === "active" && offer.startDate.getTime() <= now && offer.expiryDate.getTime() >= now;
+}
+
+export async function verifyQr(req: Request, token: string, shopId: string) {
+  let decoded: { cid: string; jti: string };
+  try {
+    decoded = verifyQrToken(token);
+  } catch {
+    throw unauthorized("QR code is invalid or expired");
+  }
+
+  const session = await QrSession.findOne({ jti: decoded.jti });
+  if (!session) throw unauthorized("QR session not found");
+  if (session.consumed) throw badRequest("QR code has already been used");
+  if (session.expiresAt.getTime() < Date.now()) throw unauthorized("QR code has expired");
+  if (String(session.customerId) !== decoded.cid) throw unauthorized("QR code is invalid");
+
+  const customer = await User.findById(session.customerId);
+  if (!customer || customer.role !== "customer" || customer.status !== "active") {
+    throw forbidden("Customer account is not active");
+  }
+  const shop = await Shop.findById(shopId);
+  if (!shop || shop.status !== "active") throw forbidden("Shop is not active");
+
+  const scanTicketJti = randomId();
+  session.consumed = true;
+  session.verifiedByShopId = shop._id;
+  session.verifiedAt = new Date();
+  session.scanTicketJti = scanTicketJti;
+  await session.save();
+
+  const offers = await Offer.find({ shopId: shop._id, status: "active" });
+  const liveOffers = offers.filter(offerIsLive);
+  const cards = await LoyaltyCard.find({ customerId: customer._id, shopId: shop._id });
+  const rewards = await Reward.find({ customerId: customer._id, shopId: shop._id, status: "available" });
+
+  const scanTicket = signScanTicket({
+    customerId: String(customer._id),
+    shopId: String(shop._id),
+    sessionId: String(session._id),
+    jti: scanTicketJti,
+  });
+
+  await writeAudit(req, "qr.verify", "QrSession", String(session._id), { customerId: String(customer._id) }, String(shop._id));
+
+  return {
+    scanTicket,
+    customer: {
+      id: String(customer._id),
+      name: customer.privacySettings?.showNameToShops === false ? "Customer" : customer.name,
+      mobile: maskMobile(customer.mobile ?? ""),
+    },
+    offers: liveOffers.map((offer) => {
+      const card = cards.find((item) => String(item.offerId) === String(offer._id));
+      const availableReward = rewards.find((item) => String(item.offerId) === String(offer._id));
+      const current = offer.rewardType === "spend" ? card?.spendProgress ?? 0 : card?.currentStamps ?? 0;
+      const required = offer.rewardType === "spend" ? offer.spendThreshold : offer.requiredStamps;
+      return {
+        id: String(offer._id),
+        title: offer.title,
+        rewardType: offer.rewardType,
+        rewardDescription: offer.rewardDescription,
+        required,
+        current,
+        remaining: Math.max(0, required - current),
+        cycle: card?.cycle ?? 1,
+        cardStatus: card?.status ?? "active",
+        rewardAvailable: Boolean(availableReward),
+        rewardId: availableReward ? String(availableReward._id) : null,
+        expiryDate: offer.expiryDate,
+      };
+    }),
+  };
+}
+
+export async function loadVerifiedSession(sessionId: string, shopId: string, ticketJti: string) {
+  const session = await QrSession.findById(sessionId);
+  if (!session || !session.consumed) throw badRequest("Scan session is not valid");
+  if (String(session.verifiedByShopId) !== String(shopId)) throw forbidden("Scan session belongs to another shop");
+  if (session.scanTicketJti !== ticketJti) throw unauthorized("Scan ticket is not valid");
+  return session;
+}

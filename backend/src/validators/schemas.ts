@@ -1,0 +1,200 @@
+import { z } from "zod";
+
+const objectId = z.string().regex(/^[a-fA-F0-9]{24}$/, "Invalid id");
+
+export const adminLoginSchema = z.object({
+  email: z.string().email(),
+  password: z.string().min(6),
+});
+
+export const shopLoginSchema = z.object({
+  identifier: z.string().min(3),
+  password: z.string().min(6),
+});
+
+export const refreshSchema = z.object({
+  refreshToken: z.string().min(10),
+});
+
+export const logoutSchema = z.object({
+  refreshToken: z.string().optional(),
+});
+
+export const registerCustomerSchema = z.object({
+  fullName: z.string().min(2).max(120),
+  mobile: z.string().min(8).max(16),
+  email: z.string().email().optional().or(z.literal("")),
+  password: z.string().min(6).optional(),
+});
+
+export const sendOtpSchema = z.object({
+  mobile: z.string().min(8).max(16),
+  purpose: z.enum(["login", "register", "change_mobile"]).default("login"),
+});
+
+export const verifyOtpSchema = z.object({
+  mobile: z.string().min(8).max(16),
+  otp: z.string().min(4).max(8),
+  purpose: z.enum(["login", "register", "change_mobile"]).default("login"),
+});
+
+export const acceptInviteSchema = z.object({
+  token: z.string().min(10),
+  password: z.string().min(8),
+});
+
+export const shopCreateSchema = z.object({
+  name: z.string().min(2).max(160),
+  ownerName: z.string().min(2),
+  mobile: z.string().min(8).max(16),
+  email: z.string().email(),
+  password: z.string().min(8).optional(),
+  category: z.string().min(2),
+  address: z.string().min(3),
+  city: z.string().min(2),
+  state: z.string().min(2),
+  country: z.string().min(2).default("India"),
+  description: z.string().max(2000).optional(),
+  status: z.enum(["active", "inactive", "pending"]).optional(),
+  logo: z.string().optional(),
+});
+
+export const shopUpdateSchema = shopCreateSchema.partial().extend({
+  status: z.enum(["active", "inactive", "pending", "rejected"]).optional(),
+});
+
+export const shopProfileSchema = z.object({
+  name: z.string().min(2).max(160).optional(),
+  ownerName: z.string().min(2).optional(),
+  mobile: z.string().min(8).max(16).optional(),
+  email: z.string().email().optional(),
+  category: z.string().min(2).optional(),
+  address: z.string().min(3).optional(),
+  city: z.string().min(2).optional(),
+  state: z.string().min(2).optional(),
+  country: z.string().min(2).optional(),
+  description: z.string().max(2000).optional(),
+  status: z.enum(["active", "inactive"]).optional(),
+  openingHours: z
+    .array(
+      z.object({
+        day: z.string(),
+        open: z.string(),
+        close: z.string(),
+        closed: z.boolean().default(false),
+      })
+    )
+    .optional(),
+});
+
+export const offerSchema = z.object({
+  title: z.string().min(2).max(160),
+  description: z.string().max(2000).optional().default(""),
+  rewardType: z.enum(["stamps", "spend"]).default("stamps"),
+  requiredStamps: z.coerce.number().int().min(1).max(100).default(5),
+  spendThreshold: z.coerce.number().min(0).default(0),
+  rewardDescription: z.string().min(2),
+  rewardQuantity: z.coerce.number().int().min(1).default(1),
+  startDate: z.coerce.date(),
+  expiryDate: z.coerce.date(),
+  maxRedemptions: z.coerce.number().int().min(1).optional(),
+  terms: z.string().optional().default(""),
+  status: z.enum(["draft", "active", "inactive"]).default("active"),
+  repeatable: z.boolean().optional().default(true),
+});
+
+export const offerUpdateSchema = offerSchema.partial();
+
+export const qrVerifySchema = z.object({
+  token: z.string().min(10),
+});
+
+export const awardSchema = z.object({
+  scanTicket: z.string().min(10),
+  offerId: objectId,
+  confirmed: z.boolean(),
+  purchaseAmount: z.coerce.number().optional(),
+  currentStamps: z.number().optional(),
+});
+
+export const redeemSchema = z.object({
+  scanTicket: z.string().min(10),
+  rewardId: objectId.optional(),
+  offerId: objectId.optional(),
+  confirmed: z.boolean(),
+});
+
+export const adjustSchema = z.object({
+  stamps: z.coerce.number().int().min(0),
+  reason: z.string().min(3).max(300),
+});
+
+export const settingsSchema = z.object({
+  brandName: z.string().min(2).optional(),
+  supportEmail: z.string().email().optional(),
+  supportPhone: z.string().optional(),
+  qrTtlSeconds: z.coerce.number().int().min(15).max(300).optional(),
+  maintenanceMode: z.boolean().optional(),
+  defaultCountry: z.string().optional(),
+});
+
+export const planSchema = z.object({
+  name: z.string().min(2),
+  description: z.string().optional().default(""),
+  priceMonthly: z.coerce.number().min(0).default(0),
+  currency: z.string().default("INR"),
+  features: z.array(z.string()).default([]),
+  active: z.boolean().default(true),
+});
+
+export const customerUpdateSchema = z.object({
+  name: z.string().min(2).optional(),
+  status: z.enum(["active", "inactive", "pending", "deletion_requested"]).optional(),
+  email: z.string().email().optional(),
+});
+
+export const profileSchema = z.object({
+  name: z.string().min(2).max(120).optional(),
+  email: z.string().email().optional().or(z.literal("")),
+});
+
+export const customerSettingsSchema = z.object({
+  notificationSettings: z
+    .object({
+      offers: z.boolean().optional(),
+      stamps: z.boolean().optional(),
+      rewards: z.boolean().optional(),
+      expiry: z.boolean().optional(),
+    })
+    .optional(),
+  privacySettings: z
+    .object({
+      showNameToShops: z.boolean().optional(),
+      marketing: z.boolean().optional(),
+    })
+    .optional(),
+});
+
+export const deviceTokenSchema = z.object({
+  token: z.string().min(8),
+});
+
+export const staffSchema = z.object({
+  name: z.string().min(2),
+  mobile: z.string().min(8),
+  email: z.string().email(),
+  password: z.string().min(8),
+});
+
+export const changeMobileSchema = z.object({
+  mobile: z.string().min(8).max(16),
+});
+
+export const changeMobileVerifySchema = z.object({
+  mobile: z.string().min(8).max(16),
+  otp: z.string().min(4).max(8),
+});
+
+export const rejectSchema = z.object({
+  reason: z.string().max(300).optional(),
+});

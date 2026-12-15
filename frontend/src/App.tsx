@@ -1,0 +1,70 @@
+import { Navigate, Route, Routes } from "react-router-dom";
+import { ProtectedRoute } from "./routes/ProtectedRoute";
+import { DashboardLayout } from "./layouts/DashboardLayout";
+import { AdminLogin } from "./pages/auth/AdminLogin";
+import { ShopLogin } from "./pages/auth/ShopLogin";
+import { AdminCustomers, AdminDashboard, AdminReports, AdminRewards, AdminSettings, AdminShopDetail, AdminShopForm, AdminShops, AdminTransactions } from "./pages/admin/AdminPages";
+import { ShopCards, ShopCustomers, ShopDashboard, ShopOfferCreate, ShopOfferDetail, ShopOffers, ShopProfile, ShopRedemptions, ShopReports, ShopScan, ShopSettings, ShopTransactions } from "./pages/shop/ShopPages";
+
+const adminItems = [
+  { to: "/admin/dashboard", label: "Dashboard" },
+  { to: "/admin/shops", label: "Shops" },
+  { to: "/admin/customers", label: "Customers" },
+  { to: "/admin/transactions", label: "Transactions" },
+  { to: "/admin/rewards", label: "Rewards" },
+  { to: "/admin/reports", label: "Reports" },
+  { to: "/admin/settings", label: "Settings" },
+];
+
+const shopItems = [
+  { to: "/shop/dashboard", label: "Dashboard" },
+  { to: "/shop/profile", label: "Profile" },
+  { to: "/shop/offers", label: "Offers" },
+  { to: "/shop/scan", label: "Scan QR" },
+  { to: "/shop/customers", label: "Customers" },
+  { to: "/shop/loyalty-cards", label: "Loyalty cards" },
+  { to: "/shop/transactions", label: "Transactions" },
+  { to: "/shop/redemptions", label: "Redemptions" },
+  { to: "/shop/reports", label: "Reports" },
+  { to: "/shop/settings", label: "Settings" },
+];
+
+export function App() {
+  return (
+    <Routes>
+      <Route path="/" element={<Navigate to="/admin/login" replace />} />
+      <Route path="/admin/login" element={<AdminLogin />} />
+      <Route path="/shop/login" element={<ShopLogin />} />
+      <Route element={<ProtectedRoute roles={["super_admin"]} login="/admin/login" />}>
+        <Route element={<DashboardLayout items={adminItems} home="/admin/dashboard" />}>
+          <Route path="/admin/dashboard" element={<AdminDashboard />} />
+          <Route path="/admin/shops" element={<AdminShops />} />
+          <Route path="/admin/shops/add" element={<AdminShopForm />} />
+          <Route path="/admin/shops/:id" element={<AdminShopDetail />} />
+          <Route path="/admin/customers" element={<AdminCustomers />} />
+          <Route path="/admin/transactions" element={<AdminTransactions />} />
+          <Route path="/admin/rewards" element={<AdminRewards />} />
+          <Route path="/admin/reports" element={<AdminReports />} />
+          <Route path="/admin/settings" element={<AdminSettings />} />
+        </Route>
+      </Route>
+      <Route element={<ProtectedRoute roles={["shop_owner", "shop_staff"]} login="/shop/login" />}>
+        <Route element={<DashboardLayout items={shopItems} home="/shop/dashboard" />}>
+          <Route path="/shop/dashboard" element={<ShopDashboard />} />
+          <Route path="/shop/profile" element={<ShopProfile />} />
+          <Route path="/shop/offers" element={<ShopOffers />} />
+          <Route path="/shop/offers/create" element={<ShopOfferCreate />} />
+          <Route path="/shop/offers/:id" element={<ShopOfferDetail />} />
+          <Route path="/shop/scan" element={<ShopScan />} />
+          <Route path="/shop/customers" element={<ShopCustomers />} />
+          <Route path="/shop/loyalty-cards" element={<ShopCards />} />
+          <Route path="/shop/transactions" element={<ShopTransactions />} />
+          <Route path="/shop/redemptions" element={<ShopRedemptions />} />
+          <Route path="/shop/reports" element={<ShopReports />} />
+          <Route path="/shop/settings" element={<ShopSettings />} />
+        </Route>
+      </Route>
+      <Route path="*" element={<Navigate to="/admin/login" replace />} />
+    </Routes>
+  );
+}

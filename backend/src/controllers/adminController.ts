@@ -1,0 +1,359 @@
+import { Request, Response } from "express";
+import bcrypt from "bcryptjs";
+import { Shop } from "../models/Shop";
+import { User } from "../models/User";
+import { Offer } from "../models/Offer";
+import { LoyaltyTransaction } from "../models/LoyaltyTransaction";
+import { Reward } from "../models/Reward";
+import { RewardRedemption } from "../models/RewardRedemption";
+import { QrSession } from "../models/QrSession";
+import { AdminSettings } from "../models/AdminSettings";
+import { SubscriptionPlan } from "../models/SubscriptionPlan";
+import { AuditLog } from "../models/AuditLog";
+import { LoyaltyCard } from "../models/LoyaltyCard";
+import { conflict, notFound, badRequest } from "../utils/errors";
+import { normalizeMobile, randomToken, sha256 } from "../utils/crypto";
+import { pageParams, pageResult } from "../utils/pagination";
+import { writeAudit } from "../services/audit";
+import { sendExport } from "../services/reports";
+import { publicUploadPath } from "../middleware/upload";
+
+function shopFilter(req: Request) {
+  const filter: Record<string, unknown> = {};
+  if (req.query.status) filter.status = req.query.status;
+  if (req.query.search) {
+    const search = String(req.query.search);
+    filter.$or = [
+      { name: { $regex: search, $options: "i" } },
+      { city: { $regex: search, $options: "i" } },
+      { ownerName: { $regex: search, $options: "i" } },
+      { email: { $regex: search, $options: "i" } },
+    ];
+  }
+  return filter;
+}
+
+export async function dashboard(_req: Request, res: Response) {
+  const [shops, customers, transactions, redemptions, activeOffers, pendingShops] = await Promise.all([
+    Shop.countDocuments(),
+    User.countDocuments({ role: "customer" }),
+    LoyaltyTransaction.countDocuments(),
+    RewardRedemption.countDocuments(),
+    Offer.countDocuments({ status: "active", expiryDate: { $gte: new Date() } }),
+    Shop.countDocuments({ status: "pending" }),
+  ]);
+  const recent = await LoyaltyTransaction.find().sort({ createdAt: -1 }).limit(8).populate("shopId", "name").populate("customerId", "name mobile");
+  res.json({
+    success: true,
+    data: { shops, customers, transactions, rewardsRedeemed: redemptions, activeOffers, pendingShops, recent },
+  });
+}
+
+export async function listShops(req: Request, res: Response) {
+  const { page, limit, skip } = pageParams(req);
+  const filter = shopFilter(req);
+  const [items, total] = await Promise.all([
+    Shop.find(filter).sort({ createdAt: -1 }).skip(skip).limit(limit),
+    Shop.countDocuments(filter),
+  ]);
+  res.json({ success: true, data: pageResult(items, total, page, limit) });
+}
+
+export async function getShop(req: Request, res: Response) {
+  const shop = await Shop.findById(req.params.id).populate("ownerId", "name email mobile status");
+  if (!shop) throw notFound("Shop not found");
+  const [offers, customers, transactions] = await Promise.all([
+    Offer.countDocuments({ shopId: shop._id }),
+    LoyaltyCard.distinct("customerId", { shopId: shop._id }),
+    LoyaltyTransaction.countDocuments({ shopId: shop._id }),
+  ]);
+  res.json({ success: true, data: { shop, stats: { offers, customers: customers.length, transactions } } });
+}
+
+export async function createShop(req: Request, res: Response) {
+  const mobile = normalizeMobile(req.body.mobile);
+  const email = String(req.body.email).toLowerCase();
+  if (await User.findOne({ email })) throw conflict("Email is already in use");
+  if (await User.findOne({ mobile, role: "shop_owner" })) throw conflict("A shop owner already uses this mobile number");
+
+  let inviteToken: string | undefined;
+  const owner = await User.create({
+    name: req.body.ownerName,
+    mobile,
+    email,
+    role: "shop_owner",
+    status: req.body.password ? "active" : "pending",
+    passwordHash: req.body.password ? await bcrypt.hash(req.body.password, 10) : undefined,
+    mobileVerified: true,
+  });
+
+  if (!req.body.password) {
+    inviteToken = randomToken(24);
+    owner.inviteTokenHash = sha256(inviteToken);
+    owner.inviteExpiresAt = new Date(Date.now() + 7 * 24 * 60 * 60 * 1000);
+    await owner.save();
+  }
+
+  const shop = await Shop.create({
+    name: req.body.name,
+    ownerName: req.body.ownerName,
+    ownerId: owner._id,
+    mobile,
+    email,
+    category: req.body.category,
+    address: req.body.address,
+    city: req.body.city,
+    state: req.body.state,
+    country: req.body.country || "India",
+    description: req.body.description || "",
+    status: req.body.status || "active",
+    logo: req.file ? publicUploadPath(req.file.filename) : req.body.logo,
+  });
+  owner.shopId = shop._id;
+  await owner.save();
+  await writeAudit(req, "admin.shop.create", "Shop", String(shop._id));
+  res.status(201).json({ success: true, data: { shop, inviteToken } });
+}
+
+export async function updateShop(req: Request, res: Response) {
+  const shop = await Shop.findById(req.params.id);
+  if (!shop) throw notFound("Shop not found");
+  const fields = ["name", "ownerName", "category", "address", "city", "state", "country", "description", "status", "logo"] as const;
+  for (const field of fields) {
+    if (req.body[field] !== undefined) (shop as unknown as Record<string, unknown>)[field] = req.body[field];
+  }
+  if (req.body.mobile) shop.mobile = normalizeMobile(req.body.mobile);
+  if (req.body.email) shop.email = String(req.body.email).toLowerCase();
+  if (req.file) shop.logo = publicUploadPath(req.file.filename);
+  await shop.save();
+  if (req.body.ownerName || req.body.email || req.body.password) {
+    const owner = await User.findById(shop.ownerId);
+    if (owner) {
+      if (req.body.ownerName) owner.name = req.body.ownerName;
+      if (req.body.email) owner.email = String(req.body.email).toLowerCase();
+      if (req.body.password) owner.passwordHash = await bcrypt.hash(req.body.password, 10);
+      await owner.save();
+    }
+  }
+  await writeAudit(req, "admin.shop.update", "Shop", String(shop._id));
+  res.json({ success: true, data: shop });
+}
+
+export async function deleteShop(req: Request, res: Response) {
+  const shop = await Shop.findById(req.params.id);
+  if (!shop) throw notFound("Shop not found");
+  shop.status = "inactive";
+  await shop.save();
+  await User.updateOne({ _id: shop.ownerId }, { status: "inactive" });
+  await writeAudit(req, "admin.shop.deactivate", "Shop", String(shop._id));
+  res.json({ success: true, data: shop });
+}
+
+export async function approveShop(req: Request, res: Response) {
+  const shop = await Shop.findById(req.params.id);
+  if (!shop) throw notFound("Shop not found");
+  shop.status = "active";
+  shop.rejectionReason = undefined;
+  await shop.save();
+  await writeAudit(req, "admin.shop.approve", "Shop", String(shop._id));
+  res.json({ success: true, data: shop });
+}
+
+export async function rejectShop(req: Request, res: Response) {
+  const shop = await Shop.findById(req.params.id);
+  if (!shop) throw notFound("Shop not found");
+  shop.status = "rejected";
+  shop.rejectionReason = req.body.reason || "Rejected by administrator";
+  await shop.save();
+  await writeAudit(req, "admin.shop.reject", "Shop", String(shop._id), { reason: shop.rejectionReason });
+  res.json({ success: true, data: shop });
+}
+
+export async function listOwners(req: Request, res: Response) {
+  const { page, limit, skip } = pageParams(req);
+  const filter = { role: "shop_owner" as const };
+  const [items, total] = await Promise.all([
+    User.find(filter).select("-passwordHash -refreshTokenHashes -inviteTokenHash").populate("shopId", "name status").sort({ createdAt: -1 }).skip(skip).limit(limit),
+    User.countDocuments(filter),
+  ]);
+  res.json({ success: true, data: pageResult(items, total, page, limit) });
+}
+
+export async function listCustomers(req: Request, res: Response) {
+  const { page, limit, skip } = pageParams(req);
+  const filter: Record<string, unknown> = { role: "customer" };
+  if (req.query.status) filter.status = req.query.status;
+  if (req.query.search) {
+    const search = String(req.query.search);
+    filter.$or = [{ name: { $regex: search, $options: "i" } }, { mobile: { $regex: search, $options: "i" } }];
+  }
+  const [items, total] = await Promise.all([
+    User.find(filter).select("-passwordHash -refreshTokenHashes").sort({ createdAt: -1 }).skip(skip).limit(limit),
+    User.countDocuments(filter),
+  ]);
+  res.json({ success: true, data: pageResult(items, total, page, limit) });
+}
+
+export async function updateCustomer(req: Request, res: Response) {
+  const user = await User.findOne({ _id: req.params.id, role: "customer" });
+  if (!user) throw notFound("Customer not found");
+  if (req.body.name) user.name = req.body.name;
+  if (req.body.status) user.status = req.body.status;
+  if (req.body.email) user.email = req.body.email;
+  await user.save();
+  await writeAudit(req, "admin.customer.update", "User", String(user._id));
+  res.json({ success: true, data: { id: user._id, name: user.name, status: user.status, email: user.email } });
+}
+
+function dateFilter(req: Request) {
+  const filter: Record<string, unknown> = {};
+  if (req.query.shopId) filter.shopId = req.query.shopId;
+  if (req.query.type) filter.type = req.query.type;
+  if (req.query.from || req.query.to) {
+    filter.createdAt = {
+      ...(req.query.from ? { $gte: new Date(String(req.query.from)) } : {}),
+      ...(req.query.to ? { $lte: new Date(String(req.query.to)) } : {}),
+    };
+  }
+  return filter;
+}
+
+export async function listTransactions(req: Request, res: Response) {
+  const { page, limit, skip } = pageParams(req);
+  const filter = dateFilter(req);
+  const [items, total] = await Promise.all([
+    LoyaltyTransaction.find(filter)
+      .sort({ createdAt: -1 })
+      .skip(skip)
+      .limit(limit)
+      .populate("shopId", "name")
+      .populate("customerId", "name mobile")
+      .populate("offerId", "title"),
+    LoyaltyTransaction.countDocuments(filter),
+  ]);
+  res.json({ success: true, data: pageResult(items, total, page, limit) });
+}
+
+export async function qrActivity(req: Request, res: Response) {
+  const { page, limit, skip } = pageParams(req);
+  const filter: Record<string, unknown> = {};
+  if (req.query.consumed === "true") filter.consumed = true;
+  const [items, total] = await Promise.all([
+    QrSession.find(filter).sort({ createdAt: -1 }).skip(skip).limit(limit).populate("customerId", "name mobile").populate("verifiedByShopId", "name"),
+    QrSession.countDocuments(filter),
+  ]);
+  res.json({ success: true, data: pageResult(items, total, page, limit) });
+}
+
+export async function listRewards(req: Request, res: Response) {
+  const { page, limit, skip } = pageParams(req);
+  const filter: Record<string, unknown> = {};
+  if (req.query.status) filter.status = req.query.status;
+  const [items, total] = await Promise.all([
+    Reward.find(filter).sort({ createdAt: -1 }).skip(skip).limit(limit).populate("shopId", "name").populate("customerId", "name mobile").populate("offerId", "title"),
+    Reward.countDocuments(filter),
+  ]);
+  res.json({ success: true, data: pageResult(items, total, page, limit) });
+}
+
+export async function listRedemptions(req: Request, res: Response) {
+  const { page, limit, skip } = pageParams(req);
+  const [items, total] = await Promise.all([
+    RewardRedemption.find().sort({ redeemedAt: -1 }).skip(skip).limit(limit).populate("shopId", "name").populate("customerId", "name mobile").populate("offerId", "title"),
+    RewardRedemption.countDocuments(),
+  ]);
+  res.json({ success: true, data: pageResult(items, total, page, limit) });
+}
+
+async function reportRows(type: string) {
+  if (type === "shops") {
+    const shops = await Shop.find().sort({ createdAt: -1 });
+    return shops.map((shop) => ({
+      name: shop.name,
+      owner: shop.ownerName,
+      city: shop.city,
+      status: shop.status,
+      category: shop.category,
+      createdAt: shop.createdAt.toISOString(),
+    }));
+  }
+  if (type === "customers") {
+    const customers = await User.find({ role: "customer" }).sort({ createdAt: -1 });
+    return customers.map((user) => ({
+      name: user.name,
+      mobile: user.mobile,
+      status: user.status,
+      createdAt: user.createdAt.toISOString(),
+    }));
+  }
+  if (type === "redemptions") {
+    const rows = await RewardRedemption.find().populate("shopId", "name").populate("customerId", "name mobile").sort({ redeemedAt: -1 });
+    return rows.map((row) => ({
+      shop: (row.shopId as unknown as { name?: string })?.name ?? "",
+      customer: (row.customerId as unknown as { name?: string })?.name ?? "",
+      mobile: (row.customerId as unknown as { mobile?: string })?.mobile ?? "",
+      redeemedAt: row.redeemedAt.toISOString(),
+      transactionId: row.transactionId,
+    }));
+  }
+  const rows = await LoyaltyTransaction.find().populate("shopId", "name").populate("customerId", "name mobile").populate("offerId", "title").sort({ createdAt: -1 }).limit(5000);
+  return rows.map((row) => ({
+    transactionId: row.transactionId,
+    type: row.type,
+    shop: (row.shopId as unknown as { name?: string })?.name ?? "",
+    customer: (row.customerId as unknown as { name?: string })?.name ?? "",
+    offer: (row.offerId as unknown as { title?: string })?.title ?? "",
+    stampsEarned: row.stampsEarned,
+    createdAt: row.createdAt.toISOString(),
+  }));
+}
+
+export async function reports(req: Request, res: Response) {
+  const type = String(req.query.type ?? "transactions");
+  const rows = await reportRows(type);
+  res.json({ success: true, data: { type, rows } });
+}
+
+export async function exportReports(req: Request, res: Response) {
+  const type = String(req.query.type ?? "transactions");
+  const format = String(req.query.format ?? "csv");
+  if (!["csv", "xlsx"].includes(format)) throw badRequest("format must be csv or xlsx");
+  const rows = await reportRows(type);
+  await sendExport(res, format, `${type}-report`, rows);
+}
+
+export async function getSettings(_req: Request, res: Response) {
+  const settings = await AdminSettings.findOne({ key: "platform" });
+  const plans = await SubscriptionPlan.find().sort({ priceMonthly: 1 });
+  res.json({ success: true, data: { settings, plans } });
+}
+
+export async function updateSettings(req: Request, res: Response) {
+  const settings = await AdminSettings.findOneAndUpdate({ key: "platform" }, { $set: req.body }, { new: true, upsert: true });
+  await writeAudit(req, "admin.settings.update", "AdminSettings", String(settings?._id));
+  res.json({ success: true, data: settings });
+}
+
+export async function listPlans(_req: Request, res: Response) {
+  res.json({ success: true, data: await SubscriptionPlan.find().sort({ priceMonthly: 1 }) });
+}
+
+export async function createPlan(req: Request, res: Response) {
+  const plan = await SubscriptionPlan.create(req.body);
+  res.status(201).json({ success: true, data: plan });
+}
+
+export async function updatePlan(req: Request, res: Response) {
+  const plan = await SubscriptionPlan.findByIdAndUpdate(req.params.id, req.body, { new: true });
+  if (!plan) throw notFound("Plan not found");
+  res.json({ success: true, data: plan });
+}
+
+export async function auditLogs(req: Request, res: Response) {
+  const { page, limit, skip } = pageParams(req);
+  const [items, total] = await Promise.all([
+    AuditLog.find().sort({ createdAt: -1 }).skip(skip).limit(limit),
+    AuditLog.countDocuments(),
+  ]);
+  res.json({ success: true, data: pageResult(items, total, page, limit) });
+}
