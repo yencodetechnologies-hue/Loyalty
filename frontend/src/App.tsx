@@ -1,12 +1,46 @@
+
 import { Navigate, Route, Routes } from "react-router-dom";
+
 import { ProtectedRoute } from "./routes/ProtectedRoute";
 import { DashboardLayout } from "./layouts/DashboardLayout";
+
 import { AdminLogin } from "./pages/auth/AdminLogin";
 import { ShopLogin } from "./pages/auth/ShopLogin";
-import { AdminCustomers, AdminDashboard, AdminReports, AdminRewards, AdminSettings, AdminShopDetail, AdminShopForm, AdminShops, AdminTransactions } from "./pages/admin/AdminPages";
-import { ShopCards, ShopCustomers, ShopDashboard, ShopOfferCreate, ShopOfferDetail, ShopOffers, ShopProfile, ShopRedemptions, ShopReports, ShopScan, ShopSettings, ShopTransactions } from "./pages/shop/ShopPages";
-import { LandingPage } from "./pages/LandingPage";
+import { SolutionsPage } from "./pages/SolutionsPage";
+import { ResourcesPage } from "./pages/ResourcesPage";
+import { ContactPage } from "./pages/ContactPage";
 
+import {
+  AdminCustomers,
+  AdminDashboard,
+  AdminReports,
+  AdminRewards,
+  AdminSettings,
+  AdminShopDetail,
+  AdminShopForm,
+  AdminShops,
+  AdminTransactions,
+} from "./pages/admin/AdminPages";
+
+import {
+  ShopCards,
+  ShopCustomers,
+  ShopDashboard,
+  ShopOfferCreate,
+  ShopOfferDetail,
+  ShopOffers,
+  ShopProfile,
+  ShopRedemptions,
+  ShopReports,
+  ShopScan,
+  ShopSettings,
+  ShopTransactions,
+} from "./pages/shop/ShopPages";
+
+import { LandingPage } from "./pages/LandingPage";
+import HowItWorksPage from "./pages/HowItWorksPage";
+
+// ADMIN NAVIGATION
 const adminItems = [
   { to: "/admin/dashboard", label: "Dashboard" },
   { to: "/admin/shops", label: "Shops" },
@@ -17,6 +51,7 @@ const adminItems = [
   { to: "/admin/settings", label: "Settings" },
 ];
 
+// SHOP OWNER NAVIGATION
 const shopItems = [
   { to: "/shop/dashboard", label: "Dashboard" },
   { to: "/shop/profile", label: "Profile" },
@@ -33,39 +68,167 @@ const shopItems = [
 export function App() {
   return (
     <Routes>
+
+      {/* PUBLIC WEBSITE PAGES */}
       <Route path="/" element={<LandingPage />} />
+      <Route path="/how-it-works" element={<HowItWorksPage />} />
+      <Route path="/solutions" element={<SolutionsPage />} />
+      <Route path="/resources" element={<ResourcesPage />} />
+      <Route path="/contact" element={<ContactPage />} />
+
+      {/* AUTHENTICATION */}
       <Route path="/admin/login" element={<AdminLogin />} />
       <Route path="/shop/login" element={<ShopLogin />} />
-      <Route element={<ProtectedRoute roles={["super_admin"]} login="/admin/login" />}>
-        <Route element={<DashboardLayout items={adminItems} home="/admin/dashboard" />}>
-          <Route path="/admin/dashboard" element={<AdminDashboard />} />
-          <Route path="/admin/shops" element={<AdminShops />} />
-          <Route path="/admin/shops/add" element={<AdminShopForm />} />
-          <Route path="/admin/shops/:id" element={<AdminShopDetail />} />
-          <Route path="/admin/customers" element={<AdminCustomers />} />
-          <Route path="/admin/transactions" element={<AdminTransactions />} />
-          <Route path="/admin/rewards" element={<AdminRewards />} />
-          <Route path="/admin/reports" element={<AdminReports />} />
-          <Route path="/admin/settings" element={<AdminSettings />} />
+
+      {/* SUPER ADMIN ROUTES */}
+      <Route
+        element={
+          <ProtectedRoute
+            roles={["super_admin"]}
+            login="/admin/login"
+          />
+        }
+      >
+        <Route
+          element={
+            <DashboardLayout
+              items={adminItems}
+              home="/admin/dashboard"
+            />
+          }
+        >
+          <Route
+            path="/admin/dashboard"
+            element={<AdminDashboard />}
+          />
+
+          <Route
+            path="/admin/shops"
+            element={<AdminShops />}
+          />
+
+          <Route
+            path="/admin/shops/add"
+            element={<AdminShopForm />}
+          />
+
+          <Route
+            path="/admin/shops/:id"
+            element={<AdminShopDetail />}
+          />
+
+          <Route
+            path="/admin/customers"
+            element={<AdminCustomers />}
+          />
+
+          <Route
+            path="/admin/transactions"
+            element={<AdminTransactions />}
+          />
+
+          <Route
+            path="/admin/rewards"
+            element={<AdminRewards />}
+          />
+
+          <Route
+            path="/admin/reports"
+            element={<AdminReports />}
+          />
+
+          <Route
+            path="/admin/settings"
+            element={<AdminSettings />}
+          />
         </Route>
       </Route>
-      <Route element={<ProtectedRoute roles={["shop_owner", "shop_staff"]} login="/shop/login" />}>
-        <Route element={<DashboardLayout items={shopItems} home="/shop/dashboard" />}>
-          <Route path="/shop/dashboard" element={<ShopDashboard />} />
-          <Route path="/shop/profile" element={<ShopProfile />} />
-          <Route path="/shop/offers" element={<ShopOffers />} />
-          <Route path="/shop/offers/create" element={<ShopOfferCreate />} />
-          <Route path="/shop/offers/:id" element={<ShopOfferDetail />} />
-          <Route path="/shop/scan" element={<ShopScan />} />
-          <Route path="/shop/customers" element={<ShopCustomers />} />
-          <Route path="/shop/loyalty-cards" element={<ShopCards />} />
-          <Route path="/shop/transactions" element={<ShopTransactions />} />
-          <Route path="/shop/redemptions" element={<ShopRedemptions />} />
-          <Route path="/shop/reports" element={<ShopReports />} />
-          <Route path="/shop/settings" element={<ShopSettings />} />
+
+      {/* SHOP OWNER AND STAFF ROUTES */}
+      <Route
+        element={
+          <ProtectedRoute
+            roles={["shop_owner", "shop_staff"]}
+            login="/shop/login"
+          />
+        }
+      >
+        <Route
+          element={
+            <DashboardLayout
+              items={shopItems}
+              home="/shop/dashboard"
+            />
+          }
+        >
+          <Route
+            path="/shop/dashboard"
+            element={<ShopDashboard />}
+          />
+
+          <Route
+            path="/shop/profile"
+            element={<ShopProfile />}
+          />
+
+          <Route
+            path="/shop/offers"
+            element={<ShopOffers />}
+          />
+
+          <Route
+            path="/shop/offers/create"
+            element={<ShopOfferCreate />}
+          />
+
+          <Route
+            path="/shop/offers/:id"
+            element={<ShopOfferDetail />}
+          />
+
+          <Route
+            path="/shop/scan"
+            element={<ShopScan />}
+          />
+
+          <Route
+            path="/shop/customers"
+            element={<ShopCustomers />}
+          />
+
+          <Route
+            path="/shop/loyalty-cards"
+            element={<ShopCards />}
+          />
+
+          <Route
+            path="/shop/transactions"
+            element={<ShopTransactions />}
+          />
+
+          <Route
+            path="/shop/redemptions"
+            element={<ShopRedemptions />}
+          />
+
+          <Route
+            path="/shop/reports"
+            element={<ShopReports />}
+          />
+
+          <Route
+            path="/shop/settings"
+            element={<ShopSettings />}
+          />
         </Route>
       </Route>
-      <Route path="*" element={<Navigate to="/admin/login" replace />} />
+
+      {/* UNKNOWN ROUTES */}
+      <Route
+        path="*"
+        element={<Navigate to="/admin/login" replace />}
+      />
+
     </Routes>
   );
 }

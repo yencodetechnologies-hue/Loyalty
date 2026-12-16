@@ -21,3 +21,6 @@
 .features-section>h2{text-align:center}.feature-item>svg{display:block;margin:3px auto 8px}
 .hero-copy .eyebrow{font-size:14px}.hero-copy h1{font-size:clamp(36px,4.2vw,50px)}.hero-copy>p{font-size:17px}.hero-copy .button-primary,.hero-copy .button-outline{font-size:14px}.hero-copy .hero-points{font-size:12px}
 @media(max-width:650px){.hero-copy h1{font-size:38px}.hero-copy>p{font-size:15px}.hero-copy .button-primary,.hero-copy .button-outline{font-size:12px}.hero-copy .hero-points{font-size:9px}}
+.lr-nav > a {
+  font-weight: 700;
+}

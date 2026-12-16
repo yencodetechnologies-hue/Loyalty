@@ -1,0 +1,445 @@
+
+import {
+  ArrowRight,
+  Bell,
+  BriefcaseMedical,
+  CalendarDays,
+  ChartNoAxesColumnIncreasing,
+  Coffee,
+  Dumbbell,
+  Flower2,
+  Gift,
+  Heart,
+  Layers,
+  LayoutGrid,
+  Pill,
+  QrCode,
+  Repeat2,
+  Settings,
+  ShoppingBag,
+  ShoppingCart,
+  Sparkles,
+  Store,
+  Tag,
+  Trophy,
+  Users,
+  CakeSlice,
+  Anchor,
+  ChevronDown,
+  Menu,
+  X,
+} from "lucide-react";
+
+import { useState } from "react";
+import { Link, useLocation } from "react-router-dom";
+import heroImage from "../assets/landingpage-hero.png";
+import "./SolutionsPage.css";
+
+const overviewSolutions = [
+  {
+    icon: Store,
+    title: "For Businesses",
+    description: "Create, manage, and grow customer loyalty.",
+    color: "pink",
+  },
+  {
+    icon: Users,
+    title: "For Customers",
+    description: "Discover offers, track purchases, and redeem rewards.",
+    color: "purple",
+  },
+  {
+    icon: Layers,
+    title: "For All Industries",
+    description: "A scalable solution for businesses of any size.",
+    color: "pink",
+  },
+  {
+    icon: Settings,
+    title: "Platform Capabilities",
+    description: "Flexible, secure, and feature-rich.",
+    color: "purple",
+  },
+];
+
+const businessFeatures = [
+  {
+    icon: Tag,
+    title: "Dynamic Offers",
+    description: "Create discounts, buy-get rewards, and custom offers.",
+  },
+  {
+    icon: Users,
+    title: "Customer Targeting",
+    description: "Run offers for all, selected, new, or loyal customers.",
+  },
+  {
+    icon: CalendarDays,
+    title: "Flexible Validity",
+    description: "Set offer periods and individual completion timelines.",
+  },
+  {
+    icon: Repeat2,
+    title: "Multiple Redemption",
+    description: "Allow single-use, limited use, or repeat rewards.",
+  },
+  {
+    icon: ChartNoAxesColumnIncreasing,
+    title: "Real-time Tracking",
+    description: "Monitor performance, redemptions, and customer engagement.",
+  },
+  {
+    icon: Anchor,
+    title: "Business Growth",
+    description: "Increase retention, repeat sales, and brand loyalty.",
+  },
+];
+
+const customerFeatures = [
+  {
+    icon: Gift,
+    title: "Discover Offers",
+    description: "Explore loyalty offers from multiple stores and brands.",
+  },
+  {
+    icon: QrCode,
+    title: "Easy QR Purchase",
+    description: "Show your QR code at the store and collect purchases.",
+  },
+  {
+    icon: Trophy,
+    title: "Earn & Redeem",
+    description: "Complete the offer requirements and redeem your reward.",
+  },
+  {
+    icon: Bell,
+    title: "Stay Updated",
+    description: "Get notified about new offers, rewards, and expiry reminders.",
+  },
+];
+
+const industries = [
+  { icon: Coffee, title: "Cafés &", subtitle: "Restaurants" },
+  { icon: ShoppingBag, title: "Retail", subtitle: "Stores" },
+  { icon: Flower2, title: "Salons &", subtitle: "Spas" },
+  { icon: Dumbbell, title: "Gyms &", subtitle: "Fitness" },
+  { icon: BriefcaseMedical, title: "Pharmacies", subtitle: "" },
+  { icon: ShoppingCart, title: "Supermarkets", subtitle: "" },
+  { icon: CakeSlice, title: "Bakeries", subtitle: "" },
+  { icon: LayoutGrid, title: "and More...", subtitle: "" },
+];
+
+export function SolutionsPage() {
+  const [menuOpen, setMenuOpen] = useState(false);
+  const location = useLocation();
+
+  return (
+    <main className="solutions-page" id="home">
+
+      {/* NAVBAR */}
+      <header className="lr-header">
+
+        <Link
+          className="lr-brand"
+          to="/"
+          aria-label="Loyalty Rewards home"
+          onClick={() => setMenuOpen(false)}
+        >
+          <span className="brand-gift">🎁</span>
+          <span>
+            Loyalty
+            <br />
+            <b>Rewards</b>
+            <sup>✦</sup>
+          </span>
+        </Link>
+
+        <button
+          className="nav-toggle"
+          aria-label={menuOpen ? "Close menu" : "Open menu"}
+          onClick={() => setMenuOpen(!menuOpen)}
+        >
+          {menuOpen ? <X /> : <Menu />}
+        </button>
+
+        <nav className={menuOpen ? "lr-nav open" : "lr-nav"}>
+
+          <Link
+            to="/"
+            className={location.pathname === "/" ? "nav-active" : ""}
+            onClick={() => setMenuOpen(false)}
+          >
+            Home
+          </Link>
+
+          <Link
+            to="/how-it-works"
+            className={location.pathname === "/how-it-works" ? "nav-active" : ""}
+            onClick={() => setMenuOpen(false)}
+          >
+            How It Works
+          </Link>
+
+          <Link
+            to="/solutions"
+            className={location.pathname === "/solutions" ? "nav-active" : ""}
+            onClick={() => setMenuOpen(false)}
+          >
+            Solutions <ChevronDown size={14} />
+          </Link>
+
+          <Link
+            to="/resources"
+            className={location.pathname === "/resources" ? "nav-active" : ""}
+            onClick={() => setMenuOpen(false)}
+          >
+            Resources <ChevronDown size={14} />
+          </Link>
+
+          <Link
+            to="/contact"
+            className={location.pathname === "/contact" ? "nav-active" : ""}
+            onClick={() => setMenuOpen(false)}
+          >
+            Contact
+          </Link>
+
+          <Link
+            className="nav-cta"
+            to="/shop/login"
+            onClick={() => setMenuOpen(false)}
+          >
+            Get Started
+          </Link>
+
+        </nav>
+      </header>
+
+      {/* HERO */}
+      <section className="solutions-hero">
+
+        <div className="solutions-hero-copy">
+
+          <div className="solutions-eyebrow">
+            <Sparkles size={15} />
+            Our Solutions
+          </div>
+
+          <h1>
+            End-to-End Loyalty
+            <br />
+            for <span>Every Business</span>
+            <Heart className="solutions-title-heart" />
+          </h1>
+
+          <p>
+            A flexible and customizable loyalty platform that
+            helps businesses create offers, engage customers,
+            and build long-term relationships.
+          </p>
+
+          <div className="solutions-hero-actions">
+
+            <Link to="/shop/login" className="solutions-primary-btn">
+              Get Started
+              <ArrowRight size={18} />
+            </Link>
+
+            <Link to="/how-it-works" className="solutions-outline-btn">
+              <span className="solutions-play">
+                <ArrowRight size={15} />
+              </span>
+              See It in Action
+            </Link>
+
+          </div>
+
+        </div>
+
+        <div className="solutions-hero-image">
+          <img
+            src={heroImage}
+            alt="Loyalty Rewards business dashboard and customer mobile app"
+          />
+        </div>
+
+      </section>
+
+      {/* OVERVIEW */}
+      <section className="solutions-overview">
+
+        <div className="solutions-section-heading">
+          <h2>
+            Our Solutions
+            <Heart />
+          </h2>
+
+          <p>
+            Powerful, end-to-end tools for businesses and their customers.
+          </p>
+        </div>
+
+        <div className="solutions-overview-grid">
+
+          {overviewSolutions.map(({ icon: Icon, title, description, color }) => (
+            <article
+              className={`solutions-overview-card ${color}`}
+              key={title}
+            >
+              <Icon />
+              <h3>{title}</h3>
+              <p>{description}</p>
+            </article>
+          ))}
+
+        </div>
+
+      </section>
+
+      {/* BUSINESS SOLUTIONS */}
+      <section className="solutions-feature-panel business-panel">
+
+        <div className="solutions-panel-intro">
+
+          <div className="solutions-panel-label pink-label">
+            <Store />
+            For Businesses
+          </div>
+
+          <h2>
+            Grow Your Business
+            <br />
+            with Loyalty
+          </h2>
+
+          <p>
+            Attract new customers, increase repeat purchases,
+            and build lasting relationships with flexible
+            loyalty and offers.
+          </p>
+
+          <Link to="/shop/login" className="solutions-panel-btn">
+            Explore Business Solution
+            <ArrowRight size={17} />
+          </Link>
+
+        </div>
+
+        <div className="solutions-feature-grid business-feature-grid">
+
+          {businessFeatures.map(({ icon: Icon, title, description }) => (
+            <article className="solutions-feature-card" key={title}>
+              <Icon />
+              <h3>{title}</h3>
+              <p>{description}</p>
+            </article>
+          ))}
+
+        </div>
+
+      </section>
+
+      {/* CUSTOMER SOLUTIONS */}
+      <section className="solutions-feature-panel customer-panel">
+
+        <div className="solutions-panel-intro">
+
+          <div className="solutions-panel-label purple-label">
+            <Users />
+            For Customers
+          </div>
+
+          <h2>
+            Rewards that
+            <br />
+            Keep You Coming Back
+            <Heart />
+          </h2>
+
+          <p>
+            Discover exciting offers from your favorite stores,
+            track your progress, and redeem rewards with ease.
+          </p>
+
+          <Link to="/how-it-works" className="solutions-panel-btn purple-btn">
+            Explore Customer Solution
+            <ArrowRight size={17} />
+          </Link>
+
+        </div>
+
+        <div className="solutions-feature-grid customer-feature-grid">
+
+          {customerFeatures.map(({ icon: Icon, title, description }) => (
+            <article className="solutions-feature-card" key={title}>
+              <Icon />
+              <h3>{title}</h3>
+              <p>{description}</p>
+            </article>
+          ))}
+
+        </div>
+
+      </section>
+
+      {/* INDUSTRIES */}
+      <section className="solutions-industries">
+
+        <div className="solutions-section-heading">
+          <h2>
+            Built for Every Industry
+            <Heart />
+          </h2>
+
+          <p>
+            A versatile loyalty solution that works for businesses of all kinds.
+          </p>
+        </div>
+
+        <div className="solutions-industry-grid">
+
+          {industries.map(({ icon: Icon, title, subtitle }) => (
+            <article className="solutions-industry-card" key={title}>
+              <Icon />
+              <h3>{title}</h3>
+              {subtitle && <h3>{subtitle}</h3>}
+            </article>
+          ))}
+
+        </div>
+
+      </section>
+
+      {/* FINAL CTA */}
+      <section className="solutions-final-cta">
+
+        <div className="solutions-cta-art">
+          <Gift />
+          <Heart />
+          <Sparkles />
+        </div>
+
+        <div className="solutions-cta-copy">
+          <h2>
+            Ready to Power Your
+            <br />
+            <span>Business</span> with Loyalty?
+          </h2>
+
+          <p>
+            Join businesses already growing with Loyalty Rewards.
+          </p>
+        </div>
+
+        <Link to="/shop/login" className="solutions-cta-button">
+          Get Started Today
+          <ArrowRight size={19} />
+        </Link>
+
+        <Sparkles className="solutions-cta-sparkle" />
+
+      </section>
+
+    </main>
+  );
+}

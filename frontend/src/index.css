@@ -1,3 +1,4 @@
+
 @import "tailwindcss";
 
 @theme {
@@ -12,7 +13,11 @@
   --shadow-card: 0 1px 0 rgba(255, 255, 255, 0.9) inset, 0 10px 0 rgba(15, 78, 74, 0.06), 0 22px 40px rgba(11, 63, 60, 0.12);
 }
 
-html, body, #root { min-height: 100%; }
+html,
+body,
+#root {
+  min-height: 100%;
+}
 
 body {
   margin: 0;
@@ -60,7 +65,10 @@ body {
 
 .btn-3d {
   transform: translateY(0);
-  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.28), 0 4px 0 rgba(6, 48, 45, 0.28), 0 10px 18px rgba(11, 63, 60, 0.16);
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.28),
+    0 4px 0 rgba(6, 48, 45, 0.28),
+    0 10px 18px rgba(11, 63, 60, 0.16);
 }
 
 .btn-3d:hover:not(:disabled) {
@@ -69,15 +77,40 @@ body {
 
 .btn-3d:active:not(:disabled) {
   transform: translateY(2px);
-  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.2), 0 1px 0 rgba(6, 48, 45, 0.28), 0 4px 8px rgba(11, 63, 60, 0.12);
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.2),
+    0 1px 0 rgba(6, 48, 45, 0.28),
+    0 4px 8px rgba(11, 63, 60, 0.12);
 }
 
 .field-3d {
-  box-shadow: inset 0 2px 4px rgba(15, 78, 74, 0.06), 0 1px 0 rgba(255, 255, 255, 0.9);
+  box-shadow:
+    inset 0 2px 4px rgba(15, 78, 74, 0.06),
+    0 1px 0 rgba(255, 255, 255, 0.9);
 }
 
 .icon-3d {
-  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.8), 0 6px 12px rgba(15, 118, 110, 0.16);
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.8),
+    0 6px 12px rgba(15, 118, 110, 0.16);
+}
+
+/* Shared content width and left/right margins */
+.page-container {
+  width: 100%;
+  max-width: 1300px;
+  margin-left: auto;
+  margin-right: auto;
+  padding-left: 24px;
+  padding-right: 24px;
+  box-sizing: border-box;
+}
+
+@media (max-width: 640px) {
+  .page-container {
+    padding-left: 16px;
+    padding-right: 16px;
+  }
 }
 
 @media (prefers-reduced-motion: reduce) {
