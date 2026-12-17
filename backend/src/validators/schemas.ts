@@ -7,6 +7,20 @@ export const adminLoginSchema = z.object({
   password: z.string().min(6),
 });
 
+export const shopRegisterSchema = z.object({
+  name: z.string().min(2).max(160),
+  ownerName: z.string().min(2).max(120),
+  mobile: z.string().min(8).max(16),
+  email: z.string().email(),
+  password: z.string().min(8),
+  category: z.string().min(2),
+  address: z.string().min(3),
+  city: z.string().min(2),
+  state: z.string().min(2),
+  country: z.string().min(2).default("India"),
+  description: z.string().max(2000).optional(),
+});
+
 export const shopLoginSchema = z.object({
   identifier: z.string().min(3),
   password: z.string().min(6),

@@ -95,21 +95,28 @@ body {
     0 6px 12px rgba(15, 118, 110, 0.16);
 }
 
-/* Shared content width and left/right margins */
+/* Shared content alignment — matches Home hero */
 .page-container {
   width: 100%;
   max-width: 1300px;
   margin-left: auto;
   margin-right: auto;
-  padding-left: 24px;
-  padding-right: 24px;
+  padding-left: 4%;
+  padding-right: 4%;
   box-sizing: border-box;
 }
 
-@media (max-width: 640px) {
+@media (max-width: 900px) {
   .page-container {
-    padding-left: 16px;
-    padding-right: 16px;
+    padding-left: 5%;
+    padding-right: 5%;
+  }
+}
+
+@media (max-width: 650px) {
+  .page-container {
+    padding-left: 6%;
+    padding-right: 6%;
   }
 }
 
@@ -122,4 +129,7 @@ body {
     transform: none;
     transition: none;
   }
+
+
+  
 }

@@ -119,10 +119,8 @@ export function LandingPage() {
 
   return (
     <main className="landing" id="home">
-
       {/* NAVBAR */}
       <header className="lr-header">
-
         <Link
           className="lr-brand"
           to="/"
@@ -147,7 +145,6 @@ export function LandingPage() {
         </button>
 
         <nav className={menuOpen ? "lr-nav open" : "lr-nav"}>
-
           <Link
             to="/"
             className="nav-active"
@@ -184,22 +181,20 @@ export function LandingPage() {
             Contact
           </Link>
 
+          {/* Customer Login */}
           <Link
             className="nav-cta"
-            to="/shop/login"
+            to="/customer/login"
             onClick={() => setMenuOpen(false)}
           >
             Get Started
           </Link>
-
         </nav>
       </header>
 
       {/* HERO SECTION */}
       <section className="hero">
-
         <div className="hero-copy">
-
           <div className="eyebrow">
             <Sparkles size={15} />
             For Every Business, Big or Small
@@ -220,7 +215,6 @@ export function LandingPage() {
           </p>
 
           <div className="hero-actions">
-
             <Link
               className="button-primary"
               to="/shop/login"
@@ -236,7 +230,6 @@ export function LandingPage() {
               <Play size={18} />
               Watch How It Works
             </Link>
-
           </div>
 
           <div className="hero-points">
@@ -244,7 +237,6 @@ export function LandingPage() {
             <span><Check /> Build Customer Loyalty</span>
             <span><Check /> Grow Your Business</span>
           </div>
-
         </div>
 
         <div className="hero-art">
@@ -253,12 +245,10 @@ export function LandingPage() {
             alt="Loyalty Rewards app showing customer offers and rewards"
           />
         </div>
-
       </section>
 
       {/* INDUSTRIES */}
       <section className="industries section-wrap" id="industries">
-
         <h2>
           Works for All Types of Businesses
           <Heart />
@@ -270,7 +260,6 @@ export function LandingPage() {
         </p>
 
         <div className="industry-grid">
-
           {industries.map(({ icon: Icon, line1, line2 }) => (
             <article className="industry-card" key={line1}>
               <span><Icon /></span>
@@ -286,13 +275,11 @@ export function LandingPage() {
               </b>
             </article>
           ))}
-
         </div>
       </section>
 
       {/* FEATURES */}
       <section className="features-section section-wrap" id="features">
-
         <h2>
           Powerful Features for
           <span> Your Business</span>
@@ -300,7 +287,6 @@ export function LandingPage() {
         </h2>
 
         <div className="feature-grid">
-
           {features.map(({ icon: Icon, title, text }) => (
             <article className="feature-item" key={title}>
               <Icon />
@@ -308,22 +294,18 @@ export function LandingPage() {
               <p>{text}</p>
             </article>
           ))}
-
         </div>
       </section>
 
       {/* HOMEPAGE HOW IT WORKS PREVIEW */}
       <section className="how-section section-wrap" id="how">
-
         <h2>
           How Loyalty Rewards Works
           <Heart />
         </h2>
 
         <div className="how-grid">
-
           <article className="how-card business-card">
-
             <div className="how-label">
               <Store />
               For Businesses
@@ -340,11 +322,9 @@ export function LandingPage() {
                 <li key={step}>{step}</li>
               ))}
             </ol>
-
           </article>
 
           <article className="how-card customer-card">
-
             <div className="how-label">
               <Users />
               For Customers
@@ -361,15 +341,12 @@ export function LandingPage() {
                 <li key={step}>{step}</li>
               ))}
             </ol>
-
           </article>
-
         </div>
       </section>
 
       {/* WHY CHOOSE US */}
       <section className="why-section section-wrap" id="why">
-
         <h2>
           Why Choose
           <br />
@@ -412,12 +389,10 @@ export function LandingPage() {
             for All Business Sizes
           </b>
         </div>
-
       </section>
 
       {/* TESTIMONIALS */}
       <section className="testimonial section-wrap">
-
         <div className="testimonial-title">
           Trusted by
           <br />
@@ -431,7 +406,6 @@ export function LandingPage() {
         </blockquote>
 
         <div className="quote-person">
-
           <div className="avatar">
             {activeQuote.name[0]}
           </div>
@@ -440,11 +414,9 @@ export function LandingPage() {
             <b>{activeQuote.name}</b>
             <small>{activeQuote.role}</small>
           </span>
-
         </div>
 
         <div className="quote-controls">
-
           <button
             aria-label="Previous testimonial"
             onClick={() =>
@@ -466,21 +438,17 @@ export function LandingPage() {
           >
             <ChevronRight />
           </button>
-
         </div>
-
       </section>
 
       {/* FINAL CTA */}
       <section className="final-cta section-wrap" id="contact">
-
         <div className="cta-gifts">
           🎁
           <span>🎀</span>
         </div>
 
         <div className="cta-copy">
-
           <h2>
             Ready to Build a Loyal
             <br />
@@ -491,24 +459,21 @@ export function LandingPage() {
             Join Loyalty Rewards today and create engaging offers
             that bring customers back, again and again.
           </p>
-
         </div>
 
         <Link
           className="button-primary"
-          to="/shop/login"
+          to="/customer/login"
         >
           Get Started for Free
           <ArrowRight size={18} />
         </Link>
 
         <Sparkles className="cta-spark" />
-
       </section>
 
       {/* FOOTER */}
       <footer className="lr-footer">
-
         <Link className="lr-brand" to="/">
           <span className="brand-gift">🎁</span>
           <span>
@@ -527,9 +492,7 @@ export function LandingPage() {
           Back to top
           <ArrowDown size={14} />
         </a>
-
       </footer>
-
     </main>
   );
 }

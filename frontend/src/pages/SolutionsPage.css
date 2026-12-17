@@ -230,7 +230,7 @@
 
 .solutions-hero-image {
   display: flex;
-  justify-content: center;
+  justify-content: flex-end;
   align-items: center;
   min-width: 0;
 }
@@ -240,6 +240,13 @@
   max-width: 580px;
   height: 310px;
   object-fit: contain;
+   transform: translateX(80px);
+}.solutions-hero-image img {
+  width: 115%;
+  max-width: 680px;
+  height: 350px;
+  object-fit: contain;
+  transform: translateX(80px);
 }
 
 /* ========================================
@@ -281,7 +288,7 @@
 .solutions-overview {
   max-width: 1440px;
   margin: 0 auto;
-  padding: 10px 4% 28px;
+  padding: 10px 6% 28px;
 }
 
 .solutions-overview-grid {
@@ -350,7 +357,7 @@
 
 .solutions-feature-panel {
   max-width: 1440px;
-  margin: 0 auto 15px;
+  margin: 0 6% 15px;
   padding: 20px 4%;
   border-radius: 25px;
   display: grid;
@@ -507,7 +514,7 @@
 .solutions-industries {
   max-width: 1440px;
   margin: 0 auto;
-  padding: 8px 4% 28px;
+  padding: 8px 6% 28px;
 }
 
 .solutions-industry-grid {
@@ -557,7 +564,7 @@
 .solutions-final-cta {
   max-width: 1440px;
   min-height: 155px;
-  margin: 0 auto 25px;
+  margin: 0 6% 25px;
   padding: 20px 5%;
   border-radius: 26px;
   background: linear-gradient(110deg, #fbdff0, #f9e4fa, #f8dafa);

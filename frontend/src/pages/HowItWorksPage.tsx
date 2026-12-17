@@ -16,11 +16,17 @@ import {
   Menu,
   X,
   Tag,
-    ChevronDown,
+  ChevronDown,
 } from "lucide-react";
 
 import { useState } from "react";
 import { Link, useLocation } from "react-router-dom";
+
+import HowItWorksHero from "../assets/HowItWorksHero.png";
+import HowItWorksBusiness from "../assets/HowItWorksBusiness.png";
+import HowItWorksCustomer from "../assets/HowItWorksCustomer.png";
+import GetStartedHowItWorks from "../assets/GetStartedHowItWorks.png";
+
 import "./HowItWorksPage.css";
 import "./LandingPage.css";
 
@@ -126,7 +132,6 @@ function HowItWorksPage() {
 
       {/* NAVBAR */}
       <header className="lr-header">
-
         <Link
           className="lr-brand"
           to="/"
@@ -151,7 +156,6 @@ function HowItWorksPage() {
         </button>
 
         <nav className={menuOpen ? "lr-nav open" : "lr-nav"}>
-
           <Link
             to="/"
             className={location.pathname === "/" ? "nav-active" : ""}
@@ -162,7 +166,9 @@ function HowItWorksPage() {
 
           <Link
             to="/how-it-works"
-            className={location.pathname === "/how-it-works" ? "nav-active" : ""}
+            className={
+              location.pathname === "/how-it-works" ? "nav-active" : ""
+            }
             onClick={() => setMenuOpen(false)}
           >
             How It Works
@@ -170,7 +176,9 @@ function HowItWorksPage() {
 
           <Link
             to="/solutions"
-            className={location.pathname === "/solutions" ? "nav-active" : ""}
+            className={
+              location.pathname === "/solutions" ? "nav-active" : ""
+            }
             onClick={() => setMenuOpen(false)}
           >
             Solutions <ChevronDown size={14} />
@@ -178,7 +186,9 @@ function HowItWorksPage() {
 
           <Link
             to="/resources"
-            className={location.pathname === "/resources" ? "nav-active" : ""}
+            className={
+              location.pathname === "/resources" ? "nav-active" : ""
+            }
             onClick={() => setMenuOpen(false)}
           >
             Resources <ChevronDown size={14} />
@@ -186,7 +196,9 @@ function HowItWorksPage() {
 
           <Link
             to="/contact"
-            className={location.pathname === "/contact" ? "nav-active" : ""}
+            className={
+              location.pathname === "/contact" ? "nav-active" : ""
+            }
             onClick={() => setMenuOpen(false)}
           >
             Contact
@@ -199,251 +211,239 @@ function HowItWorksPage() {
           >
             Get Started
           </Link>
-
         </nav>
       </header>
 
       {/* HERO */}
       <section className="how-hero" id="how-hero">
-        <div className="how-hero-content">
-          <span className="section-pill">
-            <Sparkles size={15} />
-            How It Works
-          </span>
+        <div className="page-container how-hero-inner">
+          <div className="how-hero-content">
+            <span className="section-pill">
+              <Sparkles size={15} />
+              How It Works
+            </span>
 
-          <h1>
-            See How Loyalty Rewards
-            <br />
-            <span>Works</span> for You <Heart className="hero-heart" />
-          </h1>
+            <h1>
+              See How Loyalty Rewards
+              <br />
+              <span>Works</span> for You <Heart className="hero-heart" />
+            </h1>
 
-          <p>
-            A simple and seamless way for businesses to create offers,
-            track customer purchases, and reward loyalty — and for
-            customers to discover, collect, and redeem rewards.
-          </p>
-        </div>
-
-        <div className="how-hero-visual">
-          <div className="hero-glow"></div>
-
-          <div className="hero-gift">
-            <Gift size={125} strokeWidth={1.2} />
+            <p>
+              A simple and seamless way for businesses to create offers,
+              track customer purchases, and reward loyalty — and for
+              customers to discover, collect, and redeem rewards.
+            </p>
           </div>
 
-          <div className="hero-floating-tag">
-            <Tag size={35} />
+          <div className="how-hero-visual">
+            <img
+              src={HowItWorksHero}
+              alt="Loyalty rewards gift, QR code and coffee cup"
+              className="how-hero-image"
+            />
           </div>
-
-          <div className="hero-qr">
-            <QrCode size={75} />
-          </div>
-
-          <div className="hero-cup">
-            <Gift size={48} />
-            <span>Rewards</span>
-          </div>
-
-          <div className="hero-sparkle sparkle-one">✦</div>
-          <div className="hero-sparkle sparkle-two">✧</div>
         </div>
       </section>
 
       {/* TWO JOURNEYS */}
       <section className="journeys-section">
-        <div className="section-heading">
-          <h2>
-            Two Simple Journeys <span>✦</span>
-          </h2>
-          <p>A platform built for both businesses and customers.</p>
-        </div>
+        <div className="page-container">
+          <div className="section-heading">
+            <h2>
+              Two Simple Journeys <span>✦</span>
+            </h2>
+            <p>A platform built for both businesses and customers.</p>
+          </div>
 
-        <div className="journey-cards">
-          <a href="#business-steps" className="journey-card business-journey">
-            <div className="journey-icon">
-              <Store size={43} />
-            </div>
-            <div>
-              <h3>For Businesses</h3>
-              <p>Create offers and grow customer loyalty</p>
-            </div>
-            <ArrowRight className="journey-arrow" />
-          </a>
+          <div className="journey-cards">
+            <a href="#business-steps" className="journey-card business-journey">
+              <div className="journey-icon">
+                <Store size={43} />
+              </div>
 
-          <a href="#customer-steps" className="journey-card customer-journey">
-            <div className="journey-icon">
-              <Users size={43} />
-            </div>
-            <div>
-              <h3>For Customers</h3>
-              <p>Discover offers, earn rewards, and redeem easily</p>
-            </div>
-            <ArrowRight className="journey-arrow" />
-          </a>
+              <div>
+                <h3>For Businesses</h3>
+                <p>Create offers and grow customer loyalty</p>
+              </div>
+
+              <ArrowRight className="journey-arrow" />
+            </a>
+
+            <a href="#customer-steps" className="journey-card customer-journey">
+              <div className="journey-icon">
+                <Users size={43} />
+              </div>
+
+              <div>
+                <h3>For Customers</h3>
+                <p>Discover offers, earn rewards, and redeem easily</p>
+              </div>
+
+              <ArrowRight className="journey-arrow" />
+            </a>
+          </div>
         </div>
       </section>
 
       {/* BUSINESS WORKFLOW */}
-      <section className="workflow-section business-workflow" id="business-steps">
-        <div className="workflow-top">
-          <div className="workflow-intro">
-            <span className="section-pill business-pill">
-              <Store size={18} />
-              For Businesses
-            </span>
+      <section
+        className="workflow-section business-workflow"
+        id="business-steps"
+      >
+        <div className="page-container workflow-inner">
+          <div className="workflow-top">
+            <div className="workflow-intro">
+              <span className="section-pill business-pill">
+                <Store size={18} />
+                For Businesses
+              </span>
 
-            <h2>How It Works for Businesses</h2>
-            <p>
-              Set up your business, create flexible offers, and
-              reward your customers in just a few steps.
-            </p>
-          </div>
+              <h2>How It Works for Businesses</h2>
 
-          <div className="laptop-illustration">
-            <div className="laptop-screen">
-              <div className="laptop-header">
-                <span>✿ Loyalty Rewards</span>
-                <span>Dashboard</span>
-              </div>
-
-              <div className="laptop-body">
-                <div className="laptop-sidebar">
-                  <span>Overview</span>
-                  <span>Offers</span>
-                  <span>Customers</span>
-                  <span>Rewards</span>
-                </div>
-
-                <div className="laptop-chart">
-                  <strong>Business Overview</strong>
-                  <div className="chart-bars">
-                    {[30, 48, 38, 65, 53, 82, 70].map((height, i) => (
-                      <span key={i} style={{ height: `${height}%` }}></span>
-                    ))}
-                  </div>
-                  <div className="chart-caption">Customer engagement</div>
-                </div>
-              </div>
+              <p>
+                Set up your business, create flexible offers, and
+                reward your customers in just a few steps.
+              </p>
             </div>
-            <div className="laptop-base"></div>
-            <div className="laptop-plant">🌿</div>
+
+            <div className="laptop-illustration">
+              <img
+                src={HowItWorksBusiness}
+                alt="Loyalty Rewards business dashboard displayed on a laptop"
+                className="workflow-image"
+              />
+            </div>
           </div>
-        </div>
 
-        <div className="steps-grid">
-          {businessSteps.map((step, index) => {
-            const Icon = step.icon;
+          <div className="steps-grid">
+            {businessSteps.map((step, index) => {
+              const Icon = step.icon;
 
-            return (
-              <div className="step-card" key={step.number}>
-                <span className="step-number">{step.number}</span>
-                <Icon className="step-icon" size={37} />
-                <h3>{step.title}</h3>
-                <p>{step.description}</p>
+              return (
+                <div className="step-card" key={step.number}>
+                  <span className="step-number">{step.number}</span>
+                  <Icon className="step-icon" size={37} />
+                  <h3>{step.title}</h3>
+                  <p>{step.description}</p>
 
-                {index !== businessSteps.length - 1 && (
-                  <ArrowRight className="step-arrow" size={24} />
-                )}
-              </div>
-            );
-          })}
+                  {index !== businessSteps.length - 1 && (
+                    <ArrowRight className="step-arrow" size={24} />
+                  )}
+                </div>
+              );
+            })}
+          </div>
         </div>
       </section>
 
       {/* CUSTOMER WORKFLOW */}
-      <section className="workflow-section customer-workflow" id="customer-steps">
-        <div className="workflow-top">
-          <div className="workflow-intro">
-            <span className="section-pill customer-pill">
-              <Users size={18} />
-              For Customers
-            </span>
+      <section
+        className="workflow-section customer-workflow"
+        id="customer-steps"
+      >
+        <div className="page-container workflow-inner">
+          <div className="workflow-top">
+            <div className="workflow-intro">
+              <span className="section-pill customer-pill">
+                <Users size={18} />
+                For Customers
+              </span>
 
-            <h2>How It Works for Customers</h2>
-            <p>
-              Join your favourite businesses, participate in offers,
-              track your progress, and enjoy rewards.
-            </p>
-          </div>
+              <h2>How It Works for Customers</h2>
 
-          <div className="phone-illustration">
-            <div className="phone-frame">
-              <div className="phone-notch"></div>
-              <h3>My Offer</h3>
-              <div className="phone-qr">
-                <QrCode size={90} />
-              </div>
-              <span className="phone-button">Show QR</span>
-              <span className="phone-heart">♡</span>
+              <p>
+                Join your favourite businesses, participate in offers,
+                track your progress, and enjoy rewards.
+              </p>
             </div>
-            <div className="phone-decoration">🌿</div>
-            <div className="phone-cup">♡</div>
+
+            <div className="phone-illustration">
+              <img
+                src={HowItWorksCustomer}
+                alt="Customer loyalty offer displayed on a phone with QR code"
+                className="workflow-image"
+              />
+            </div>
           </div>
-        </div>
 
-        <div className="steps-grid">
-          {customerSteps.map((step, index) => {
-            const Icon = step.icon;
+          <div className="steps-grid">
+            {customerSteps.map((step, index) => {
+              const Icon = step.icon;
 
-            return (
-              <div className="step-card customer-step-card" key={step.number}>
-                <span className="step-number">{step.number}</span>
-                <Icon className="step-icon" size={37} />
-                <h3>{step.title}</h3>
-                <p>{step.description}</p>
+              return (
+                <div
+                  className="step-card customer-step-card"
+                  key={step.number}
+                >
+                  <span className="step-number">{step.number}</span>
+                  <Icon className="step-icon" size={37} />
+                  <h3>{step.title}</h3>
+                  <p>{step.description}</p>
 
-                {index !== customerSteps.length - 1 && (
-                  <ArrowRight className="step-arrow" size={24} />
-                )}
-              </div>
-            );
-          })}
+                  {index !== customerSteps.length - 1 && (
+                    <ArrowRight className="step-arrow" size={24} />
+                  )}
+                </div>
+              );
+            })}
+          </div>
         </div>
       </section>
 
       {/* KEY HIGHLIGHTS */}
       <section className="highlights-section">
-        <div className="section-heading">
-          <h2>
-            Key Highlights <span>✦</span>
-          </h2>
-        </div>
+        <div className="page-container">
+          <div className="section-heading">
+            <h2>
+              Key Highlights <span>✦</span>
+            </h2>
+          </div>
 
-        <div className="highlights-grid">
-          {highlights.map((item) => {
-            const Icon = item.icon;
+          <div className="highlights-grid">
+            {highlights.map((item) => {
+              const Icon = item.icon;
 
-            return (
-              <div className={`highlight-card ${item.color}`} key={item.title}>
-                <Icon size={37} className="highlight-icon" />
-                <h3>{item.title}</h3>
-                <p>{item.description}</p>
-              </div>
-            );
-          })}
+              return (
+                <div
+                  className={`highlight-card ${item.color}`}
+                  key={item.title}
+                >
+                  <Icon size={37} className="highlight-icon" />
+                  <h3>{item.title}</h3>
+                  <p>{item.description}</p>
+                </div>
+              );
+            })}
+          </div>
         </div>
       </section>
 
       {/* FINAL CTA */}
       <section className="how-cta">
-        <div className="cta-gifts">
-          <Gift size={85} />
-          <Gift size={53} />
-          <Heart size={25} />
-        </div>
+        <div className="page-container how-cta-inner">
+          <div className="cta-gifts">
+            <img
+              src={GetStartedHowItWorks}
+              alt="Pink and purple loyalty reward gift boxes"
+              className="cta-gifts-image"
+            />
+          </div>
 
-        <div className="cta-content">
-          <h2>Ready to Get Started?</h2>
-          <p>
-            Register your business today and turn every purchase
-            into lasting loyalty.
-          </p>
-        </div>
+          <div className="cta-content">
+            <h2>Ready to Get Started?</h2>
 
-        <a href="/shop/login" className="cta-button">
-          Register Your Business
-          <ArrowRight size={19} />
-        </a>
+            <p>
+              Register your business today and turn every purchase
+              into lasting loyalty.
+            </p>
+          </div>
+
+          <a href="/shop/login" className="cta-button">
+            Register Your Business
+            <ArrowRight size={19} />
+          </a>
+        </div>
       </section>
 
       {/* FOOTER */}
@@ -452,6 +452,7 @@ function HowItWorksPage() {
           <span className="how-logo-icon">
             <Gift size={21} />
           </span>
+
           <span>
             Loyalty
             <strong>Rewards</strong>
@@ -459,7 +460,10 @@ function HowItWorksPage() {
         </a>
 
         <p>Making every purchase more rewarding. ♡</p>
-        <span>© {new Date().getFullYear()} Loyalty Rewards. All rights reserved.</span>
+
+        <span>
+          © {new Date().getFullYear()} Loyalty Rewards. All rights reserved.
+        </span>
       </footer>
 
     </div>

@@ -9,13 +9,8 @@ import {
   CirclePlay,
   FileText,
   Heart,
-  Store,
-  Gift,
-  QrCode,
-  TrendingUp,
   Mail,
   CheckCircle2,
-  Sparkles,
   X,
   ChevronDown,
   Menu,
@@ -24,6 +19,14 @@ import {
 import { useState } from "react";
 import { Link, useLocation } from "react-router-dom";
 import "./ResourcesPage.css";
+
+import resourcesHero from "../assets/ResourcesHero.png";
+import resourcesGuide from "../assets/ResourcesGuide.png";
+import resourcesTutorial from "../assets/ResourcesTutorial.png";
+import resourcesInsight from "../assets/ResourcesInsight.png";
+import resourcesFooter from "../assets/ResourcesFooter.png";
+
+/* RESOURCE CATEGORIES */
 
 const resourceCategories = [
   { icon: BookOpen, title: "Guides" },
@@ -35,13 +38,15 @@ const resourceCategories = [
   { icon: FileText, title: "FAQs" },
 ];
 
+/* FEATURED RESOURCES */
+
 const featuredResources = [
   {
     category: "Guide",
     title: "How to Create Effective Loyalty Offers",
     description:
       "Learn strategies to design offers that attract and retain customers.",
-    icon: Store,
+    image: resourcesGuide,
     visual: "store-visual",
   },
   {
@@ -49,7 +54,7 @@ const featuredResources = [
     title: "Setting Up QR-Based Purchase Tracking",
     description:
       "A step-by-step guide to start tracking purchases and rewarding customers.",
-    icon: QrCode,
+    image: resourcesTutorial,
     visual: "qr-visual",
   },
   {
@@ -57,7 +62,7 @@ const featuredResources = [
     title: "Top Loyalty Trends for 2026",
     description:
       "Discover the latest loyalty trends and how businesses are using them to grow.",
-    icon: TrendingUp,
+    image: resourcesInsight,
     visual: "growth-visual",
   },
 ];
@@ -65,6 +70,7 @@ const featuredResources = [
 export function ResourcesPage() {
   const [menuOpen, setMenuOpen] = useState(false);
   const location = useLocation();
+
   const [email, setEmail] = useState("");
   const [subscribed, setSubscribed] = useState(false);
   const [emailError, setEmailError] = useState("");
@@ -85,10 +91,9 @@ export function ResourcesPage() {
 
   return (
     <main className="resources-page">
-
       {/* NAVBAR */}
-      <header className="lr-header">
 
+      <header className="lr-header">
         <Link
           className="lr-brand"
           to="/"
@@ -113,7 +118,6 @@ export function ResourcesPage() {
         </button>
 
         <nav className={menuOpen ? "lr-nav open" : "lr-nav"}>
-
           <Link
             to="/"
             className={location.pathname === "/" ? "nav-active" : ""}
@@ -124,7 +128,9 @@ export function ResourcesPage() {
 
           <Link
             to="/how-it-works"
-            className={location.pathname === "/how-it-works" ? "nav-active" : ""}
+            className={
+              location.pathname === "/how-it-works" ? "nav-active" : ""
+            }
             onClick={() => setMenuOpen(false)}
           >
             How It Works
@@ -132,7 +138,9 @@ export function ResourcesPage() {
 
           <Link
             to="/solutions"
-            className={location.pathname === "/solutions" ? "nav-active" : ""}
+            className={
+              location.pathname === "/solutions" ? "nav-active" : ""
+            }
             onClick={() => setMenuOpen(false)}
           >
             Solutions <ChevronDown size={14} />
@@ -140,7 +148,9 @@ export function ResourcesPage() {
 
           <Link
             to="/resources"
-            className={location.pathname === "/resources" ? "nav-active" : ""}
+            className={
+              location.pathname === "/resources" ? "nav-active" : ""
+            }
             onClick={() => setMenuOpen(false)}
           >
             Resources <ChevronDown size={14} />
@@ -148,7 +158,9 @@ export function ResourcesPage() {
 
           <Link
             to="/contact"
-            className={location.pathname === "/contact" ? "nav-active" : ""}
+            className={
+              location.pathname === "/contact" ? "nav-active" : ""
+            }
             onClick={() => setMenuOpen(false)}
           >
             Contact
@@ -161,15 +173,13 @@ export function ResourcesPage() {
           >
             Get Started
           </Link>
-
         </nav>
       </header>
 
       {/* HERO SECTION */}
+
       <section className="resources-hero">
-
         <div className="resources-hero-copy">
-
           <div className="resources-eyebrow">
             <BookOpen size={19} />
             Resources
@@ -186,73 +196,34 @@ export function ResourcesPage() {
             Explore expert resources, product guides, and
             best practices to get the most out of Loyalty Rewards.
           </p>
-
         </div>
 
-        {/* HERO ILLUSTRATION */}
+        {/* HERO IMAGE */}
+
         <div className="resources-hero-art">
-
-          <div className="resources-art-glow" />
-
-          <div className="resource-books">
-            <div className="resource-book book-top">
-              <span />
-            </div>
-
-            <div className="resource-book book-bottom">
-              <span />
-            </div>
-          </div>
-
-          <div className="resource-bulb">
-            <Lightbulb />
-          </div>
-
-          <div className="resource-mug">
-            <Heart />
-          </div>
-
-          <div className="resource-checklist">
-
-            <div className="checklist-rings">
-              <span />
-              <span />
-              <span />
-            </div>
-
-            <div className="checklist-content">
-              <div><CheckCircle2 /><span /></div>
-              <div><CheckCircle2 /><span /></div>
-              <div><CheckCircle2 /><span /></div>
-              <div><CheckCircle2 /><span /></div>
-            </div>
-
-          </div>
-
-          <Sparkles className="resource-spark resource-spark-one" />
-          <Sparkles className="resource-spark resource-spark-two" />
-
+          <img
+            src={resourcesHero}
+            alt="Books, lightbulb and checklist representing business resources"
+            className="resources-hero-image"
+          />
         </div>
-
       </section>
 
       {/* RESOURCE CATEGORIES */}
-      <section className="resource-categories">
 
+      <section className="resource-categories">
         {resourceCategories.map(({ icon: Icon, title }) => (
           <article className="resource-category-card" key={title}>
             <Icon />
             <h3>{title}</h3>
           </article>
         ))}
-
       </section>
 
       {/* FEATURED RESOURCES */}
+
       <section className="featured-resources">
-
         <div className="resources-section-heading">
-
           <h2>
             Featured Resources
             <Heart />
@@ -261,54 +232,23 @@ export function ResourcesPage() {
           <p>
             Handpicked resources to help you build stronger customer loyalty.
           </p>
-
         </div>
 
         <div className="featured-resource-grid">
-
           {featuredResources.map(
-            ({ category, title, description, visual }) => (
+            ({ category, title, description, image, visual }) => (
               <article className="featured-resource-card" key={title}>
+                {/* FEATURED RESOURCE IMAGES */}
 
                 <div className={`resource-card-visual ${visual}`}>
-
-                  <div className="resource-visual-glow" />
-
-                  {visual === "store-visual" && (
-                    <>
-                      <Store className="visual-main-icon" />
-                      <TargetIcon />
-                      <Sparkles className="visual-decoration" />
-                    </>
-                  )}
-
-                  {visual === "qr-visual" && (
-                    <>
-                      <Gift className="visual-gift-icon" />
-                      <QrCode className="visual-main-icon" />
-                      <Sparkles className="visual-decoration" />
-                    </>
-                  )}
-
-                  {visual === "growth-visual" && (
-                    <>
-                      <div className="growth-bars">
-                        <span />
-                        <span />
-                        <span />
-                        <span />
-                      </div>
-
-                      <TrendingUp className="visual-main-icon" />
-                      <Gift className="visual-gift-icon" />
-                      <Sparkles className="visual-decoration" />
-                    </>
-                  )}
-
+                  <img
+                    src={image}
+                    alt={title}
+                    className="resource-card-image"
+                  />
                 </div>
 
                 <div className="resource-card-content">
-
                   <span className={`resource-tag ${visual}`}>
                     {category}
                   </span>
@@ -326,38 +266,25 @@ export function ResourcesPage() {
                   >
                     <ArrowRight />
                   </button>
-
                 </div>
-
               </article>
             )
           )}
-
         </div>
-
       </section>
 
       {/* NEWSLETTER */}
+
       <section className="resources-newsletter">
-
         <div className="newsletter-art">
-
-          <div className="newsletter-envelope">
-
-            <div className="envelope-paper">
-              <Heart />
-            </div>
-
-            <Mail />
-
-          </div>
-
-          <Sparkles className="newsletter-spark" />
-
+          <img
+            src={resourcesFooter}
+            alt="Pink envelope with a heart"
+            className="newsletter-image"
+          />
         </div>
 
         <div className="newsletter-copy">
-
           <h2>
             Stay in the Loop
             <Heart />
@@ -367,15 +294,11 @@ export function ResourcesPage() {
             Get the latest tips, product updates, and loyalty insights
             delivered to your inbox.
           </p>
-
         </div>
 
         <div className="newsletter-form-wrapper">
-
           {subscribed ? (
-
             <div className="newsletter-success">
-
               <CheckCircle2 />
 
               <span>Thank you! You're subscribed.</span>
@@ -386,16 +309,12 @@ export function ResourcesPage() {
               >
                 <X size={16} />
               </button>
-
             </div>
-
           ) : (
-
             <form
               className="newsletter-form"
               onSubmit={handleSubscribe}
             >
-
               <Mail />
 
               <input
@@ -412,40 +331,14 @@ export function ResourcesPage() {
               <button type="submit">
                 Subscribe
               </button>
-
             </form>
-
           )}
 
           {emailError && (
             <p className="newsletter-error">{emailError}</p>
           )}
-
         </div>
-
       </section>
-
-      {/* DECORATIVE BOTTOM */}
-      <div className="resources-bottom-decoration">
-
-        <div className="bottom-wave bottom-wave-one" />
-        <div className="bottom-wave bottom-wave-two" />
-
-        <div className="bottom-leaves left-leaves">✿</div>
-        <div className="bottom-leaves right-leaves">✿</div>
-
-      </div>
-
     </main>
-  );
-}
-
-function TargetIcon() {
-  return (
-    <div className="resource-target">
-      <div />
-      <div />
-      <div />
-    </div>
   );
 }

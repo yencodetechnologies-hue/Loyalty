@@ -32,7 +32,7 @@ import {
 
 import { useState } from "react";
 import { Link, useLocation } from "react-router-dom";
-import heroImage from "../assets/landingpage-hero.png";
+import heroImage from "../assets/SolutionsHero.png";
 import "./SolutionsPage.css";
 
 const overviewSolutions = [

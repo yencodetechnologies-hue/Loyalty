@@ -4,12 +4,30 @@ import { Navigate, Route, Routes } from "react-router-dom";
 import { ProtectedRoute } from "./routes/ProtectedRoute";
 import { DashboardLayout } from "./layouts/DashboardLayout";
 
+// AUTH PAGES
 import { AdminLogin } from "./pages/auth/AdminLogin";
 import { ShopLogin } from "./pages/auth/ShopLogin";
+import { ShopRegister } from "./pages/auth/ShopRegister";
+import { CustomerLogin } from "./pages/auth/CustomerLogin";
+import { CustomerRegister } from "./pages/auth/CustomerRegister";
+
+// PUBLIC WEBSITE PAGES
+import { LandingPage } from "./pages/LandingPage";
+import HowItWorksPage from "./pages/HowItWorksPage";
 import { SolutionsPage } from "./pages/SolutionsPage";
 import { ResourcesPage } from "./pages/ResourcesPage";
 import { ContactPage } from "./pages/ContactPage";
 
+// CUSTOMER PAGES
+import { CustomerDashboard } from "./pages/customer/CustomerDashboard";
+import { ExploreShops } from "./pages/customer/ExploreShops";
+import { MyLoyaltyCards } from "./pages/customer/MyLoyaltyCards";
+import { MyRewards } from "./pages/customer/MyRewards";
+import { TransactionHistory } from "./pages/customer/TransactionHistory";
+import Notifications from "./pages/customer/Notifications";
+import CustomerProfile from "./pages/customer/CustomerProfile";
+
+// ADMIN PAGES
 import {
   AdminCustomers,
   AdminDashboard,
@@ -22,6 +40,7 @@ import {
   AdminTransactions,
 } from "./pages/admin/AdminPages";
 
+// SHOP OWNER PAGES
 import {
   ShopCards,
   ShopCustomers,
@@ -34,11 +53,7 @@ import {
   ShopReports,
   ShopScan,
   ShopSettings,
-  ShopTransactions,
 } from "./pages/shop/ShopPages";
-
-import { LandingPage } from "./pages/LandingPage";
-import HowItWorksPage from "./pages/HowItWorksPage";
 
 // ADMIN NAVIGATION
 const adminItems = [
@@ -59,7 +74,6 @@ const shopItems = [
   { to: "/shop/scan", label: "Scan QR" },
   { to: "/shop/customers", label: "Customers" },
   { to: "/shop/loyalty-cards", label: "Loyalty cards" },
-  { to: "/shop/transactions", label: "Transactions" },
   { to: "/shop/redemptions", label: "Redemptions" },
   { to: "/shop/reports", label: "Reports" },
   { to: "/shop/settings", label: "Settings" },
@@ -68,8 +82,7 @@ const shopItems = [
 export function App() {
   return (
     <Routes>
-
-      {/* PUBLIC WEBSITE PAGES */}
+      {/* PUBLIC WEBSITE */}
       <Route path="/" element={<LandingPage />} />
       <Route path="/how-it-works" element={<HowItWorksPage />} />
       <Route path="/solutions" element={<SolutionsPage />} />
@@ -79,6 +92,52 @@ export function App() {
       {/* AUTHENTICATION */}
       <Route path="/admin/login" element={<AdminLogin />} />
       <Route path="/shop/login" element={<ShopLogin />} />
+      <Route path="/shop/register" element={<ShopRegister />} />
+
+      {/* CUSTOMER AUTHENTICATION */}
+      <Route path="/customer/login" element={<CustomerLogin />} />
+      <Route path="/customer/register" element={<CustomerRegister />} />
+
+      {/* CUSTOMER PORTAL */}
+      <Route
+        path="/customer"
+        element={<Navigate to="/customer/dashboard" replace />}
+      />
+
+      <Route
+        path="/customer/dashboard"
+        element={<CustomerDashboard />}
+      />
+
+      <Route
+        path="/customer/explore"
+        element={<ExploreShops />}
+      />
+
+      <Route
+        path="/customer/loyalty-cards"
+        element={<MyLoyaltyCards />}
+      />
+
+      <Route
+        path="/customer/rewards"
+        element={<MyRewards />}
+      />
+
+      <Route
+        path="/customer/history"
+        element={<TransactionHistory />}
+      />
+
+      <Route
+        path="/customer/notifications"
+        element={<Notifications />}
+      />
+
+      <Route
+        path="/customer/profile"
+        element={<CustomerProfile />}
+      />
 
       {/* SUPER ADMIN ROUTES */}
       <Route
@@ -97,50 +156,15 @@ export function App() {
             />
           }
         >
-          <Route
-            path="/admin/dashboard"
-            element={<AdminDashboard />}
-          />
-
-          <Route
-            path="/admin/shops"
-            element={<AdminShops />}
-          />
-
-          <Route
-            path="/admin/shops/add"
-            element={<AdminShopForm />}
-          />
-
-          <Route
-            path="/admin/shops/:id"
-            element={<AdminShopDetail />}
-          />
-
-          <Route
-            path="/admin/customers"
-            element={<AdminCustomers />}
-          />
-
-          <Route
-            path="/admin/transactions"
-            element={<AdminTransactions />}
-          />
-
-          <Route
-            path="/admin/rewards"
-            element={<AdminRewards />}
-          />
-
-          <Route
-            path="/admin/reports"
-            element={<AdminReports />}
-          />
-
-          <Route
-            path="/admin/settings"
-            element={<AdminSettings />}
-          />
+          <Route path="/admin/dashboard" element={<AdminDashboard />} />
+          <Route path="/admin/shops" element={<AdminShops />} />
+          <Route path="/admin/shops/add" element={<AdminShopForm />} />
+          <Route path="/admin/shops/:id" element={<AdminShopDetail />} />
+          <Route path="/admin/customers" element={<AdminCustomers />} />
+          <Route path="/admin/transactions" element={<AdminTransactions />} />
+          <Route path="/admin/rewards" element={<AdminRewards />} />
+          <Route path="/admin/reports" element={<AdminReports />} />
+          <Route path="/admin/settings" element={<AdminSettings />} />
         </Route>
       </Route>
 
@@ -158,68 +182,21 @@ export function App() {
             <DashboardLayout
               items={shopItems}
               home="/shop/dashboard"
+              theme="shop"
             />
           }
         >
-          <Route
-            path="/shop/dashboard"
-            element={<ShopDashboard />}
-          />
-
-          <Route
-            path="/shop/profile"
-            element={<ShopProfile />}
-          />
-
-          <Route
-            path="/shop/offers"
-            element={<ShopOffers />}
-          />
-
-          <Route
-            path="/shop/offers/create"
-            element={<ShopOfferCreate />}
-          />
-
-          <Route
-            path="/shop/offers/:id"
-            element={<ShopOfferDetail />}
-          />
-
-          <Route
-            path="/shop/scan"
-            element={<ShopScan />}
-          />
-
-          <Route
-            path="/shop/customers"
-            element={<ShopCustomers />}
-          />
-
-          <Route
-            path="/shop/loyalty-cards"
-            element={<ShopCards />}
-          />
-
-          <Route
-            path="/shop/transactions"
-            element={<ShopTransactions />}
-          />
-
-          <Route
-            path="/shop/redemptions"
-            element={<ShopRedemptions />}
-          />
-
-          <Route
-            path="/shop/reports"
-            element={<ShopReports />}
-          />
-
-          <Route
-            path="/shop/settings"
-            element={<ShopSettings />}
-          />
+          <Route path="/shop/dashboard" element={<ShopDashboard />} />
+          <Route path="/shop/profile" element={<ShopProfile />} />
+          <Route path="/shop/offers" element={<ShopOffers />} />
+          <Route path="/shop/offers/create" element={<ShopOfferCreate />} />
+          <Route path="/shop/offers/:id" element={<ShopOfferDetail />} />
+          <Route path="/shop/scan" element={<ShopScan />} />
+          <Route path="/shop/customers" element={<ShopCustomers />} />
+          <Route path="/shop/loyalty-cards" element={<ShopCards />} />
+          <Route path="/shop/redemptions" element={<ShopRedemptions />} />
+          <Route path="/shop/reports" element={<ShopReports />} />
+          <Route path="/shop/settings" element={<ShopSettings />} />
         </Route>
       </Route>
 
@@ -228,7 +205,6 @@ export function App() {
         path="*"
         element={<Navigate to="/admin/login" replace />}
       />
-
     </Routes>
   );
 }

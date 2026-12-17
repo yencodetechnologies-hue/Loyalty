@@ -71,16 +71,21 @@
 /* HERO */
 
 .how-hero {
+  width: 100%;
   min-height: 280px;
-  padding: 42px 8% 25px;
-  display: grid;
-  grid-template-columns: 1fr 0.9fr;
-  align-items: center;
-  gap: 30px;
+  padding: 42px 0 25px;
   background:
     radial-gradient(ellipse at 85% 45%, #f2dafa 0, transparent 36%),
     linear-gradient(110deg, #fff8fc, #fff1fa);
   position: relative;
+}
+
+.how-hero-inner {
+  min-height: 280px;
+  display: grid;
+  grid-template-columns: 1fr 0.9fr;
+  align-items: center;
+  gap: 30px;
 }
 
 .how-hero-content {
@@ -113,115 +118,38 @@
   margin: 0;
 }
 
+/* HERO IMAGE - ENLARGED AND RIGHT ALIGNED */
+
 .how-hero-visual {
-  height: 255px;
+  width: 100%;
+  height: 350px;
+  max-width: 650px;
+  margin-left: auto;
+  margin-right: 0;
   position: relative;
   display: flex;
-  justify-content: center;
   align-items: center;
+  justify-content: flex-end;
+  overflow: visible;
+  isolation: isolate;
+  background: transparent;
 }
 
-.hero-glow {
-  width: 85%;
-  height: 80%;
-  border-radius: 48% 52% 40% 60%;
-  background: linear-gradient(130deg, #f8d7ef, #eee0ff);
-  position: absolute;
-}
-
-.hero-gift {
-  position: relative;
-  z-index: 2;
-  width: 170px;
-  height: 150px;
-  display: grid;
-  place-items: center;
-  color: #e8399c;
-  background: linear-gradient(145deg, #ffb9dd, #f477bb);
-  border: 7px solid white;
-  border-radius: 25px;
-  box-shadow: 0 15px 30px #d88acb55;
-  transform: rotate(-7deg);
-}
-
-.hero-gift svg {
-  color: white;
-  width: 95px;
-  height: 95px;
-}
-
-.hero-floating-tag {
-  position: absolute;
-  left: 12%;
-  bottom: 25px;
-  z-index: 3;
-  width: 65px;
-  height: 65px;
-  background: white;
-  color: var(--how-pink);
-  border-radius: 16px;
-  display: grid;
-  place-items: center;
-  transform: rotate(-12deg);
-  box-shadow: 0 7px 20px #b65a9c30;
-}
-
-.hero-qr {
-  position: absolute;
-  right: 12%;
-  bottom: 18px;
-  z-index: 3;
-  width: 91px;
-  height: 91px;
-  background: white;
-  color: #4c1a5e;
-  border-radius: 16px;
-  display: grid;
-  place-items: center;
-  transform: rotate(8deg);
-  box-shadow: 0 7px 20px #b65a9c30;
-}
-
-.hero-cup {
-  position: absolute;
-  right: 2%;
-  top: 30px;
-  z-index: 3;
-  width: 70px;
-  height: 90px;
-  border-radius: 12px 12px 23px 23px;
-  background: linear-gradient(150deg, #fba7d2, #e85baa);
-  color: white;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  flex-direction: column;
-  gap: 3px;
-  font-size: 10px;
-  font-weight: 800;
-  transform: rotate(5deg);
-}
-
-.hero-sparkle {
-  position: absolute;
-  color: #ed85bd;
-  font-size: 35px;
-}
-
-.sparkle-one {
-  top: 12px;
-  left: 15%;
-}
-
-.sparkle-two {
-  right: 8%;
-  top: 5px;
+.how-hero-image {
+  display: block;
+  width: 115%;
+  height: 115%;
+  object-fit: contain;
+  object-position: right center;
+  transform: translateX(3%);
+  mix-blend-mode: multiply;
 }
 
 /* JOURNEYS */
 
 .journeys-section {
-  padding: 12px 8% 30px;
+  width: 100%;
+  padding: 12px 0 30px;
   background: #fff9fd;
 }
 
@@ -291,8 +219,9 @@
 /* WORKFLOW */
 
 .workflow-section {
-  margin: 0 2.5% 22px;
-  padding: 22px 3.5% 18px;
+  width: auto;
+  margin: 0 6% 22px;
+  padding: 22px 0 18px;
   border-radius: 27px;
   overflow: hidden;
 }
@@ -336,187 +265,31 @@
   color: var(--how-purple-dark);
 }
 
-/* LAPTOP ILLUSTRATION */
+/* BUSINESS AND CUSTOMER IMAGES */
 
-.laptop-illustration {
-  height: 155px;
-  max-width: 430px;
-  width: 100%;
-  position: relative;
-  margin: auto;
-  padding: 7px 18px 0;
-}
-
-.laptop-screen {
-  position: relative;
-  height: 138px;
-  width: 72%;
-  margin: auto;
-  background: #fff;
-  border: 8px solid #393040;
-  border-bottom-width: 10px;
-  border-radius: 13px 13px 6px 6px;
-  transform: perspective(500px) rotateY(-7deg) rotateZ(-2deg);
-  box-shadow: 0 8px 15px #9f76a744;
-  overflow: hidden;
-}
-
-.laptop-header {
-  display: flex;
-  justify-content: space-between;
-  padding: 7px;
-  background: #fff3fa;
-  color: var(--how-pink-dark);
-  font-size: 8px;
-  font-weight: 900;
-}
-
-.laptop-body {
-  display: flex;
-  height: 100%;
-}
-
-.laptop-sidebar {
-  width: 28%;
-  background: #e94e9e;
-  display: flex;
-  flex-direction: column;
-  gap: 11px;
-  padding: 9px 5px;
-  color: white;
-  font-size: 7px;
-}
-
-.laptop-chart {
-  flex: 1;
-  padding: 10px 9px;
-  font-size: 8px;
-  color: var(--how-text);
-}
-
-.chart-bars {
-  height: 62px;
-  display: flex;
-  align-items: flex-end;
-  gap: 7px;
-  border-bottom: 1px solid #ecd9ef;
-  margin-top: 8px;
-}
-
-.chart-bars span {
-  width: 12px;
-  background: linear-gradient(#eb62b2, #b65bc4);
-  border-radius: 4px 4px 0 0;
-}
-
-.chart-caption {
-  color: #9b7c9d;
-  margin-top: 5px;
-  font-size: 7px;
-}
-
-.laptop-base {
-  width: 85%;
-  height: 9px;
-  margin: -1px auto 0;
-  border-radius: 0 0 12px 12px;
-  background: linear-gradient(#ddd9e3, #aaa4b4);
-  box-shadow: 0 6px 9px #9d79a655;
-}
-
-.laptop-plant {
-  position: absolute;
-  right: 1%;
-  bottom: 8px;
-  font-size: 55px;
-}
-
-/* PHONE ILLUSTRATION */
-
+.laptop-illustration,
 .phone-illustration {
-  height: 165px;
+  width: 100%;
+  height: 175px;
+  max-width: 430px;
+  margin: 0 auto;
+  padding: 0;
+  position: relative;
   display: flex;
   align-items: center;
   justify-content: center;
-  position: relative;
+  overflow: hidden;
+  isolation: isolate;
+  background: transparent;
 }
 
-.phone-frame {
-  position: relative;
-  width: 120px;
-  height: 158px;
-  border: 7px solid #382d43;
-  border-radius: 22px;
-  background: white;
-  box-shadow: 0 8px 17px #a47ab744;
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  padding: 18px 8px 9px;
-  transform: rotate(7deg);
-  z-index: 2;
-}
-
-.phone-notch {
-  position: absolute;
-  top: 4px;
-  width: 42px;
-  height: 7px;
-  border-radius: 10px;
-  background: #392c43;
-}
-
-.phone-frame h3 {
-  font-size: 13px;
-  margin: 3px 0 8px;
-  font-weight: 900;
-}
-
-.phone-qr {
-  display: grid;
-  place-items: center;
-  color: #311c3c;
-  background: white;
-}
-
-.phone-button {
-  padding: 5px 17px;
-  border-radius: 20px;
-  background: var(--how-purple);
-  color: white;
-  font-size: 10px;
-  font-weight: 900;
-  margin-top: 6px;
-}
-
-.phone-heart {
-  position: absolute;
-  right: -27px;
-  top: 48px;
-  color: var(--how-pink);
-  font-size: 30px;
-}
-
-.phone-decoration {
-  position: absolute;
-  right: 12%;
-  bottom: 5px;
-  font-size: 52px;
-}
-
-.phone-cup {
-  position: absolute;
-  right: 4%;
-  bottom: 10px;
-  width: 37px;
-  height: 49px;
-  border-radius: 8px 8px 14px 14px;
-  background: #f6a5d0;
-  color: white;
-  display: grid;
-  place-items: center;
-  z-index: 3;
-  font-size: 24px;
+.workflow-image {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+  object-position: center;
+  mix-blend-mode: multiply;
 }
 
 /* STEPS */
@@ -602,7 +375,8 @@
 /* HIGHLIGHTS */
 
 .highlights-section {
-  padding: 2px 4% 28px;
+  width: 100%;
+  padding: 2px 0 28px;
 }
 
 .highlights-grid {
@@ -632,8 +406,9 @@
 }
 
 .highlight-icon {
+  display: block;
   color: var(--how-pink);
-  margin-bottom: 6px;
+  margin: 0 auto 6px;
 }
 
 .highlight-card.lavender .highlight-icon {
@@ -656,39 +431,41 @@
 /* CTA */
 
 .how-cta {
-  margin: 0 2.5% 20px;
-  min-height: 140px;
+  width: auto;
+  margin: 0 6% 20px;
   border-radius: 28px;
-  padding: 20px 5%;
+  background: linear-gradient(105deg, #fbe0f1, #f4ddff);
+}
+
+.how-cta-inner {
+  min-height: 140px;
+  padding-top: 20px;
+  padding-bottom: 20px;
   display: flex;
   align-items: center;
   justify-content: space-between;
   gap: 25px;
-  background: linear-gradient(105deg, #fbe0f1, #f4ddff);
 }
 
 .cta-gifts {
-  min-width: 175px;
+  width: 220px;
+  min-width: 220px;
+  height: 125px;
   position: relative;
   display: flex;
   align-items: center;
-  gap: 3px;
-  color: #e949a5;
+  justify-content: center;
+  overflow: hidden;
+  isolation: isolate;
 }
 
-.cta-gifts svg:first-child {
-  filter: drop-shadow(0 7px 5px #c16cb044);
-}
-
-.cta-gifts svg:nth-child(2) {
-  color: var(--how-purple);
-  margin-top: 35px;
-}
-
-.cta-gifts svg:nth-child(3) {
-  position: absolute;
-  top: -6px;
-  right: 10px;
+.cta-gifts-image {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+  object-position: center;
+  mix-blend-mode: multiply;
 }
 
 .cta-content {
@@ -733,7 +510,7 @@
 
 .how-footer {
   min-height: 75px;
-  padding: 15px 5%;
+  padding: 15px 6%;
   display: flex;
   justify-content: space-between;
   align-items: center;
@@ -748,7 +525,72 @@
   color: var(--how-muted);
 }
 
-/* RESPONSIVE */
+/* NAVBAR TYPOGRAPHY — MATCH HOME PAGE */
+
+.how-page .lr-header,
+.how-page .lr-nav,
+.how-page .lr-nav > a {
+  font-family: 'DM Sans', sans-serif !important;
+  font-weight: 700 !important;
+}
+
+/* WORKFLOW STEP CARD ALIGNMENT FIX */
+
+.how-page .step-card {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: flex-start;
+  text-align: center;
+  padding: 18px 13px 14px;
+  min-height: 145px;
+}
+
+/* NUMBER BADGE */
+
+.how-page .step-card .step-number {
+  position: absolute;
+  top: 15px;
+  left: 15px;
+  z-index: 2;
+}
+
+/* CENTERED STEP ICON */
+
+.how-page .step-card > .step-icon {
+  display: block;
+  width: 30px;
+  height: 30px;
+  margin: 0 auto 7px;
+  flex-shrink: 0;
+}
+
+/* STEP TITLE */
+
+.how-page .step-card h3 {
+  width: 100%;
+  margin: 0 0 6px;
+  text-align: center;
+}
+
+/* STEP DESCRIPTION */
+
+.how-page .step-card p {
+  width: 100%;
+  text-align: center;
+}
+
+/* ARROWS */
+
+.how-page .step-card > .step-arrow {
+  position: absolute;
+  right: -22px;
+  top: 48%;
+  z-index: 3;
+}
+
+/* TABLET */
 
 @media (max-width: 1000px) {
   .how-navbar {
@@ -757,18 +599,6 @@
 
   .how-nav-links {
     gap: 10px;
-  }
-
-  .how-hero {
-    padding-left: 5%;
-    padding-right: 5%;
-  }
-
-  .workflow-section {
-    margin-left: 2%;
-    margin-right: 2%;
-    padding-left: 2.5%;
-    padding-right: 2.5%;
   }
 
   .steps-grid {
@@ -780,10 +610,13 @@
   }
 }
 
+/* TABLET AND SMALLER SCREENS */
+
 @media (max-width: 900px) {
-  .how-hero {
+  .how-hero-inner {
     grid-template-columns: 1fr;
-    padding: 30px 7% 20px;
+    padding-top: 30px;
+    padding-bottom: 20px;
     text-align: center;
   }
 
@@ -801,14 +634,24 @@
   }
 
   .how-hero-visual {
-    height: 230px;
+    height: 250px;
     max-width: 420px;
     width: 100%;
     margin: auto;
+    justify-content: center;
+    overflow: hidden;
+  }
+
+  .how-hero-image {
+    width: 100%;
+    height: 100%;
+    object-position: center;
+    transform: none;
   }
 
   .journeys-section {
-    padding: 20px 5%;
+    padding-top: 20px;
+    padding-bottom: 20px;
   }
 
   .journey-cards {
@@ -817,8 +660,9 @@
   }
 
   .workflow-section {
-    padding: 22px 5%;
-    margin: 0 3% 18px;
+    padding-top: 22px;
+    padding-bottom: 18px;
+    margin-bottom: 18px;
   }
 
   .workflow-top {
@@ -834,6 +678,7 @@
   .laptop-illustration,
   .phone-illustration {
     max-width: 370px;
+    height: 180px;
     margin: auto;
   }
 
@@ -854,16 +699,17 @@
     grid-template-columns: repeat(2, 1fr);
   }
 
-  .how-cta {
+  .how-cta-inner {
     flex-wrap: wrap;
     justify-content: center;
     text-align: center;
-    padding: 25px 6%;
   }
 
   .cta-gifts {
+    width: 200px;
+    min-width: 200px;
+    height: 115px;
     justify-content: center;
-    width: 100%;
   }
 
   .cta-content {
@@ -881,12 +727,15 @@
   }
 }
 
-@media (max-width: 650px) {
-}
+/* MOBILE */
 
 @media (max-width: 430px) {
   .how-hero-content h1 {
     font-size: 29px;
+  }
+
+  .how-hero-visual {
+    height: 220px;
   }
 
   .section-heading h2 {
@@ -904,6 +753,11 @@
 
   .journey-card p {
     font-size: 11px;
+  }
+
+  .laptop-illustration,
+  .phone-illustration {
+    height: 155px;
   }
 
   .steps-grid {
@@ -946,18 +800,48 @@
     font-size: 11px;
   }
 
+  .cta-gifts {
+    width: 180px;
+    min-width: 180px;
+    height: 105px;
+  }
+
   .cta-button {
     white-space: normal;
     justify-content: center;
     width: 100%;
   }
+
+  .how-page .step-card {
+    padding: 16px 8px 12px;
+    min-height: 165px;
+  }
+
+  .how-page .step-card .step-number {
+    top: 10px;
+    left: 10px;
+  }
+
+  .how-page .step-card > .step-icon {
+    width: 27px;
+    height: 27px;
+  }
 }
 
-/* NAVBAR TYPOGRAPHY — MATCH HOME PAGE */
+/* REDUCED MOTION */
 
-.how-page .lr-header,
-.how-page .lr-nav,
-.how-page .lr-nav > a {
-  font-family: 'DM Sans', sans-serif !important;
-  font-weight: 700 !important;
+@media (prefers-reduced-motion: reduce) {
+  .journey-card,
+  .step-card,
+  .highlight-card,
+  .cta-button {
+    transition: none;
+  }
+
+  .journey-card:hover,
+  .step-card:hover,
+  .highlight-card:hover,
+  .cta-button:hover {
+    transform: none;
+  }
 }

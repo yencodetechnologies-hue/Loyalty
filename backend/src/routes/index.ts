@@ -32,6 +32,12 @@ const otpLimiter = rateLimit({
 
 router.post("/auth/admin/login", authLimiter, validate(schemas.adminLoginSchema), asyncHandler(auth.adminLogin));
 router.post("/auth/shop/login", authLimiter, validate(schemas.shopLoginSchema), asyncHandler(auth.shopLogin));
+router.post(
+  "/auth/shop/register",
+  authLimiter,
+  validate(schemas.shopRegisterSchema),
+  asyncHandler(auth.shopRegister)
+);
 router.post("/auth/shop/accept-invite", authLimiter, validate(schemas.acceptInviteSchema), asyncHandler(auth.acceptInvite));
 router.post("/auth/customer/register", otpLimiter, upload.single("profilePicture"), validate(schemas.registerCustomerSchema), asyncHandler(auth.customerRegister));
 router.post("/auth/customer/send-otp", otpLimiter, validate(schemas.sendOtpSchema), asyncHandler(auth.sendCustomerOtp));
