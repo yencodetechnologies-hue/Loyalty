@@ -65,14 +65,12 @@ export async function shopRegister(req: Request, res: Response) {
   const mobile = normalizeMobile(req.body.mobile);
   const email = String(req.body.email).trim().toLowerCase();
 
-  // Check duplicate email
   const existingEmail = await User.findOne({ email });
 
   if (existingEmail) {
     throw conflict("Email is already in use");
   }
 
-  // Check duplicate owner mobile
   const existingMobile = await User.findOne({
     mobile,
     role: "shop_owner",
@@ -82,7 +80,6 @@ export async function shopRegister(req: Request, res: Response) {
     throw conflict("A shop owner already uses this mobile number");
   }
 
-  // Create owner account in pending status
   const owner = await User.create({
     name: String(req.body.ownerName).trim(),
     mobile,
@@ -94,7 +91,6 @@ export async function shopRegister(req: Request, res: Response) {
   });
 
   try {
-    // Create shop in pending status
     const shop = await Shop.create({
       name: String(req.body.name).trim(),
       ownerName: String(req.body.ownerName).trim(),
@@ -110,7 +106,6 @@ export async function shopRegister(req: Request, res: Response) {
       status: "pending",
     });
 
-    // Link owner account with shop
     owner.shopId = shop._id;
     await owner.save();
 
@@ -133,7 +128,6 @@ export async function shopRegister(req: Request, res: Response) {
       },
     });
   } catch (error) {
-    // Remove owner if shop creation fails
     await User.findByIdAndDelete(owner._id);
     throw error;
   }
@@ -297,15 +291,29 @@ export async function acceptInvite(req: Request, res: Response) {
   res.json({ success: true, data: await authPayload(user) });
 }
 
+// CUSTOMER LOGIN USING EMAIL OR MOBILE
 export async function customerPasswordLogin(req: Request, res: Response) {
-  const mobile = normalizeMobile(req.body.mobile);
+  const identifier = String(req.body.identifier || "").trim();
+  const password = String(req.body.password);
 
-  const user = await User.findOne({
-    mobile,
-    role: "customer",
-  });
+  if (!identifier || !password) {
+    throw badRequest("Email or mobile and password are required");
+  }
 
-  if (!user?.passwordHash || !(await bcrypt.compare(req.body.password, user.passwordHash))) {
+  const user = identifier.includes("@")
+    ? await User.findOne({
+        email: identifier.toLowerCase(),
+        role: "customer",
+      })
+    : await User.findOne({
+        mobile: normalizeMobile(identifier),
+        role: "customer",
+      });
+
+  if (
+    !user?.passwordHash ||
+    !(await bcrypt.compare(password, user.passwordHash))
+  ) {
     throw unauthorized("Invalid credentials");
   }
 
@@ -313,5 +321,10 @@ export async function customerPasswordLogin(req: Request, res: Response) {
     throw unauthorized("Account is not active");
   }
 
-  res.json({ success: true, data: await authPayload(user) });
+  await writeAudit(req, "auth.customer.login", "User", String(user._id));
+
+  res.json({
+    success: true,
+    data: await authPayload(user),
+  });
 }

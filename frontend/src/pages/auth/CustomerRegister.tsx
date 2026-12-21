@@ -1,10 +1,11 @@
 
-import { useState, type FormEvent } from "react";
+import { useState, type FormEvent, type ChangeEvent } from "react";
 import { Link, useNavigate } from "react-router-dom";
 import { Gift, Sparkles } from "lucide-react";
 import { APP_NAME } from "../../utils/cn";
-import { Field, Input } from "../../components/ui";
+import { Field, Input, PasswordInput } from "../../components/ui";
 import { toast } from "sonner";
+import { api, apiError } from "../../services/api";
 import CreateAccountLeft from "../../assets/CreateAccountLeft.png";
 
 export function CustomerRegister() {
@@ -20,12 +21,12 @@ export function CustomerRegister() {
 
   const [loading, setLoading] = useState(false);
 
-  function handleChange(e: React.ChangeEvent<HTMLInputElement>) {
+  function handleChange(e: ChangeEvent<HTMLInputElement>) {
     const { name, value } = e.target;
     setForm((prev) => ({ ...prev, [name]: value }));
   }
 
-  function handleSubmit(event: FormEvent) {
+  async function handleSubmit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
 
     if (form.password !== form.confirmPassword) {
@@ -33,20 +34,37 @@ export function CustomerRegister() {
       return;
     }
 
+    if (form.password.length < 8) {
+      toast.error("Password must contain at least 8 characters");
+      return;
+    }
+
     setLoading(true);
 
-    // Frontend demonstration only. Backend registration comes later.
-    setTimeout(() => {
+    try {
+      await api.post("/auth/customer/register", {
+        fullName: form.name.trim(),
+        email: form.email.trim(),
+        mobile: form.mobile.trim(),
+        password: form.password,
+      });
+
+      toast.success("Account created! Please verify your mobile number.");
+
+      navigate("/customer/verify-otp", {
+        state: {
+          mobile: form.mobile.trim(),
+        },
+      });
+    } catch (error) {
+      toast.error(apiError(error));
+    } finally {
       setLoading(false);
-      toast.success("Demo account created successfully!");
-      navigate("/customer/dashboard");
-    }, 500);
+    }
   }
 
   return (
     <div className="grid min-h-screen bg-[#fff8fd] lg:grid-cols-[0.9fr_1.1fr]">
-
-      {/* LEFT SIDE */}
       <section
         className="relative hidden min-h-screen overflow-hidden bg-cover bg-center px-12 py-12 text-[#51245f] lg:flex lg:flex-col"
         style={{ backgroundImage: `url(${CreateAccountLeft})` }}
@@ -83,11 +101,9 @@ export function CustomerRegister() {
         </div>
       </section>
 
-      {/* RIGHT SIDE */}
       <section className="flex min-h-screen items-center justify-center bg-[#fff8fd] px-5 py-10 lg:px-12">
         <div className="w-full max-w-[560px]">
           <div className="rounded-[30px] border border-[#f1e1f2] bg-white/90 px-7 py-8 shadow-[0_12px_35px_rgba(105,55,120,0.10)] sm:px-10">
-
             <div className="mb-5 flex h-12 w-12 items-center justify-center rounded-2xl bg-[#f9e7fa] text-[#a33c9e]">
               <Sparkles size={24} />
             </div>
@@ -136,9 +152,8 @@ export function CustomerRegister() {
               </Field>
 
               <Field label="Password">
-                <Input
+                <PasswordInput
                   name="password"
-                  type="password"
                   value={form.password}
                   onChange={handleChange}
                   placeholder="Minimum 8 characters"
@@ -148,9 +163,8 @@ export function CustomerRegister() {
               </Field>
 
               <Field label="Confirm password">
-                <Input
+                <PasswordInput
                   name="confirmPassword"
-                  type="password"
                   value={form.confirmPassword}
                   onChange={handleChange}
                   placeholder="Re-enter your password"
@@ -169,20 +183,14 @@ export function CustomerRegister() {
 
             <p className="mt-6 text-center text-sm text-[#65566d]">
               Already have an account?{" "}
-              <Link
-                to="/customer/login"
-                className="font-bold text-[#8735a5] hover:underline"
-              >
+              <Link to="/customer/login" className="font-bold text-[#8735a5] hover:underline">
                 Sign in
               </Link>
             </p>
 
             <p className="mt-4 text-center text-sm text-[#65566d]">
               Are you a shop owner?{" "}
-              <Link
-                to="/shop/login"
-                className="font-bold text-[#8735a5] hover:underline"
-              >
+              <Link to="/shop/login" className="font-bold text-[#8735a5] hover:underline">
                 Shop Login
               </Link>
             </p>

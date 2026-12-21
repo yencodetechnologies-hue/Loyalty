@@ -24,6 +24,7 @@ import {
   FaYoutube,
 } from "react-icons/fa6";
 import contactHero from "../assets/ContactHero.png";
+import { api } from "../services/api";
 import "./ContactPage.css";
 
 export function ContactPage() {
@@ -39,6 +40,8 @@ export function ContactPage() {
   });
 
   const [submitted, setSubmitted] = useState(false);
+  const [submitting, setSubmitting] = useState(false);
+  const [errorMsg, setErrorMsg] = useState("");
 
   const handleChange = (
     event: React.ChangeEvent<
@@ -51,9 +54,28 @@ export function ContactPage() {
     });
   };
 
-  const handleSubmit = (event: React.FormEvent<HTMLFormElement>) => {
+  const handleSubmit = async (event: React.FormEvent<HTMLFormElement>) => {
     event.preventDefault();
-    setSubmitted(true);
+    setErrorMsg("");
+    setSubmitting(true);
+    try {
+      await api.post("/contact", formData);
+      setSubmitted(true);
+      setFormData({
+        name: "",
+        email: "",
+        business: "",
+        subject: "",
+        message: "",
+      });
+    } catch (err: unknown) {
+      const msg =
+        (err as { response?: { data?: { error?: { message?: string } } } })?.response?.data?.error
+          ?.message || "Failed to send message. Please check your details and try again.";
+      setErrorMsg(msg);
+    } finally {
+      setSubmitting(false);
+    }
   };
 
   return (
@@ -300,9 +322,15 @@ export function ContactPage() {
                 </div>
               </div>
 
-              <button type="submit" className="contact-submit">
+              {errorMsg && (
+                <p className="mb-3 rounded-lg bg-red-50 px-3 py-2 text-sm text-red-600" role="alert">
+                  {errorMsg}
+                </p>
+              )}
+
+              <button type="submit" className="contact-submit" disabled={submitting}>
                 <Send />
-                Send Message
+                {submitting ? "Sending..." : "Send Message"}
               </button>
             </form>
           ) : (

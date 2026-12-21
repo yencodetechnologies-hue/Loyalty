@@ -5,7 +5,7 @@ import { Gift, ShieldCheck } from "lucide-react";
 import { useAuth } from "../../context/AuthContext";
 import { apiError } from "../../services/api";
 import { APP_NAME } from "../../utils/cn";
-import { Button, Card, Field, Input } from "../../components/ui";
+import { Button, Card, Field, Input, PasswordInput } from "../../components/ui";
 import { toast } from "sonner";
 import AdminLoginLeft from "../../assets/AdminLoginLeft.png";
 
@@ -33,32 +33,22 @@ export function AdminLogin() {
 
   return (
     <div className="grid min-h-screen bg-[#fff7fd] lg:grid-cols-[1.05fr_0.95fr]">
-
-      {/* LEFT SIDE */}
       <section
         className="relative hidden min-h-screen overflow-hidden bg-cover bg-center bg-no-repeat px-12 py-14 text-[#42134f] lg:flex lg:flex-col lg:justify-between"
-        style={{
-          backgroundImage: `url(${AdminLoginLeft})`,
-        }}
+        style={{ backgroundImage: `url(${AdminLoginLeft})` }}
       >
-        {/* Logo */}
         <div className="relative z-10 flex items-center gap-3">
           <span className="flex h-12 w-12 items-center justify-center rounded-2xl bg-gradient-to-br from-purple-500 to-fuchsia-600 text-xl font-extrabold text-white shadow-lg">
             LR
           </span>
-
-          <p className="text-xl font-bold text-[#42134f]">
-            {APP_NAME}
-          </p>
+          <p className="text-xl font-bold text-[#42134f]">{APP_NAME}</p>
         </div>
 
-        {/* Main text */}
         <div className="relative z-10 -translate-y-12 max-w-[550px]">
           <div className="flex items-center gap-4">
             <p className="text-sm font-bold uppercase tracking-[0.18em] text-purple-800">
               Platform Control
             </p>
-
             <span className="h-[2px] w-20 rounded-full bg-purple-400" />
           </div>
 
@@ -74,13 +64,11 @@ export function AdminLogin() {
           </p>
         </div>
 
-        {/* Bottom features */}
         <div className="relative z-10 flex flex-wrap gap-3 text-sm font-semibold text-[#54216b]">
           <span className="inline-flex items-center gap-2 rounded-full border border-purple-300/70 bg-white/65 px-4 py-3 shadow-sm backdrop-blur-sm">
             <ShieldCheck size={17} />
             Secure admin access
           </span>
-
           <span className="inline-flex items-center gap-2 rounded-full border border-purple-300/70 bg-white/65 px-4 py-3 shadow-sm backdrop-blur-sm">
             <Gift size={17} />
             Rewards overview
@@ -88,21 +76,13 @@ export function AdminLogin() {
         </div>
       </section>
 
-      {/* RIGHT SIDE */}
       <section className="flex min-h-screen items-center justify-center bg-gradient-to-br from-[#fffafd] via-[#fdf1ff] to-[#f3e5ff] px-5 py-12 sm:px-10 lg:px-14">
-
         <div className="w-full max-w-[500px]">
-
-          {/* Login card */}
           <Card className="relative overflow-hidden rounded-[28px] border border-purple-100/80 bg-white/90 p-8 shadow-[0_20px_60px_rgba(132,68,160,0.13)] sm:p-10">
-
-            {/* Decorative glow */}
             <div className="pointer-events-none absolute -right-16 -top-16 h-44 w-44 rounded-full bg-purple-200/40 blur-3xl" />
 
             <div className="relative z-10">
-              <p className="text-sm font-bold text-purple-700">
-                {APP_NAME}
-              </p>
+              <p className="text-sm font-bold text-purple-700">{APP_NAME}</p>
 
               <h1 className="mt-3 text-3xl font-extrabold tracking-tight text-[#351044] sm:text-4xl">
                 Super Admin Login
@@ -113,7 +93,6 @@ export function AdminLogin() {
               </p>
 
               <form className="mt-8 space-y-6" onSubmit={onSubmit}>
-
                 <Field label="Email">
                   <Input
                     value={email}
@@ -124,10 +103,9 @@ export function AdminLogin() {
                 </Field>
 
                 <Field label="Password">
-                  <Input
+                  <PasswordInput
                     value={password}
                     onChange={(e) => setPassword(e.target.value)}
-                    type="password"
                     required
                   />
                 </Field>

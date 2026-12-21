@@ -131,6 +131,7 @@ const industries = [
 
 export function SolutionsPage() {
   const [menuOpen, setMenuOpen] = useState(false);
+  const [activeGuide, setActiveGuide] = useState<"business" | "customer" | null>(null);
   const location = useLocation();
 
   return (
@@ -246,10 +247,10 @@ export function SolutionsPage() {
             </Link>
 
             <Link to="/how-it-works" className="solutions-outline-btn">
+              See It in Action
               <span className="solutions-play">
                 <ArrowRight size={15} />
               </span>
-              See It in Action
             </Link>
 
           </div>
@@ -318,10 +319,14 @@ export function SolutionsPage() {
             loyalty and offers.
           </p>
 
-          <Link to="/shop/login" className="solutions-panel-btn">
+          <button
+            type="button"
+            className="solutions-panel-btn"
+            onClick={() => setActiveGuide("business")}
+          >
             Explore Business Solution
             <ArrowRight size={17} />
-          </Link>
+          </button>
 
         </div>
 
@@ -361,10 +366,14 @@ export function SolutionsPage() {
             track your progress, and redeem rewards with ease.
           </p>
 
-          <Link to="/how-it-works" className="solutions-panel-btn purple-btn">
+          <button
+            type="button"
+            className="solutions-panel-btn purple-btn"
+            onClick={() => setActiveGuide("customer")}
+          >
             Explore Customer Solution
             <ArrowRight size={17} />
-          </Link>
+          </button>
 
         </div>
 
@@ -439,6 +448,85 @@ export function SolutionsPage() {
         <Sparkles className="solutions-cta-sparkle" />
 
       </section>
+
+      {activeGuide && (
+        <div
+          className="fixed inset-0 z-50 flex items-center justify-center bg-black/50 p-4"
+          role="dialog"
+          aria-modal="true"
+          aria-labelledby="solution-guide-title"
+          onClick={() => setActiveGuide(null)}
+        >
+          <div
+            className="relative w-full max-w-xl rounded-2xl bg-white p-6 shadow-2xl"
+            onClick={(e) => e.stopPropagation()}
+          >
+            <button
+              type="button"
+              aria-label="Close guide"
+              onClick={() => setActiveGuide(null)}
+              className="absolute right-4 top-4 rounded-full p-2 text-slate-500 hover:bg-slate-100 hover:text-slate-800"
+            >
+              <X size={20} />
+            </button>
+
+            <div className="mb-3 inline-flex items-center gap-2 rounded-full bg-pink-50 px-3 py-1 text-xs font-semibold text-pink-600">
+              {activeGuide === "business" ? <Store size={14} /> : <Users size={14} />}
+              {activeGuide === "business" ? "Business Solution Guide" : "Customer Solution Guide"}
+            </div>
+
+            <h3 id="solution-guide-title" className="text-2xl font-bold text-slate-900">
+              {activeGuide === "business"
+                ? "Launch Your Shop Loyalty Program in Minutes"
+                : "Earn & Redeem Rewards Effortlessly"}
+            </h3>
+
+            <p className="mt-2 text-sm text-slate-600">
+              {activeGuide === "business"
+                ? "Follow these steps to set up your shop, publish offers, and track customer retention in real time."
+                : "Here is how customers discover local shops, collect points via QR, and unlock rewards."}
+            </p>
+
+            <ol className="mt-5 space-y-3 text-sm text-slate-700">
+              {(activeGuide === "business"
+                ? [
+                    "1. Register your shop and configure your brand profile & staff access.",
+                    "2. Create stamp or points-based offers with custom validity and redemption limits.",
+                    "3. Scan customer QR codes at checkout to award stamps/points instantly.",
+                    "4. Track redemptions, repeat visits, and campaign ROI from your dashboard.",
+                  ]
+                : [
+                    "1. Create your free customer account and explore participating local shops.",
+                    "2. Show your personal QR code at checkout to collect stamps or points.",
+                    "3. Track your progress toward rewards in real time from your wallet.",
+                    "4. Redeem unlocked rewards in-store with a single tap.",
+                  ]
+              ).map((step) => (
+                <li key={step} className="rounded-xl bg-slate-50 px-4 py-3 font-medium">
+                  {step}
+                </li>
+              ))}
+            </ol>
+
+            <div className="mt-6 flex flex-wrap items-center justify-end gap-3">
+              <button
+                type="button"
+                onClick={() => setActiveGuide(null)}
+                className="rounded-xl border border-slate-200 px-4 py-2 text-sm font-medium text-slate-700 hover:bg-slate-50"
+              >
+                Close
+              </button>
+              <Link
+                to={activeGuide === "business" ? "/shop/register" : "/customer/register"}
+                className="inline-flex items-center gap-2 rounded-xl bg-pink-600 px-5 py-2 text-sm font-semibold text-white hover:bg-pink-700"
+              >
+                {activeGuide === "business" ? "Register Your Shop" : "Join as Customer"}
+                <ArrowRight size={16} />
+              </Link>
+            </div>
+          </div>
+        </div>
+      )}
 
     </main>
   );

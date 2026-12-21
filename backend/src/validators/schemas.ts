@@ -1,3 +1,4 @@
+
 import { z } from "zod";
 
 const objectId = z.string().regex(/^[a-fA-F0-9]{24}$/, "Invalid id");
@@ -24,6 +25,11 @@ export const shopRegisterSchema = z.object({
 export const shopLoginSchema = z.object({
   identifier: z.string().min(3),
   password: z.string().min(6),
+});
+
+export const customerPasswordLoginSchema = z.object({
+  identifier: z.string().min(3, "Enter your email or mobile number"),
+  password: z.string().min(6, "Password must contain at least 6 characters"),
 });
 
 export const refreshSchema = z.object({

@@ -1,4 +1,6 @@
+
 import { Router } from "express";
+import { z } from "zod";
 import rateLimit from "express-rate-limit";
 import { authenticate, authorize, requireShopScope } from "../middleware/auth";
 import { validate } from "../middleware/validate";
@@ -32,22 +34,66 @@ const otpLimiter = rateLimit({
 
 router.post("/auth/admin/login", authLimiter, validate(schemas.adminLoginSchema), asyncHandler(auth.adminLogin));
 router.post("/auth/shop/login", authLimiter, validate(schemas.shopLoginSchema), asyncHandler(auth.shopLogin));
+
 router.post(
   "/auth/shop/register",
   authLimiter,
   validate(schemas.shopRegisterSchema),
   asyncHandler(auth.shopRegister)
 );
-router.post("/auth/shop/accept-invite", authLimiter, validate(schemas.acceptInviteSchema), asyncHandler(auth.acceptInvite));
-router.post("/auth/customer/register", otpLimiter, upload.single("profilePicture"), validate(schemas.registerCustomerSchema), asyncHandler(auth.customerRegister));
-router.post("/auth/customer/send-otp", otpLimiter, validate(schemas.sendOtpSchema), asyncHandler(auth.sendCustomerOtp));
-router.post("/auth/customer/verify-otp", authLimiter, validate(schemas.verifyOtpSchema), asyncHandler(auth.verifyCustomerOtp));
-router.post("/auth/customer/login-password", authLimiter, asyncHandler(auth.customerPasswordLogin));
-router.post("/auth/refresh-token", validate(schemas.refreshSchema), asyncHandler(auth.refreshToken));
-router.post("/auth/logout", authenticate, validate(schemas.logoutSchema), asyncHandler(auth.logout));
+
+router.post(
+  "/auth/shop/accept-invite",
+  authLimiter,
+  validate(schemas.acceptInviteSchema),
+  asyncHandler(auth.acceptInvite)
+);
+
+router.post(
+  "/auth/customer/register",
+  otpLimiter,
+  upload.single("profilePicture"),
+  validate(schemas.registerCustomerSchema),
+  asyncHandler(auth.customerRegister)
+);
+
+router.post(
+  "/auth/customer/send-otp",
+  otpLimiter,
+  validate(schemas.sendOtpSchema),
+  asyncHandler(auth.sendCustomerOtp)
+);
+
+router.post(
+  "/auth/customer/verify-otp",
+  authLimiter,
+  validate(schemas.verifyOtpSchema),
+  asyncHandler(auth.verifyCustomerOtp)
+);
+
+router.post(
+  "/auth/customer/login-password",
+  authLimiter,
+  validate(schemas.customerPasswordLoginSchema),
+  asyncHandler(auth.customerPasswordLogin)
+);
+
+router.post(
+  "/auth/refresh-token",
+  validate(schemas.refreshSchema),
+  asyncHandler(auth.refreshToken)
+);
+
+router.post(
+  "/auth/logout",
+  authenticate,
+  validate(schemas.logoutSchema),
+  asyncHandler(auth.logout)
+);
 
 const adminRouter = Router();
 adminRouter.use(authenticate, authorize("super_admin"));
+
 adminRouter.get("/dashboard", asyncHandler(admin.dashboard));
 adminRouter.get("/shops", asyncHandler(admin.listShops));
 adminRouter.post("/shops", upload.single("logo"), validate(schemas.shopCreateSchema), asyncHandler(admin.createShop));
@@ -71,10 +117,12 @@ adminRouter.get("/plans", asyncHandler(admin.listPlans));
 adminRouter.post("/plans", validate(schemas.planSchema), asyncHandler(admin.createPlan));
 adminRouter.put("/plans/:id", validate(schemas.planSchema.partial()), asyncHandler(admin.updatePlan));
 adminRouter.get("/audit-logs", asyncHandler(admin.auditLogs));
+
 router.use("/admin", adminRouter);
 
 const shopRouter = Router();
 shopRouter.use(authenticate, authorize("shop_owner", "shop_staff"), requireShopScope);
+
 shopRouter.get("/dashboard", asyncHandler(shop.dashboard));
 shopRouter.get("/profile", asyncHandler(shop.getProfile));
 shopRouter.put("/profile", validate(schemas.shopProfileSchema), asyncHandler(shop.updateProfile));
@@ -97,9 +145,11 @@ shopRouter.get("/staff", asyncHandler(shop.listStaff));
 shopRouter.post("/staff", validate(schemas.staffSchema), asyncHandler(shop.createStaff));
 shopRouter.get("/settings", asyncHandler(shop.getSettings));
 shopRouter.put("/settings", validate(schemas.shopProfileSchema), asyncHandler(shop.updateProfile));
+
 router.use("/shop", shopRouter);
 
 router.post("/qr/generate", authenticate, authorize("customer"), asyncHandler(loyalty.generate));
+
 router.post(
   "/qr/verify",
   authenticate,
@@ -108,6 +158,7 @@ router.post(
   validate(schemas.qrVerifySchema),
   asyncHandler(loyalty.verify)
 );
+
 router.post(
   "/loyalty/award-stamp",
   authenticate,
@@ -116,6 +167,7 @@ router.post(
   validate(schemas.awardSchema),
   asyncHandler(loyalty.award)
 );
+
 router.post(
   "/loyalty/redeem-reward",
   authenticate,
@@ -124,6 +176,7 @@ router.post(
   validate(schemas.redeemSchema),
   asyncHandler(loyalty.redeem)
 );
+
 router.get("/loyalty/my-cards", authenticate, authorize("customer"), asyncHandler(customer.myCards));
 router.get("/loyalty/my-cards/:id", authenticate, authorize("customer"), asyncHandler(customer.cardHistory));
 router.get("/loyalty/history", authenticate, authorize("customer"), asyncHandler(customer.history));
@@ -131,6 +184,7 @@ router.get("/loyalty/my-rewards", authenticate, authorize("customer"), asyncHand
 
 const customerRouter = Router();
 customerRouter.use(authenticate, authorize("customer"));
+
 customerRouter.get("/home", asyncHandler(customer.home));
 customerRouter.get("/shops", asyncHandler(customer.listShops));
 customerRouter.get("/shops/:id", asyncHandler(customer.getShop));
@@ -143,7 +197,42 @@ customerRouter.post("/delete-request", asyncHandler(customer.requestDeletion));
 customerRouter.post("/device-token", validate(schemas.deviceTokenSchema), asyncHandler(customer.saveDeviceToken));
 customerRouter.get("/notifications", asyncHandler(customer.listNotifications));
 customerRouter.post("/notifications/:id/read", asyncHandler(customer.markNotificationRead));
+
 router.use("/customer", customerRouter);
+
+const contactSchema = z.object({
+  body: z.object({
+    name: z.string().trim().min(2).max(100),
+    email: z.string().trim().email().max(150),
+    business: z.string().trim().max(150).optional().or(z.literal("")),
+    subject: z.string().trim().min(2).max(120),
+    message: z.string().trim().min(5).max(2000),
+  }),
+});
+
+router.post(
+  "/contact",
+  authLimiter,
+  validate(contactSchema),
+  asyncHandler(async (req, res) => {
+    const { name, email, business, subject, message } = req.body;
+
+    console.info("[contact] New inquiry received", {
+      name,
+      email,
+      business,
+      subject,
+      length: message.length,
+    });
+
+    res.status(201).json({
+      success: true,
+      data: {
+        message: "Thank you for reaching out! Our team will get back to you within 24 hours.",
+      },
+    });
+  })
+);
 
 router.get("/health", (_req, res) => {
   res.json({ success: true, data: { status: "ok" } });

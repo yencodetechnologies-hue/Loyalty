@@ -48,6 +48,12 @@ const featuredResources = [
       "Learn strategies to design offers that attract and retain customers.",
     image: resourcesGuide,
     visual: "store-visual",
+    readTime: "4 min read",
+    highlights: [
+      "Start with a clear, attainable milestone (e.g., Buy 5, Get 1 Free) so customers see value quickly.",
+      "Segment offers for new visitors vs. repeat regulars to boost both acquisition and retention.",
+      "Use time-bound campaigns and expiry reminders to create urgency without eroding margins.",
+    ],
   },
   {
     category: "Tutorial",
@@ -56,6 +62,12 @@ const featuredResources = [
       "A step-by-step guide to start tracking purchases and rewarding customers.",
     image: resourcesTutorial,
     visual: "qr-visual",
+    readTime: "5 min read",
+    highlights: [
+      "Open your Shop Dashboard and navigate to the QR Scanner / POS view.",
+      "Ask the customer to present their personal Loyalty Rewards QR code from their app or web wallet.",
+      "Scan the signed QR token to record the purchase and automatically update their stamp or point balance.",
+    ],
   },
   {
     category: "Insight",
@@ -64,11 +76,20 @@ const featuredResources = [
       "Discover the latest loyalty trends and how businesses are using them to grow.",
     image: resourcesInsight,
     visual: "growth-visual",
+    readTime: "6 min read",
+    highlights: [
+      "Cardless, QR-first loyalty experiences are replacing physical punch cards across local retail.",
+      "Real-time push notifications and expiry nudges increase reward redemption rates by over 30%.",
+      "Multi-shop coalitions and personalized offers help independent businesses compete with large chains.",
+    ],
   },
 ];
 
 export function ResourcesPage() {
   const [menuOpen, setMenuOpen] = useState(false);
+  const [selectedResource, setSelectedResource] = useState<
+    (typeof featuredResources)[number] | null
+  >(null);
   const location = useLocation();
 
   const [email, setEmail] = useState("");
@@ -235,8 +256,9 @@ export function ResourcesPage() {
         </div>
 
         <div className="featured-resource-grid">
-          {featuredResources.map(
-            ({ category, title, description, image, visual }) => (
+          {featuredResources.map((resource) => {
+            const { category, title, description, image, visual } = resource;
+            return (
               <article className="featured-resource-card" key={title}>
                 {/* FEATURED RESOURCE IMAGES */}
 
@@ -258,18 +280,17 @@ export function ResourcesPage() {
                   <p>{description}</p>
 
                   <button
+                    type="button"
                     className="resource-read-button"
                     aria-label={`Read ${title}`}
-                    onClick={() => {
-                      alert("This resource article will be available soon.");
-                    }}
+                    onClick={() => setSelectedResource(resource)}
                   >
                     <ArrowRight />
                   </button>
                 </div>
               </article>
-            )
-          )}
+            );
+          })}
         </div>
       </section>
 
@@ -339,6 +360,78 @@ export function ResourcesPage() {
           )}
         </div>
       </section>
+
+      {selectedResource && (
+        <div
+          className="fixed inset-0 z-50 flex items-center justify-center bg-black/50 p-4"
+          role="dialog"
+          aria-modal="true"
+          aria-labelledby="resource-modal-title"
+          onClick={() => setSelectedResource(null)}
+        >
+          <div
+            className="relative w-full max-w-xl rounded-2xl bg-white p-6 shadow-2xl"
+            onClick={(e) => e.stopPropagation()}
+          >
+            <button
+              type="button"
+              aria-label="Close resource"
+              onClick={() => setSelectedResource(null)}
+              className="absolute right-4 top-4 rounded-full p-2 text-slate-500 hover:bg-slate-100 hover:text-slate-800"
+            >
+              <X size={20} />
+            </button>
+
+            <div className="mb-3 flex items-center gap-3">
+              <span className={`resource-tag ${selectedResource.visual}`}>
+                {selectedResource.category}
+              </span>
+              <span className="text-xs font-medium text-slate-500">
+                {selectedResource.readTime}
+              </span>
+            </div>
+
+            <h3 id="resource-modal-title" className="text-2xl font-bold text-slate-900">
+              {selectedResource.title}
+            </h3>
+
+            <p className="mt-2 text-sm text-slate-600">
+              {selectedResource.description}
+            </p>
+
+            <ul className="mt-5 space-y-3 text-sm text-slate-700">
+              {selectedResource.highlights.map((item, idx) => (
+                <li
+                  key={item}
+                  className="flex items-start gap-3 rounded-xl bg-slate-50 px-4 py-3"
+                >
+                  <span className="mt-0.5 flex h-5 w-5 shrink-0 items-center justify-center rounded-full bg-pink-100 text-xs font-bold text-pink-600">
+                    {idx + 1}
+                  </span>
+                  <span>{item}</span>
+                </li>
+              ))}
+            </ul>
+
+            <div className="mt-6 flex justify-end gap-3">
+              <button
+                type="button"
+                onClick={() => setSelectedResource(null)}
+                className="rounded-xl border border-slate-200 px-4 py-2 text-sm font-medium text-slate-700 hover:bg-slate-50"
+              >
+                Close
+              </button>
+              <Link
+                to="/shop/register"
+                className="inline-flex items-center gap-2 rounded-xl bg-pink-600 px-5 py-2 text-sm font-semibold text-white hover:bg-pink-700"
+              >
+                Try It Now
+                <ArrowRight size={16} />
+              </Link>
+            </div>
+          </div>
+        </div>
+      )}
     </main>
   );
 }

@@ -5,7 +5,7 @@ import { QrCode, Store } from "lucide-react";
 import { useAuth } from "../../context/AuthContext";
 import { api, apiError } from "../../services/api";
 import { APP_NAME } from "../../utils/cn";
-import { Field, Input } from "../../components/ui";
+import { Field, Input, PasswordInput } from "../../components/ui";
 import { toast } from "sonner";
 import LoginLeft from "../../assets/LoginLeft.png";
 
@@ -52,26 +52,17 @@ export function ShopLogin() {
 
   return (
     <div className="grid min-h-screen bg-[#fff8fd] lg:grid-cols-[1.05fr_0.95fr]">
-
-      {/* LEFT SIDE */}
       <section
         className="relative hidden min-h-screen overflow-hidden bg-cover bg-center px-12 py-12 text-[#51245f] lg:flex lg:flex-col"
-        style={{
-          backgroundImage: `url(${LoginLeft})`,
-        }}
+        style={{ backgroundImage: `url(${LoginLeft})` }}
       >
-        {/* Logo */}
         <div className="relative z-10 flex items-center gap-3">
           <span className="flex h-12 w-12 items-center justify-center rounded-2xl bg-gradient-to-br from-[#c16bd0] to-[#9142b0] text-xl font-extrabold text-white shadow-lg">
             LR
           </span>
-
-          <p className="text-xl font-bold text-[#54265f]">
-            {APP_NAME}
-          </p>
+          <p className="text-xl font-bold text-[#54265f]">{APP_NAME}</p>
         </div>
 
-        {/* Main Text */}
         <div className="relative z-10 mt-24 max-w-[540px]">
           <p className="text-base font-bold uppercase tracking-[0.18em] text-[#a33c9e]">
             Shop Workspace
@@ -89,13 +80,11 @@ export function ShopLogin() {
           </p>
         </div>
 
-        {/* Bottom Labels */}
         <div className="relative z-10 mt-auto flex gap-4">
           <span className="inline-flex items-center gap-2 rounded-full border border-[#c88bd6] bg-white/65 px-5 py-3 text-sm font-semibold text-[#682d82] shadow-sm backdrop-blur-sm">
             <Store size={19} />
             Shop tools
           </span>
-
           <span className="inline-flex items-center gap-2 rounded-full border border-[#c88bd6] bg-white/65 px-5 py-3 text-sm font-semibold text-[#682d82] shadow-sm backdrop-blur-sm">
             <QrCode size={19} />
             QR scanning
@@ -103,17 +92,11 @@ export function ShopLogin() {
         </div>
       </section>
 
-      {/* RIGHT SIDE */}
       <section className="flex min-h-screen items-center justify-center bg-[#fff8fd] px-6 py-8 lg:px-12">
         <div className="w-full max-w-[560px] space-y-5">
-
-          {/* SHOP LOGIN CARD */}
           <div className="relative rounded-[30px] border border-[#f1e1f2] bg-white/90 px-8 py-7 shadow-[0_12px_35px_rgba(105,55,120,0.10)]">
-
             <div className="relative z-10">
-              <p className="text-sm font-semibold text-[#963ca5]">
-                {APP_NAME}
-              </p>
+              <p className="text-sm font-semibold text-[#963ca5]">{APP_NAME}</p>
 
               <h1 className="mt-2 text-[30px] font-bold tracking-tight text-[#32183f]">
                 Shop Login
@@ -133,10 +116,9 @@ export function ShopLogin() {
                 </Field>
 
                 <Field label="Password">
-                  <Input
+                  <PasswordInput
                     value={password}
                     onChange={(e) => setPassword(e.target.value)}
-                    type="password"
                     required
                   />
                 </Field>
@@ -150,30 +132,22 @@ export function ShopLogin() {
                 </button>
               </form>
 
-              {/* CREATE ACCOUNT LINK */}
               <p className="mt-4 text-center text-sm text-[#65566d]">
                 New shop?{" "}
-                <Link
-                  to="/shop/register"
-                  className="font-bold text-[#8735a5] hover:underline"
-                >
+                <Link to="/shop/register" className="font-bold text-[#8735a5] hover:underline">
                   Create an account
                 </Link>
               </p>
 
               <p className="mt-5 text-sm text-[#65566d]">
                 Administrator?{" "}
-                <Link
-                  className="font-bold text-[#8735a5] hover:underline"
-                  to="/admin/login"
-                >
+                <Link className="font-bold text-[#8735a5] hover:underline" to="/admin/login">
                   Open admin login
                 </Link>
               </p>
             </div>
           </div>
 
-          {/* ACCEPT INVITATION CARD */}
           <div className="rounded-[30px] border border-[#f1e1f2] bg-white/90 px-8 py-6 shadow-[0_12px_35px_rgba(105,55,120,0.10)]">
             <h2 className="text-2xl font-bold text-[#32183f]">
               Accept invitation
@@ -193,8 +167,7 @@ export function ShopLogin() {
               </Field>
 
               <Field label="New password">
-                <Input
-                  type="password"
+                <PasswordInput
                   value={invitePassword}
                   onChange={(e) => setInvitePassword(e.target.value)}
                   required

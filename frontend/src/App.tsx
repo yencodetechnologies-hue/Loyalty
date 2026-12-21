@@ -10,6 +10,7 @@ import { ShopLogin } from "./pages/auth/ShopLogin";
 import { ShopRegister } from "./pages/auth/ShopRegister";
 import { CustomerLogin } from "./pages/auth/CustomerLogin";
 import { CustomerRegister } from "./pages/auth/CustomerRegister";
+import { CustomerVerifyOtp } from "./pages/customer/CustomerVerifyOtp";
 
 // PUBLIC WEBSITE PAGES
 import { LandingPage } from "./pages/LandingPage";
@@ -97,6 +98,10 @@ export function App() {
       {/* CUSTOMER AUTHENTICATION */}
       <Route path="/customer/login" element={<CustomerLogin />} />
       <Route path="/customer/register" element={<CustomerRegister />} />
+      <Route
+        path="/customer/verify-otp"
+        element={<CustomerVerifyOtp />}
+      />
 
       {/* CUSTOMER PORTAL */}
       <Route

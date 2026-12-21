@@ -2,51 +2,55 @@
 import { useState, type FormEvent } from "react";
 import { Link, useNavigate } from "react-router-dom";
 import { Gift, QrCode, Sparkles } from "lucide-react";
+import { toast } from "sonner";
 import { APP_NAME } from "../../utils/cn";
-import { Field, Input } from "../../components/ui";
+import { Field, Input, PasswordInput } from "../../components/ui";
 import CustomerLoginLeft from "../../assets/CustomerLoginLeft.png";
+import { useAuth } from "../../context/AuthContext";
+import { apiError } from "../../services/api";
 
 export function CustomerLogin() {
   const navigate = useNavigate();
+  const { loginCustomer } = useAuth();
 
   const [identifier, setIdentifier] = useState("");
   const [password, setPassword] = useState("");
   const [loading, setLoading] = useState(false);
 
-  function onSubmit(event: FormEvent) {
+  async function onSubmit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
+
+    if (!identifier.trim() || !password) {
+      toast.error("Please enter your email or mobile number and password.");
+      return;
+    }
 
     setLoading(true);
 
-    // Frontend UI only. Authentication will be connected later.
-    setTimeout(() => {
-      setLoading(false);
+    try {
+      await loginCustomer(identifier.trim(), password);
+      toast.success("Login successful!");
       navigate("/customer/dashboard");
-    }, 500);
+    } catch (error) {
+      toast.error(apiError(error));
+    } finally {
+      setLoading(false);
+    }
   }
 
   return (
     <div className="grid min-h-screen bg-[#fff8fd] lg:grid-cols-[1.05fr_0.95fr]">
-
-      {/* LEFT SIDE */}
       <section
         className="relative hidden min-h-screen overflow-hidden bg-cover bg-center px-12 py-12 text-[#51245f] lg:flex lg:flex-col"
-        style={{
-          backgroundImage: `url(${CustomerLoginLeft})`,
-        }}
+        style={{ backgroundImage: `url(${CustomerLoginLeft})` }}
       >
-        {/* Logo */}
         <div className="relative z-10 flex items-center gap-3">
           <span className="flex h-12 w-12 items-center justify-center rounded-2xl bg-gradient-to-br from-[#c16bd0] to-[#9142b0] text-xl font-extrabold text-white shadow-lg">
             LR
           </span>
-
-          <p className="text-xl font-bold text-[#54265f]">
-            {APP_NAME}
-          </p>
+          <p className="text-xl font-bold text-[#54265f]">{APP_NAME}</p>
         </div>
 
-        {/* Main Text */}
         <div className="relative z-10 mt-24 max-w-[540px]">
           <p className="text-base font-bold uppercase tracking-[0.18em] text-[#a33c9e]">
             Your Rewards Journey
@@ -65,13 +69,11 @@ export function CustomerLogin() {
           </p>
         </div>
 
-        {/* Bottom Labels */}
         <div className="relative z-10 mt-auto flex flex-wrap gap-4">
           <span className="inline-flex items-center gap-2 rounded-full border border-[#c88bd6] bg-white/65 px-5 py-3 text-sm font-semibold text-[#682d82] shadow-sm backdrop-blur-sm">
             <Gift size={19} />
             Exciting rewards
           </span>
-
           <span className="inline-flex items-center gap-2 rounded-full border border-[#c88bd6] bg-white/65 px-5 py-3 text-sm font-semibold text-[#682d82] shadow-sm backdrop-blur-sm">
             <QrCode size={19} />
             Easy QR scanning
@@ -79,21 +81,15 @@ export function CustomerLogin() {
         </div>
       </section>
 
-      {/* RIGHT SIDE */}
       <section className="flex min-h-screen items-center justify-center bg-[#fff8fd] px-6 py-8 lg:px-12">
         <div className="w-full max-w-[560px]">
-
-          {/* CUSTOMER LOGIN CARD */}
           <div className="relative rounded-[30px] border border-[#f1e1f2] bg-white/90 px-8 py-9 shadow-[0_12px_35px_rgba(105,55,120,0.10)]">
-
             <div className="relative z-10">
               <div className="mb-5 flex h-12 w-12 items-center justify-center rounded-2xl bg-[#f9e7fa] text-[#a33c9e]">
                 <Sparkles size={24} />
               </div>
 
-              <p className="text-sm font-semibold text-[#963ca5]">
-                {APP_NAME}
-              </p>
+              <p className="text-sm font-semibold text-[#963ca5]">{APP_NAME}</p>
 
               <h1 className="mt-2 text-[30px] font-bold tracking-tight text-[#32183f]">
                 Welcome Back!
@@ -114,10 +110,9 @@ export function CustomerLogin() {
                 </Field>
 
                 <Field label="Password">
-                  <Input
+                  <PasswordInput
                     value={password}
                     onChange={(e) => setPassword(e.target.value)}
-                    type="password"
                     placeholder="Enter your password"
                     required
                   />
@@ -132,13 +127,9 @@ export function CustomerLogin() {
                 </button>
               </form>
 
-              {/* CREATE ACCOUNT LINK */}
               <p className="mt-6 text-center text-sm text-[#65566d]">
                 New here?{" "}
-                <Link
-                  to="/customer/register"
-                  className="font-bold text-[#8735a5] hover:underline"
-                >
+                <Link to="/customer/register" className="font-bold text-[#8735a5] hover:underline">
                   Create an account
                 </Link>
               </p>
@@ -151,10 +142,7 @@ export function CustomerLogin() {
 
               <p className="text-center text-sm text-[#65566d]">
                 Are you a shop owner?{" "}
-                <Link
-                  to="/shop/login"
-                  className="font-bold text-[#8735a5] hover:underline"
-                >
+                <Link to="/shop/login" className="font-bold text-[#8735a5] hover:underline">
                   Shop Login
                 </Link>
               </p>
