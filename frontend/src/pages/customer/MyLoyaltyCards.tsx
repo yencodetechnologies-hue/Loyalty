@@ -1,54 +1,152 @@
 
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import {
   Gift,
   Clock,
   CheckCircle2,
   CreditCard,
+  CalendarDays,
+  Check,
+  GlassWater,
+  CakeSlice,
+  Coffee,
+  Loader2,
+  AlertCircle,
 } from "lucide-react";
 import CustomerLayout from "../../pages/customer/CustomerLayout";
+import { api, apiError } from "../../services/api";
 
-const cards = [
-  {
-    id: 1,
-    shop: "Fresh Juice Corner",
-    offer: "Buy 5 juices, get 1 free",
-    stamps: 3,
-    total: 5,
-    expiry: "31 Dec 2026",
-    icon: "🥤",
-    color: "from-pink-400 to-rose-400",
-  },
-  {
-    id: 2,
-    shop: "Sweet Treats Bakery",
-    offer: "Buy 6 pastries, get 1 free",
-    stamps: 6,
-    total: 6,
-    expiry: "25 Dec 2026",
-    icon: "🧁",
-    color: "from-purple-400 to-violet-400",
-  },
-  {
-    id: 3,
-    shop: "Daily Brew Cafe",
-    offer: "Buy 8 coffees, get 1 free",
-    stamps: 2,
-    total: 8,
-    expiry: "20 Dec 2026",
-    icon: "☕",
-    color: "from-orange-300 to-amber-400",
-  },
-];
+interface LoyaltyCard {
+  id: string;
+  shopId: string;
+  shopName: string;
+  offerId: string;
+  offerTitle: string;
+  rewardType: string;
+  rewardDescription: string;
+  currentStamps: number;
+  spendProgress: number;
+  required: number;
+  current: number;
+  remaining: number;
+  cycle: number;
+  status: string;
+  rewardAvailable: boolean;
+  rewardId: string | null;
+  expiryDate: string;
+}
 
 export function MyLoyaltyCards() {
+  const [cards, setCards] = useState<LoyaltyCard[]>([]);
   const [filter, setFilter] = useState("All");
+  const [loading, setLoading] = useState(true);
+  const [error, setError] = useState("");
+
+  useEffect(() => {
+    let active = true;
+
+    async function fetchCards() {
+      try {
+        setLoading(true);
+        setError("");
+
+        const response = await api.get("/loyalty/my-cards");
+
+        if (active) {
+          setCards(response.data.data || []);
+        }
+      } catch (err) {
+        if (active) {
+          setError(apiError(err));
+        }
+      } finally {
+        if (active) {
+          setLoading(false);
+        }
+      }
+    }
+
+    fetchCards();
+
+    return () => {
+      active = false;
+    };
+  }, []);
+
+  const isCompleted = (card: LoyaltyCard) =>
+    card.status === "completed" || card.current >= card.required;
 
   const filteredCards = cards.filter((card) => {
-    if (filter === "Completed") return card.stamps >= card.total;
-    if (filter === "In Progress") return card.stamps < card.total;
+    if (filter === "Completed") return isCompleted(card);
+    if (filter === "In Progress") return !isCompleted(card);
     return true;
   });
+
+  const formatDate = (date: string) => {
+    if (!date) return "No expiry date";
+
+    const parsedDate = new Date(date);
+
+    if (Number.isNaN(parsedDate.getTime())) return "No expiry date";
+
+    return parsedDate.toLocaleDateString("en-GB", {
+      day: "2-digit",
+      month: "short",
+      year: "numeric",
+    });
+  };
+
+  const getIcon = (card: LoyaltyCard) => {
+    const text = `${card.shopName} ${card.offerTitle}`.toLowerCase();
+
+    if (text.includes("juice") || text.includes("drink")) {
+      return GlassWater;
+    }
+
+    if (text.includes("bakery") || text.includes("pastry") || text.includes("cake")) {
+      return CakeSlice;
+    }
+
+    if (text.includes("coffee") || text.includes("cafe") || text.includes("café")) {
+      return Coffee;
+    }
+
+    return Gift;
+  };
+
+  const getColors = (card: LoyaltyCard) => {
+    const text = `${card.shopName} ${card.offerTitle}`.toLowerCase();
+
+    if (text.includes("juice") || text.includes("drink")) {
+      return {
+        color: "from-pink-400 to-rose-500",
+        stampColor: "bg-pink-500",
+        progressColor: "bg-pink-500",
+      };
+    }
+
+    if (text.includes("bakery") || text.includes("pastry") || text.includes("cake")) {
+      return {
+        color: "from-purple-400 to-violet-500",
+        stampColor: "bg-purple-500",
+        progressColor: "bg-purple-600",
+      };
+    }
+
+    if (text.includes("coffee") || text.includes("cafe") || text.includes("café")) {
+      return {
+        color: "from-amber-400 to-orange-500",
+        stampColor: "bg-orange-500",
+        progressColor: "bg-orange-500",
+      };
+    }
+
+    return {
+      color: "from-fuchsia-400 to-purple-500",
+      stampColor: "bg-fuchsia-500",
+      progressColor: "bg-purple-500",
+    };
+  };
 
   return (
     <CustomerLayout>
@@ -76,12 +174,12 @@ export function MyLoyaltyCards() {
               },
               {
                 label: "In Progress",
-                value: cards.filter((c) => c.stamps < c.total).length,
+                value: cards.filter((card) => !isCompleted(card)).length,
                 icon: Clock,
               },
               {
                 label: "Completed",
-                value: cards.filter((c) => c.stamps >= c.total).length,
+                value: cards.filter(isCompleted).length,
                 icon: CheckCircle2,
               },
             ].map((stat) => {
@@ -94,7 +192,9 @@ export function MyLoyaltyCards() {
                 >
                   <div>
                     <p className="text-sm text-[#897b8e]">{stat.label}</p>
-                    <p className="mt-2 text-3xl font-bold">{stat.value}</p>
+                    <p className="mt-2 text-3xl font-bold text-[#32183f]">
+                      {loading ? "—" : stat.value}
+                    </p>
                   </div>
 
                   <div className="rounded-xl bg-[#f8eafa] p-3 text-[#963ca5]">
@@ -122,91 +222,161 @@ export function MyLoyaltyCards() {
             ))}
           </div>
 
+          {/* LOADING */}
+          {loading && (
+            <div className="mt-8 flex justify-center rounded-2xl bg-white p-12">
+              <Loader2 className="animate-spin text-[#963ca5]" size={30} />
+            </div>
+          )}
+
+          {/* ERROR */}
+          {!loading && error && (
+            <div className="mt-8 rounded-2xl border border-red-100 bg-white p-8 text-center">
+              <AlertCircle className="mx-auto text-red-500" size={30} />
+              <p className="mt-3 text-sm text-red-600">{error}</p>
+              <button
+                onClick={() => window.location.reload()}
+                className="mt-4 rounded-full bg-[#963ca5] px-5 py-2 text-sm font-semibold text-white"
+              >
+                Try again
+              </button>
+            </div>
+          )}
+
           {/* LOYALTY CARDS */}
-          <div className="mt-6 grid gap-5 md:grid-cols-2 xl:grid-cols-3">
-            {filteredCards.map((card) => {
-              const completed = card.stamps >= card.total;
+          {!loading && !error && (
+            <div className="mt-6 grid gap-5 md:grid-cols-2 xl:grid-cols-3">
+              {filteredCards.map((card) => {
+                const completed = isCompleted(card);
+                const Icon = getIcon(card);
+                const colors = getColors(card);
 
-              return (
-                <div
-                  key={card.id}
-                  className="overflow-hidden rounded-2xl border border-[#f1e1f2] bg-white shadow-sm"
-                >
+                const percentage =
+                  card.required > 0
+                    ? Math.min(
+                        100,
+                        Math.round((card.current / card.required) * 100)
+                      )
+                    : 0;
+
+                const isSpendOffer = card.rewardType === "spend";
+
+                return (
                   <div
-                    className={`bg-gradient-to-r ${card.color} p-5 text-white`}
+                    key={card.id}
+                    className="overflow-hidden rounded-2xl border border-[#f1e1f2] bg-white shadow-sm"
                   >
-                    <div className="flex items-center justify-between">
-                      <span className="text-4xl">{card.icon}</span>
+                    {/* CARD HEADER */}
+                    <div
+                      className={`relative overflow-hidden bg-gradient-to-r ${colors.color} p-5 text-white`}
+                    >
+                      <div className="pointer-events-none absolute -right-4 top-10 h-24 w-24 rounded-full bg-white/10" />
+                      <div className="pointer-events-none absolute right-16 top-16 h-12 w-12 rounded-full bg-white/10" />
 
-                      <span className="rounded-full bg-white/25 px-3 py-1 text-xs font-bold">
-                        {completed ? "Completed" : "In Progress"}
-                      </span>
-                    </div>
+                      <div className="relative flex items-center justify-between">
+                        <Icon size={32} strokeWidth={1.8} />
 
-                    <h2 className="mt-5 text-xl font-bold">{card.shop}</h2>
-
-                    <p className="mt-1 text-sm text-white/90">
-                      {card.offer}
-                    </p>
-                  </div>
-
-                  <div className="p-5">
-                    <div className="flex justify-between text-sm">
-                      <span className="font-semibold">Stamp progress</span>
-
-                      <span className="font-bold text-[#963ca5]">
-                        {card.stamps}/{card.total}
-                      </span>
-                    </div>
-
-                    <div className="mt-4 flex gap-2">
-                      {Array.from({ length: card.total }).map((_, index) => (
-                        <div
-                          key={index}
-                          className={`flex h-9 flex-1 items-center justify-center rounded-lg ${
-                            index < card.stamps
-                              ? "bg-[#f2d9f5] text-[#963ca5]"
-                              : "border border-dashed border-[#dfcfe3] text-[#d2c3d7]"
-                          }`}
-                        >
-                          {index < card.stamps ? (
-                            <Gift size={17} />
-                          ) : (
-                            index + 1
-                          )}
-                        </div>
-                      ))}
-                    </div>
-
-                    <div className="mt-5 flex items-center justify-between text-xs text-[#897b8e]">
-                      <span className="flex items-center gap-1">
-                        <Clock size={14} />
-                        Expires: {card.expiry}
-                      </span>
-
-                      {completed && (
-                        <span className="flex items-center gap-1 font-bold text-green-600">
-                          <CheckCircle2 size={14} />
-                          Reward unlocked
+                        <span className="rounded-full bg-white/25 px-3 py-1 text-xs font-bold">
+                          {completed ? "Completed" : "In Progress"}
                         </span>
+                      </div>
+
+                      <h2 className="relative mt-5 text-xl font-bold">
+                        {card.shopName}
+                      </h2>
+
+                      <p className="relative mt-1 text-sm text-white/90">
+                        {card.offerTitle}
+                      </p>
+                    </div>
+
+                    {/* CARD BODY */}
+                    <div className="p-5">
+                      <div className="flex items-center justify-between">
+                        <span className="text-sm font-semibold text-[#32183f]">
+                          Your Progress
+                        </span>
+
+                        <span className="text-base font-bold text-[#963ca5]">
+                          {card.current}/{card.required}
+                          {isSpendOffer ? "" : ""}
+                        </span>
+                      </div>
+
+                      {/* STAMP ICONS - STAMP OFFERS ONLY */}
+                      {!isSpendOffer && (
+                        <div className="mt-5 flex flex-wrap items-center gap-2">
+                          {Array.from({
+                            length: Math.min(Math.max(0, Math.ceil(card.required)), 12),
+                          }).map((_, index) => {
+                            const earned = index < card.current;
+
+                            return (
+                              <div
+                                key={index}
+                                className={`flex h-8 w-8 shrink-0 items-center justify-center rounded-full border-2 border-dashed ${
+                                  earned
+                                    ? `${colors.stampColor} border-transparent text-white`
+                                    : "border-[#d8cbdc] bg-white text-[#c9bdce]"
+                                }`}
+                              >
+                                {earned && <Check size={17} strokeWidth={3} />}
+                              </div>
+                            );
+                          })}
+                        </div>
+                      )}
+
+                      {/* PROGRESS BAR */}
+                      <div className="mt-5 flex items-center gap-3">
+                        <div className="h-2 flex-1 overflow-hidden rounded-full bg-[#eee1f0]">
+                          <div
+                            className={`h-full rounded-full ${colors.progressColor} transition-all duration-500`}
+                            style={{ width: `${percentage}%` }}
+                          />
+                        </div>
+
+                        <span className="text-xs font-bold text-[#32183f]">
+                          {percentage}%
+                        </span>
+                      </div>
+
+                      {/* EXPIRY */}
+                      <div className="mt-5 flex items-center justify-between border-t border-[#f0e8f1] pt-4 text-xs text-[#897b8e]">
+                        <span className="flex items-center gap-1.5">
+                          <CalendarDays size={15} />
+                          Expires: {formatDate(card.expiryDate)}
+                        </span>
+
+                        {completed && (
+                          <span className="flex items-center gap-1 font-bold text-green-600">
+                            <CheckCircle2 size={14} />
+                            Reward unlocked
+                          </span>
+                        )}
+                      </div>
+
+                      {/* REWARD MESSAGE */}
+                      {(card.rewardAvailable || completed) && (
+                        <div className="mt-4 rounded-xl bg-[#f2fbf4] p-3 text-center text-sm font-semibold text-green-700">
+                          <Gift className="mr-2 inline" size={17} />
+                          {card.rewardAvailable
+                            ? "Your reward is ready to redeem!"
+                            : card.rewardDescription || "Reward unlocked"}
+                        </div>
                       )}
                     </div>
-
-                    {completed && (
-                      <div className="mt-4 rounded-xl bg-[#f2fbf4] p-3 text-center text-sm font-semibold text-green-700">
-                        <Gift className="mr-2 inline" size={17} />
-                        Your reward is ready to redeem!
-                      </div>
-                    )}
                   </div>
-                </div>
-              );
-            })}
-          </div>
+                );
+              })}
+            </div>
+          )}
 
-          {filteredCards.length === 0 && (
+          {!loading && !error && filteredCards.length === 0 && (
             <div className="mt-8 rounded-2xl bg-white p-12 text-center text-[#897b8e]">
-              No loyalty cards in this category.
+              {cards.length === 0
+                ? "You don't have any loyalty cards yet."
+                : "No loyalty cards in this category."}
             </div>
           )}
         </div>

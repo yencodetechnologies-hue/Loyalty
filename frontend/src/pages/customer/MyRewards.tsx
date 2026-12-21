@@ -7,6 +7,9 @@ import {
   CheckCircle2,
   X,
   Ticket,
+  CupSoda,
+  Coffee,
+  CakeSlice,
 } from "lucide-react";
 import CustomerLayout from "../../pages/customer/CustomerLayout";
 
@@ -17,7 +20,7 @@ const rewards = [
     reward: "One free pastry",
     expiry: "25 Dec 2026",
     status: "Available",
-    icon: "🧁",
+    icon: CakeSlice,
   },
   {
     id: "RW-1002",
@@ -25,7 +28,7 @@ const rewards = [
     reward: "One free juice",
     expiry: "31 Dec 2026",
     status: "Redeemed",
-    icon: "🥤",
+    icon: CupSoda,
   },
   {
     id: "RW-1003",
@@ -33,7 +36,7 @@ const rewards = [
     reward: "Free coffee upgrade",
     expiry: "20 Dec 2026",
     status: "Expired",
-    icon: "☕",
+    icon: Coffee,
   },
 ];
 
@@ -121,59 +124,65 @@ export function MyRewards() {
 
           {/* REWARD CARDS */}
           <div className="mt-6 grid gap-5 md:grid-cols-2 xl:grid-cols-3">
-            {filtered.map((reward) => (
-              <div
-                key={reward.id}
-                className="rounded-2xl border border-[#f1e1f2] bg-white p-5 shadow-sm"
-              >
-                <div className="flex items-start justify-between">
-                  <div className="flex h-14 w-14 items-center justify-center rounded-2xl bg-[#f9eafa] text-3xl">
-                    {reward.icon}
+            {filtered.map((reward) => {
+              const Icon = reward.icon;
+
+              return (
+                <div
+                  key={reward.id}
+                  className="rounded-2xl border border-[#f1e1f2] bg-white p-5 shadow-sm"
+                >
+                  <div className="flex items-start justify-between">
+                    <div className="flex h-14 w-14 items-center justify-center rounded-2xl bg-[#f9eafa] text-[#963ca5]">
+                      <Icon size={30} strokeWidth={1.8} />
+                    </div>
+
+                    <span
+                      className={`rounded-full px-3 py-1 text-xs font-bold ${
+                        reward.status === "Available"
+                          ? "bg-green-50 text-green-700"
+                          : reward.status === "Redeemed"
+                            ? "bg-purple-50 text-purple-700"
+                            : "bg-gray-100 text-gray-500"
+                      }`}
+                    >
+                      {reward.status}
+                    </span>
                   </div>
 
-                  <span
-                    className={`rounded-full px-3 py-1 text-xs font-bold ${
-                      reward.status === "Available"
-                        ? "bg-green-50 text-green-700"
-                        : reward.status === "Redeemed"
-                          ? "bg-purple-50 text-purple-700"
-                          : "bg-gray-100 text-gray-500"
-                    }`}
-                  >
-                    {reward.status}
-                  </span>
+                  <h2 className="mt-5 text-lg font-bold">
+                    {reward.reward}
+                  </h2>
+
+                  <p className="mt-1 text-sm text-[#897b8e]">
+                    {reward.shop}
+                  </p>
+
+                  <div className="mt-4 flex items-center gap-2 text-xs text-[#897b8e]">
+                    <Clock size={15} />
+                    Valid until {reward.expiry}
+                  </div>
+
+                  <div className="mt-4 border-t border-[#f1e1f2] pt-4">
+                    {reward.status === "Available" ? (
+                      <button
+                        onClick={() => setSelectedReward(reward)}
+                        className="flex w-full items-center justify-center gap-2 rounded-full bg-gradient-to-r from-[#c04db5] to-[#9139b2] py-3 text-sm font-bold text-white"
+                      >
+                        <QrCode size={17} />
+                        Redeem Reward
+                      </button>
+                    ) : (
+                      <p className="text-center text-sm font-semibold text-[#897b8e]">
+                        {reward.status === "Redeemed"
+                          ? "Already redeemed"
+                          : "This reward has expired"}
+                      </p>
+                    )}
+                  </div>
                 </div>
-
-                <h2 className="mt-5 text-lg font-bold">{reward.reward}</h2>
-
-                <p className="mt-1 text-sm text-[#897b8e]">
-                  {reward.shop}
-                </p>
-
-                <div className="mt-4 flex items-center gap-2 text-xs text-[#897b8e]">
-                  <Clock size={15} />
-                  Valid until {reward.expiry}
-                </div>
-
-                <div className="mt-4 border-t border-[#f1e1f2] pt-4">
-                  {reward.status === "Available" ? (
-                    <button
-                      onClick={() => setSelectedReward(reward)}
-                      className="flex w-full items-center justify-center gap-2 rounded-full bg-gradient-to-r from-[#c04db5] to-[#9139b2] py-3 text-sm font-bold text-white"
-                    >
-                      <QrCode size={17} />
-                      Redeem Reward
-                    </button>
-                  ) : (
-                    <p className="text-center text-sm font-semibold text-[#897b8e]">
-                      {reward.status === "Redeemed"
-                        ? "Already redeemed"
-                        : "This reward has expired"}
-                    </p>
-                  )}
-                </div>
-              </div>
-            ))}
+              );
+            })}
           </div>
 
           {filtered.length === 0 && (

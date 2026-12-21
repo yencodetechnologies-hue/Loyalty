@@ -5,11 +5,16 @@ import {
   Gift,
   Store,
   CreditCard,
-  History,
   ArrowRight,
   Sparkles,
   QrCode,
   Plus,
+  GlassWater,
+  CakeSlice,
+  Coffee,
+  Clock,
+  Check,
+  CheckCircle2,
 } from "lucide-react";
 import CustomerLayout from "../../pages/customer/CustomerLayout";
 import { CustomerQRScanner } from "./CustomerQRScanner";
@@ -20,24 +25,30 @@ const loyaltyCards = [
     offer: "Buy 5 juices, get 1 free",
     stamps: 3,
     total: 5,
-    color: "from-pink-400 to-rose-400",
-    icon: "🥤",
+    expiry: "31 Dec 2026",
+    color: "from-pink-400 to-rose-500",
+    accent: "#ec4899",
+    icon: GlassWater,
   },
   {
     shop: "Sweet Treats Bakery",
     offer: "Buy 6 pastries, get 1 free",
     stamps: 4,
     total: 6,
-    color: "from-purple-400 to-violet-400",
-    icon: "🧁",
+    expiry: "25 Dec 2026",
+    color: "from-purple-400 to-violet-500",
+    accent: "#a855f7",
+    icon: CakeSlice,
   },
   {
     shop: "Daily Brew Cafe",
     offer: "Buy 8 coffees, get 1 free",
     stamps: 2,
     total: 8,
-    color: "from-orange-300 to-amber-400",
-    icon: "☕",
+    expiry: "20 Dec 2026",
+    color: "from-amber-400 to-orange-500",
+    accent: "#f97316",
+    icon: Coffee,
   },
 ];
 
@@ -46,19 +57,46 @@ const shops = [
     name: "Fresh Juice Corner",
     category: "Juice & Beverages",
     offer: "Buy 5, Get 1 Free",
-    icon: "🥤",
+    icon: GlassWater,
+    color: "text-pink-500",
   },
   {
     name: "Sweet Treats Bakery",
     category: "Bakery",
     offer: "Buy 6, Get 1 Free",
-    icon: "🧁",
+    icon: CakeSlice,
+    color: "text-purple-500",
   },
   {
     name: "Daily Brew Cafe",
     category: "Cafe",
     offer: "Earn double stamps today",
-    icon: "☕",
+    icon: Coffee,
+    color: "text-orange-500",
+  },
+];
+
+const activities = [
+  {
+    title: "Stamp collected",
+    shop: "Fresh Juice Corner",
+    time: "Today",
+    icon: GlassWater,
+    color: "text-pink-500",
+  },
+  {
+    title: "Stamp collected",
+    shop: "Sweet Treats Bakery",
+    time: "Yesterday",
+    icon: CakeSlice,
+    color: "text-purple-500",
+  },
+  {
+    title: "Reward unlocked",
+    shop: "Sweet Treats Bakery",
+    time: "2 days ago",
+    icon: Gift,
+    color: "text-purple-500",
   },
 ];
 
@@ -101,7 +139,11 @@ export function CustomerDashboard() {
 
           <div className="absolute -right-8 -top-12 hidden h-64 w-64 rounded-full border-[35px] border-white/20 sm:block" />
           <div className="absolute bottom-[-70px] right-24 hidden h-48 w-48 rounded-full bg-white/20 sm:block" />
-          <Gift className="absolute bottom-8 right-12 hidden text-[#a66bb5]/30 sm:block" size={110} />
+
+          <Gift
+            className="absolute bottom-8 right-12 hidden text-[#a66bb5]/30 sm:block"
+            size={110}
+          />
         </section>
 
         {/* STATISTICS */}
@@ -142,9 +184,14 @@ export function CustomerDashboard() {
                 <div className="flex items-center justify-between">
                   <div>
                     <p className="text-sm text-[#897b8e]">{stat.label}</p>
-                    <h3 className="mt-2 text-3xl font-bold">{stat.value}</h3>
+                    <h3 className="mt-2 text-3xl font-bold">
+                      {stat.value}
+                    </h3>
                   </div>
-                  <div className={`flex h-12 w-12 items-center justify-center rounded-2xl ${stat.color}`}>
+
+                  <div
+                    className={`flex h-12 w-12 items-center justify-center rounded-2xl ${stat.color}`}
+                  >
                     <Icon size={23} />
                   </div>
                 </div>
@@ -162,6 +209,7 @@ export function CustomerDashboard() {
                 Track your progress and unlock rewards.
               </p>
             </div>
+
             <Link
               to="/customer/loyalty-cards"
               className="hidden items-center gap-1 text-sm font-bold text-[#963ca5] sm:flex"
@@ -171,55 +219,123 @@ export function CustomerDashboard() {
           </div>
 
           <div className="grid gap-5 xl:grid-cols-3">
-            {loyaltyCards.map((card) => (
-              <div
-                key={card.shop}
-                className="overflow-hidden rounded-2xl border border-[#f1e1f2] bg-white shadow-sm"
-              >
-                <div className={`bg-gradient-to-r ${card.color} p-5 text-white`}>
-                  <div className="flex items-center justify-between">
-                    <span className="text-3xl">{card.icon}</span>
-                    <span className="rounded-full bg-white/25 px-3 py-1 text-xs font-semibold">
-                      Active
-                    </span>
-                  </div>
-                  <h3 className="mt-5 text-lg font-bold">{card.shop}</h3>
-                  <p className="mt-1 text-sm text-white/90">{card.offer}</p>
-                </div>
+            {loyaltyCards.map((card) => {
+              const completed = card.stamps >= card.total;
+              const percentage = Math.round(
+                (card.stamps / card.total) * 100
+              );
+              const ShopIcon = card.icon;
 
-                <div className="p-5">
-                  <div className="mb-3 flex items-center justify-between text-sm">
-                    <span className="font-semibold">Stamp Progress</span>
-                    <span className="font-bold text-[#963ca5]">
-                      {card.stamps}/{card.total}
-                    </span>
+              return (
+                <div
+                  key={card.shop}
+                  className="overflow-hidden rounded-2xl border border-[#f1e1f2] bg-white shadow-sm"
+                >
+                  {/* CARD HEADER */}
+                  <div
+                    className={`relative overflow-hidden bg-gradient-to-r ${card.color} p-5 text-white`}
+                  >
+                    <div className="absolute -right-5 top-5 h-24 w-24 rounded-full bg-white/10" />
+                    <div className="absolute bottom-0 right-12 h-16 w-16 rounded-full bg-white/10" />
+
+                    <div className="relative z-10 flex items-center justify-between">
+                      <ShopIcon size={30} strokeWidth={1.8} />
+
+                      <span className="rounded-full bg-white/25 px-3 py-1 text-xs font-semibold">
+                        {completed ? "Completed" : "Active"}
+                      </span>
+                    </div>
+
+                    <h3 className="relative z-10 mt-5 text-lg font-bold">
+                      {card.shop}
+                    </h3>
+
+                    <p className="relative z-10 mt-1 text-sm text-white/90">
+                      {card.offer}
+                    </p>
                   </div>
 
-                  <div className="flex gap-2">
-                    {Array.from({ length: card.total }).map((_, index) => (
-                      <div
-                        key={index}
-                        className={`flex h-9 flex-1 items-center justify-center rounded-lg ${
-                          index < card.stamps
-                            ? "bg-[#f2d9f5] text-[#963ca5]"
-                            : "border border-dashed border-[#dfcfe3] bg-[#fffaff] text-[#d2c3d7]"
-                        }`}
-                      >
-                        {index < card.stamps ? (
-                          <Gift size={17} />
-                        ) : (
-                          <span className="text-xs">{index + 1}</span>
-                        )}
+                  {/* CARD PROGRESS */}
+                  <div className="p-5">
+                    <div className="flex items-center justify-between">
+                      <span className="text-sm font-semibold">
+                        Your Progress
+                      </span>
+
+                      <span className="text-base font-bold text-[#963ca5]">
+                        {card.stamps}/{card.total}
+                      </span>
+                    </div>
+
+                    {/* STAMP CIRCLES */}
+                    <div className="mt-4 flex items-center justify-between gap-1.5">
+                      {Array.from({ length: card.total }).map((_, index) => {
+                        const collected = index < card.stamps;
+
+                        return (
+                          <div
+                            key={index}
+                            className={`flex h-8 w-8 shrink-0 items-center justify-center rounded-full ${
+                              collected
+                                ? "text-white"
+                                : "border-2 border-dashed border-[#d9cbdc] bg-white text-[#d9cbdc]"
+                            }`}
+                            style={
+                              collected
+                                ? { backgroundColor: card.accent }
+                                : undefined
+                            }
+                          >
+                            {collected && (
+                              <Check size={16} strokeWidth={3} />
+                            )}
+                          </div>
+                        );
+                      })}
+                    </div>
+
+                    {/* PROGRESS BAR */}
+                    <div className="mt-5 flex items-center gap-3">
+                      <div className="h-2.5 flex-1 overflow-hidden rounded-full bg-[#eee2f0]">
+                        <div
+                          className="h-full rounded-full transition-all duration-300"
+                          style={{
+                            width: `${percentage}%`,
+                            backgroundColor: card.accent,
+                          }}
+                        />
                       </div>
-                    ))}
-                  </div>
 
-                  <p className="mt-4 text-xs text-[#897b8e]">
-                    {card.total - card.stamps} more stamps to unlock your reward.
-                  </p>
+                      <span className="text-xs font-semibold text-[#32183f]">
+                        {percentage}%
+                      </span>
+                    </div>
+
+                    {/* EXPIRY */}
+                    <div className="mt-5 flex items-center justify-between border-t border-[#f0e7f1] pt-4">
+                      <span className="flex items-center gap-1.5 text-xs text-[#897b8e]">
+                        <Clock size={14} />
+                        Expires: {card.expiry}
+                      </span>
+
+                      {completed && (
+                        <span className="flex items-center gap-1 text-xs font-bold text-green-600">
+                          <CheckCircle2 size={14} />
+                          Reward unlocked
+                        </span>
+                      )}
+                    </div>
+
+                    {completed && (
+                      <div className="mt-4 rounded-xl bg-[#f0fbf3] p-3 text-center text-sm font-semibold text-green-700">
+                        <Gift className="mr-2 inline" size={17} />
+                        Your reward is ready to redeem!
+                      </div>
+                    )}
+                  </div>
                 </div>
-              </div>
-            ))}
+              );
+            })}
           </div>
         </section>
 
@@ -227,11 +343,14 @@ export function CustomerDashboard() {
         <section className="mt-10">
           <div className="mb-5 flex items-center justify-between">
             <div>
-              <h2 className="text-xl font-bold">Explore Shops & Offers</h2>
+              <h2 className="text-xl font-bold">
+                Explore Shops & Offers
+              </h2>
               <p className="mt-1 text-sm text-[#897b8e]">
                 Discover rewards waiting for you.
               </p>
             </div>
+
             <Link
               to="/customer/explore"
               className="hidden items-center gap-1 text-sm font-bold text-[#963ca5] sm:flex"
@@ -241,37 +360,50 @@ export function CustomerDashboard() {
           </div>
 
           <div className="grid gap-4 md:grid-cols-2 xl:grid-cols-3">
-            {shops.map((shop) => (
-              <div
-                key={shop.name}
-                className="rounded-2xl border border-[#f1e1f2] bg-white p-5 shadow-sm transition hover:-translate-y-1 hover:shadow-md"
-              >
-                <div className="flex items-center gap-4">
-                  <div className="flex h-14 w-14 items-center justify-center rounded-2xl bg-[#f9eafa] text-3xl">
-                    {shop.icon}
-                  </div>
-                  <div>
-                    <h3 className="font-bold">{shop.name}</h3>
-                    <p className="mt-1 text-xs text-[#897b8e]">{shop.category}</p>
-                  </div>
-                </div>
+            {shops.map((shop) => {
+              const ShopIcon = shop.icon;
 
-                <div className="mt-5 rounded-xl bg-[#fff5fb] p-3">
-                  <p className="text-xs font-semibold text-[#963ca5]">
-                    CURRENT OFFER
-                  </p>
-                  <p className="mt-1 text-sm font-bold">{shop.offer}</p>
-                </div>
-
-                <button
-                  onClick={() => setScannerOpen(true)}
-                  className="mt-4 flex w-full items-center justify-center gap-2 rounded-full border border-[#e7cce9] py-2.5 text-sm font-bold text-[#8735a5] transition hover:bg-[#faf0fb]"
+              return (
+                <div
+                  key={shop.name}
+                  className="rounded-2xl border border-[#f1e1f2] bg-white p-5 shadow-sm transition hover:-translate-y-1 hover:shadow-md"
                 >
-                  <QrCode size={17} />
-                  Scan Shop QR
-                </button>
-              </div>
-            ))}
+                  <div className="flex items-center gap-4">
+                    <div className="flex h-14 w-14 items-center justify-center rounded-2xl bg-[#f9eafa]">
+                      <ShopIcon
+                        size={27}
+                        strokeWidth={1.8}
+                        className={shop.color}
+                      />
+                    </div>
+
+                    <div>
+                      <h3 className="font-bold">{shop.name}</h3>
+                      <p className="mt-1 text-xs text-[#897b8e]">
+                        {shop.category}
+                      </p>
+                    </div>
+                  </div>
+
+                  <div className="mt-5 rounded-xl bg-[#fff5fb] p-3">
+                    <p className="text-xs font-semibold text-[#963ca5]">
+                      CURRENT OFFER
+                    </p>
+                    <p className="mt-1 text-sm font-bold">
+                      {shop.offer}
+                    </p>
+                  </div>
+
+                  <button
+                    onClick={() => setScannerOpen(true)}
+                    className="mt-4 flex w-full items-center justify-center gap-2 rounded-full border border-[#e7cce9] py-2.5 text-sm font-bold text-[#8735a5] transition hover:bg-[#faf0fb]"
+                  >
+                    <QrCode size={17} />
+                    Scan Shop QR
+                  </button>
+                </div>
+              );
+            })}
           </div>
         </section>
 
@@ -279,6 +411,7 @@ export function CustomerDashboard() {
         <section className="mb-10 mt-10 rounded-2xl border border-[#f1e1f2] bg-white p-6 shadow-sm">
           <div className="flex items-center justify-between">
             <h2 className="text-xl font-bold">Recent Activity</h2>
+
             <Link
               to="/customer/history"
               className="text-sm font-bold text-[#963ca5]"
@@ -288,44 +421,39 @@ export function CustomerDashboard() {
           </div>
 
           <div className="mt-5 space-y-5">
-            {[
-              {
-                title: "Stamp collected",
-                shop: "Fresh Juice Corner",
-                time: "Today",
-                icon: "🥤",
-              },
-              {
-                title: "Stamp collected",
-                shop: "Sweet Treats Bakery",
-                time: "Yesterday",
-                icon: "🧁",
-              },
-              {
-                title: "Reward unlocked",
-                shop: "Sweet Treats Bakery",
-                time: "2 days ago",
-                icon: "🎁",
-              },
-            ].map((activity, index) => (
-              <div
-                key={index}
-                className="flex items-center justify-between gap-3"
-              >
-                <div className="flex items-center gap-3">
-                  <div className="flex h-11 w-11 items-center justify-center rounded-xl bg-[#f9eafa] text-xl">
-                    {activity.icon}
+            {activities.map((activity, index) => {
+              const ActivityIcon = activity.icon;
+
+              return (
+                <div
+                  key={index}
+                  className="flex items-center justify-between gap-3"
+                >
+                  <div className="flex items-center gap-3">
+                    <div className="flex h-11 w-11 items-center justify-center rounded-xl bg-[#f9eafa]">
+                      <ActivityIcon
+                        size={21}
+                        strokeWidth={1.8}
+                        className={activity.color}
+                      />
+                    </div>
+
+                    <div>
+                      <p className="text-sm font-bold">
+                        {activity.title}
+                      </p>
+                      <p className="mt-1 text-xs text-[#897b8e]">
+                        {activity.shop}
+                      </p>
+                    </div>
                   </div>
-                  <div>
-                    <p className="text-sm font-bold">{activity.title}</p>
-                    <p className="mt-1 text-xs text-[#897b8e]">{activity.shop}</p>
-                  </div>
+
+                  <span className="whitespace-nowrap text-xs text-[#a99baa]">
+                    {activity.time}
+                  </span>
                 </div>
-                <span className="whitespace-nowrap text-xs text-[#a99baa]">
-                  {activity.time}
-                </span>
-              </div>
-            ))}
+              );
+            })}
           </div>
         </section>
       </div>

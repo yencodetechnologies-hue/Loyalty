@@ -1,5 +1,5 @@
 
-import { useState } from "react";
+import { useCallback, useEffect, useState } from "react";
 import {
   Bell,
   Gift,
@@ -12,11 +12,25 @@ import {
   Sparkles,
 } from "lucide-react";
 import CustomerLayout from "../../pages/customer/CustomerLayout";
+import { api } from "../../services/api";
 
 type NotificationType = "reward" | "offer" | "expiry" | "activity";
+type FilterType = "all" | "unread" | "read";
+
+interface ApiNotification {
+  _id: string;
+  type: string;
+  title: string;
+  body: string;
+  read: boolean;
+  shopId?: {
+    name?: string;
+  } | string;
+  createdAt: string;
+}
 
 interface Notification {
-  id: number;
+  id: string;
   type: NotificationType;
   title: string;
   message: string;
@@ -25,270 +39,397 @@ interface Notification {
   read: boolean;
 }
 
-const initialNotifications: Notification[] = [
-  {
-    id: 1,
-    type: "reward",
-    title: "Your free juice is ready! 🎉",
-    message:
-      "Congratulations! You completed all 5 stamps at Fresh Juice Corner. Redeem your free juice now.",
-    shop: "Fresh Juice Corner",
-    time: "10 minutes ago",
-    read: false,
-  },
-  {
-    id: 2,
-    type: "offer",
-    title: "A new offer is waiting for you",
-    message:
-      "Get 20% off on your next purchase. Explore the latest offer from the shop.",
-    shop: "The Coffee House",
-    time: "2 hours ago",
-    read: false,
-  },
-  {
-    id: 3,
-    type: "expiry",
-    title: "Your offer is expiring soon",
-    message:
-      "Your active loyalty offer is about to expire. Complete your remaining purchases before the deadline.",
-    shop: "Sweet Treats Bakery",
-    time: "Yesterday",
-    read: false,
-  },
-  {
-    id: 4,
-    type: "activity",
-    title: "Purchase verified successfully",
-    message:
-      "Your purchase has been verified and a new stamp has been added to your loyalty card.",
-    shop: "Fresh Juice Corner",
-    time: "Yesterday",
-    read: true,
-  },
-  {
-    id: 5,
-    type: "reward",
-    title: "Reward redeemed successfully",
-    message:
-      "Your reward has been redeemed. Thank you for shopping with us!",
-    shop: "The Coffee House",
-    time: "2 days ago",
-    read: true,
-  },
-];
+const getErrorMessage = (error: unknown): string => {
+  const err = error as {
+    response?: {
+      data?: {
+        error?: { message?: string };
+        message?: string;
+      };
+    };
+    message?: string;
+  };
 
-const notificationStyles: Record<
-  NotificationType,
-  { icon: typeof Gift; background: string; color: string }
-> = {
-  reward: {
-    icon: Gift,
-    background: "bg-purple-100",
-    color: "text-purple-600",
-  },
-  offer: {
-    icon: Sparkles,
-    background: "bg-pink-100",
-    color: "text-pink-600",
-  },
-  expiry: {
-    icon: Clock,
-    background: "bg-orange-100",
-    color: "text-orange-600",
-  },
-  activity: {
-    icon: CheckCircle2,
-    background: "bg-green-100",
-    color: "text-green-600",
-  },
+  return (
+    err.response?.data?.error?.message ||
+    err.response?.data?.message ||
+    err.message ||
+    "Something went wrong. Please try again."
+  );
 };
 
-export function Notifications() {
-  const [notifications, setNotifications] =
-    useState<Notification[]>(initialNotifications);
+const getNotificationType = (type: string): NotificationType => {
+  const normalizedType = type.toLowerCase();
 
-  const [filter, setFilter] = useState("All");
+  if (normalizedType === "reward") return "reward";
+  if (normalizedType === "offer") return "offer";
+  if (normalizedType === "expiry") return "expiry";
+
+  return "activity";
+};
+
+const formatRelativeTime = (dateString: string): string => {
+  const date = new Date(dateString);
+
+  if (Number.isNaN(date.getTime())) return "Recently";
+
+  const seconds = Math.floor((Date.now() - date.getTime()) / 1000);
+
+  if (seconds < 60) return "Just now";
+
+  const minutes = Math.floor(seconds / 60);
+  if (minutes < 60) {
+    return `${minutes} minute${minutes === 1 ? "" : "s"} ago`;
+  }
+
+  const hours = Math.floor(minutes / 60);
+  if (hours < 24) {
+    return `${hours} hour${hours === 1 ? "" : "s"} ago`;
+  }
+
+  const days = Math.floor(hours / 24);
+  if (days < 7) {
+    return `${days} day${days === 1 ? "" : "s"} ago`;
+  }
+
+  return date.toLocaleDateString();
+};
+
+const mapNotification = (item: ApiNotification): Notification => ({
+  id: item._id,
+  type: getNotificationType(item.type),
+  title: item.title,
+  message: item.body,
+  shop:
+    typeof item.shopId === "object" && item.shopId?.name
+      ? item.shopId.name
+      : "Loyalty Rewards",
+  time: formatRelativeTime(item.createdAt),
+  read: item.read,
+});
+
+const Notifications = () => {
+  const [notifications, setNotifications] = useState<Notification[]>([]);
+  const [filter, setFilter] = useState<FilterType>("all");
+  const [loading, setLoading] = useState(true);
+  const [error, setError] = useState("");
+  const [actionLoading, setActionLoading] = useState<string | null>(null);
+
+  const fetchNotifications = useCallback(async () => {
+    try {
+      setLoading(true);
+      setError("");
+
+      const response = await api.get("/customer/notifications", {
+        params: {
+          page: 1,
+          limit: 100,
+        },
+      });
+
+      const items = response.data?.data?.items;
+
+      setNotifications(
+        Array.isArray(items)
+          ? items.map((item: ApiNotification) => mapNotification(item))
+          : []
+      );
+    } catch (err) {
+      setError(getErrorMessage(err));
+    } finally {
+      setLoading(false);
+    }
+  }, []);
+
+  useEffect(() => {
+    fetchNotifications();
+  }, [fetchNotifications]);
 
   const unreadCount = notifications.filter(
     (notification) => !notification.read
   ).length;
 
+  const readCount = notifications.filter(
+    (notification) => notification.read
+  ).length;
+
   const filteredNotifications = notifications.filter((notification) => {
-    if (filter === "Unread") return !notification.read;
-    if (filter === "Read") return notification.read;
+    if (filter === "unread") return !notification.read;
+    if (filter === "read") return notification.read;
     return true;
   });
 
-  const markAsRead = (id: number) => {
-    setNotifications((previous) =>
-      previous.map((notification) =>
-        notification.id === id
-          ? { ...notification, read: true }
-          : notification
-      )
-    );
+  const markAsRead = async (id: string) => {
+    try {
+      setActionLoading(id);
+      setError("");
+
+      await api.post(`/customer/notifications/${id}/read`);
+
+      setNotifications((prev) =>
+        prev.map((notification) =>
+          notification.id === id
+            ? { ...notification, read: true }
+            : notification
+        )
+      );
+    } catch (err) {
+      setError(getErrorMessage(err));
+    } finally {
+      setActionLoading(null);
+    }
   };
 
-  const markAllAsRead = () => {
-    setNotifications((previous) =>
-      previous.map((notification) => ({
-        ...notification,
-        read: true,
-      }))
-    );
+  const markAllAsRead = async () => {
+    try {
+      setActionLoading("read-all");
+      setError("");
+
+      await api.post("/customer/notifications/read-all");
+
+      setNotifications((prev) =>
+        prev.map((notification) => ({
+          ...notification,
+          read: true,
+        }))
+      );
+    } catch (err) {
+      setError(getErrorMessage(err));
+    } finally {
+      setActionLoading(null);
+    }
   };
 
-  const deleteNotification = (id: number) => {
-    setNotifications((previous) =>
-      previous.filter((notification) => notification.id !== id)
-    );
+  const deleteNotification = async (id: string) => {
+    try {
+      setActionLoading(id);
+      setError("");
+
+      await api.delete(`/customer/notifications/${id}`);
+
+      setNotifications((prev) =>
+        prev.filter((notification) => notification.id !== id)
+      );
+    } catch (err) {
+      setError(getErrorMessage(err));
+    } finally {
+      setActionLoading(null);
+    }
+  };
+
+  const getIcon = (type: NotificationType) => {
+    switch (type) {
+      case "reward":
+        return <Gift className="w-5 h-5" />;
+      case "offer":
+        return <Sparkles className="w-5 h-5" />;
+      case "expiry":
+        return <Clock className="w-5 h-5" />;
+      default:
+        return <Bell className="w-5 h-5" />;
+    }
+  };
+
+  const getIconStyle = (type: NotificationType) => {
+    switch (type) {
+      case "reward":
+        return "bg-pink-100 text-pink-600";
+      case "offer":
+        return "bg-purple-100 text-purple-600";
+      case "expiry":
+        return "bg-orange-100 text-orange-600";
+      default:
+        return "bg-blue-100 text-blue-600";
+    }
   };
 
   return (
     <CustomerLayout>
-      <div className="min-h-screen text-[#392044]">
-        {/* Header */}
-        <div className="mb-8 flex flex-col justify-between gap-4 sm:flex-row sm:items-center">
-          <div>
-            <div className="mb-2 flex items-center gap-2 text-sm font-semibold text-[#a34bb5]">
-              <Bell size={17} />
-              CUSTOMER ACCOUNT
+      <div className="min-h-screen bg-gradient-to-br from-pink-50 via-white to-purple-50 p-4 md:p-8">
+        <div className="max-w-5xl mx-auto">
+
+          {/* Header */}
+          <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4 mb-8">
+            <div>
+              <div className="flex items-center gap-3">
+                <div className="p-3 rounded-2xl bg-gradient-to-br from-pink-500 to-purple-600 text-white shadow-lg">
+                  <Bell className="w-6 h-6" />
+                </div>
+
+                <div>
+                  <h1 className="text-2xl md:text-3xl font-bold text-gray-800">
+                    Notifications
+                  </h1>
+                  <p className="text-gray-500 text-sm mt-1">
+                    Stay updated with your rewards and offers
+                  </p>
+                </div>
+              </div>
             </div>
 
-            <h2 className="text-3xl font-bold">Notifications</h2>
-
-            <p className="mt-2 text-sm text-[#887b91]">
-              Stay updated on your offers, purchases and rewards.
-            </p>
+            {unreadCount > 0 && (
+              <button
+                onClick={markAllAsRead}
+                disabled={actionLoading === "read-all"}
+                className="flex items-center justify-center gap-2 px-5 py-3 rounded-xl bg-white border border-pink-200 text-pink-600 font-medium hover:bg-pink-50 transition disabled:opacity-50"
+              >
+                <CheckCheck className="w-4 h-4" />
+                {actionLoading === "read-all"
+                  ? "Updating..."
+                  : "Mark all as read"}
+              </button>
+            )}
           </div>
 
-          <div className="flex items-center gap-3">
-            <div className="rounded-xl border border-[#f0e2f5] bg-white px-4 py-3">
-              <p className="text-xs text-[#887b91]">Unread messages</p>
-              <p className="text-xl font-bold text-[#963eaa]">
+          {/* Statistics */}
+          <div className="grid grid-cols-1 sm:grid-cols-3 gap-4 mb-8">
+            <div className="bg-white rounded-2xl p-5 shadow-sm border border-pink-100">
+              <div className="flex items-center justify-between">
+                <p className="text-sm text-gray-500">Total Notifications</p>
+                <Bell className="w-5 h-5 text-purple-500" />
+              </div>
+              <p className="text-3xl font-bold text-gray-800 mt-2">
+                {notifications.length}
+              </p>
+            </div>
+
+            <div className="bg-white rounded-2xl p-5 shadow-sm border border-pink-100">
+              <div className="flex items-center justify-between">
+                <p className="text-sm text-gray-500">Unread</p>
+                <AlertCircle className="w-5 h-5 text-pink-500" />
+              </div>
+              <p className="text-3xl font-bold text-pink-600 mt-2">
                 {unreadCount}
               </p>
             </div>
 
-            <button
-              onClick={markAllAsRead}
-              disabled={unreadCount === 0}
-              className="flex items-center gap-2 rounded-xl bg-gradient-to-r from-[#c34bb2] to-[#913bb1] px-4 py-3 text-sm font-semibold text-white shadow-md transition hover:opacity-90 disabled:cursor-not-allowed disabled:opacity-50"
-            >
-              <CheckCheck size={17} />
-              <span className="hidden sm:inline">Mark all read</span>
-            </button>
-          </div>
-        </div>
-
-        {/* Summary */}
-        <div className="mb-6 grid grid-cols-1 gap-4 sm:grid-cols-3">
-          <div className="rounded-2xl border border-[#f0e2f5] bg-white p-5">
-            <div className="mb-3 flex h-10 w-10 items-center justify-center rounded-xl bg-purple-100 text-purple-600">
-              <Bell size={20} />
+            <div className="bg-white rounded-2xl p-5 shadow-sm border border-pink-100">
+              <div className="flex items-center justify-between">
+                <p className="text-sm text-gray-500">Read</p>
+                <CheckCircle2 className="w-5 h-5 text-green-500" />
+              </div>
+              <p className="text-3xl font-bold text-green-600 mt-2">
+                {readCount}
+              </p>
             </div>
-            <p className="text-sm text-[#887b91]">Total notifications</p>
-            <h3 className="mt-1 text-2xl font-bold">
-              {notifications.length}
-            </h3>
           </div>
 
-          <div className="rounded-2xl border border-[#f0e2f5] bg-white p-5">
-            <div className="mb-3 flex h-10 w-10 items-center justify-center rounded-xl bg-pink-100 text-pink-600">
-              <AlertCircle size={20} />
-            </div>
-            <p className="text-sm text-[#887b91]">Unread</p>
-            <h3 className="mt-1 text-2xl font-bold">{unreadCount}</h3>
-          </div>
-
-          <div className="rounded-2xl border border-[#f0e2f5] bg-white p-5">
-            <div className="mb-3 flex h-10 w-10 items-center justify-center rounded-xl bg-green-100 text-green-600">
-              <CheckCircle2 size={20} />
-            </div>
-            <p className="text-sm text-[#887b91]">Read</p>
-            <h3 className="mt-1 text-2xl font-bold">
-              {notifications.length - unreadCount}
-            </h3>
-          </div>
-        </div>
-
-        {/* Filters */}
-        <div className="mb-5 flex flex-wrap items-center justify-between gap-3">
-          <div className="flex gap-2">
-            {["All", "Unread", "Read"].map((item) => (
+          {/* Filters */}
+          <div className="flex flex-wrap items-center gap-3 mb-6">
+            {(["all", "unread", "read"] as FilterType[]).map((item) => (
               <button
                 key={item}
                 onClick={() => setFilter(item)}
-                className={`rounded-full px-5 py-2 text-sm font-semibold transition ${
+                className={`px-5 py-2.5 rounded-xl text-sm font-medium capitalize transition ${
                   filter === item
-                    ? "bg-[#963eaa] text-white shadow-md"
-                    : "border border-[#eddef2] bg-white text-[#796b82] hover:bg-[#f8effb]"
+                    ? "bg-gradient-to-r from-pink-500 to-purple-600 text-white shadow-md"
+                    : "bg-white text-gray-600 border border-gray-200 hover:border-pink-300"
                 }`}
               >
                 {item}
+                {item === "unread" && unreadCount > 0 && (
+                  <span className="ml-2 text-xs">
+                    ({unreadCount})
+                  </span>
+                )}
               </button>
             ))}
           </div>
 
-          <span className="text-sm text-[#887b91]">
-            {filteredNotifications.length} notifications
-          </span>
-        </div>
+          {/* Error */}
+          {error && (
+            <div className="mb-5 rounded-xl border border-red-200 bg-red-50 p-4 text-sm text-red-600 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3">
+              <span>{error}</span>
+              <button
+                onClick={fetchNotifications}
+                className="font-semibold underline"
+              >
+                Try again
+              </button>
+            </div>
+          )}
 
-        {/* Notification List */}
-        <div className="space-y-3">
-          {filteredNotifications.length > 0 ? (
-            filteredNotifications.map((notification) => {
-              const style = notificationStyles[notification.type];
-              const Icon = style.icon;
+          {/* Notifications List */}
+          <div className="space-y-4">
+            {loading ? (
+              <div className="bg-white rounded-2xl p-12 text-center border border-pink-100">
+                <div className="w-9 h-9 mx-auto mb-4 rounded-full border-4 border-pink-200 border-t-pink-600 animate-spin" />
+                <p className="text-gray-500">Loading notifications...</p>
+              </div>
+            ) : filteredNotifications.length === 0 ? (
+              <div className="bg-white rounded-2xl p-12 text-center border border-pink-100 shadow-sm">
+                <div className="w-16 h-16 mx-auto mb-4 rounded-full bg-pink-50 flex items-center justify-center">
+                  <Bell className="w-8 h-8 text-pink-400" />
+                </div>
 
-              return (
+                <h3 className="text-lg font-semibold text-gray-800 mb-2">
+                  {filter === "unread"
+                    ? "No unread notifications"
+                    : filter === "read"
+                    ? "No read notifications"
+                    : "You're all caught up!"}
+                </h3>
+
+                <p className="text-gray-500 text-sm">
+                  {filter === "all"
+                    ? "Your notifications will appear here when you receive updates."
+                    : "There are no notifications in this category."}
+                </p>
+              </div>
+            ) : (
+              filteredNotifications.map((notification) => (
                 <div
                   key={notification.id}
-                  className={`group relative rounded-2xl border p-5 transition hover:shadow-md ${
+                  className={`bg-white rounded-2xl p-5 border shadow-sm transition hover:shadow-md ${
                     notification.read
-                      ? "border-[#f0e2f5] bg-white"
-                      : "border-[#e7c8f0] bg-[#fffaff]"
+                      ? "border-gray-100"
+                      : "border-pink-200 bg-gradient-to-r from-white to-pink-50/40"
                   }`}
                 >
-                  {!notification.read && (
-                    <span className="absolute right-5 top-5 h-2.5 w-2.5 rounded-full bg-[#bd48b1]" />
-                  )}
-
-                  <div className="flex gap-4">
+                  <div className="flex items-start gap-4">
                     <div
-                      className={`flex h-12 w-12 shrink-0 items-center justify-center rounded-xl ${style.background} ${style.color}`}
+                      className={`p-3 rounded-xl shrink-0 ${getIconStyle(
+                        notification.type
+                      )}`}
                     >
-                      <Icon size={22} />
+                      {getIcon(notification.type)}
                     </div>
 
-                    <div className="min-w-0 flex-1">
-                      <div className="flex flex-col justify-between gap-2 sm:flex-row">
-                        <h3 className="pr-5 font-bold text-[#392044]">
-                          {notification.title}
-                        </h3>
+                    <div className="flex-1 min-w-0">
+                      <div className="flex flex-col sm:flex-row sm:items-start sm:justify-between gap-2">
+                        <div>
+                          <div className="flex items-center gap-2 flex-wrap">
+                            <h3 className="font-semibold text-gray-800">
+                              {notification.title}
+                            </h3>
 
-                        <span className="shrink-0 text-xs text-[#a196aa]">
+                            {!notification.read && (
+                              <span className="w-2 h-2 rounded-full bg-pink-500" />
+                            )}
+                          </div>
+
+                          <p className="text-sm text-gray-600 mt-2 leading-relaxed">
+                            {notification.message}
+                          </p>
+                        </div>
+
+                        <span className="text-xs text-gray-400 whitespace-nowrap">
                           {notification.time}
                         </span>
                       </div>
 
-                      <p className="mt-2 text-sm leading-6 text-[#796b82]">
-                        {notification.message}
-                      </p>
-
-                      <div className="mt-3 flex flex-wrap items-center justify-between gap-3">
-                        <span className="flex items-center gap-1.5 text-xs font-medium text-[#a34bb5]">
-                          <Store size={14} />
+                      <div className="flex flex-wrap items-center justify-between gap-3 mt-4">
+                        <div className="flex items-center gap-2 text-xs text-gray-500">
+                          <Store className="w-4 h-4" />
                           {notification.shop}
-                        </span>
+                        </div>
 
                         <div className="flex items-center gap-3">
                           {!notification.read && (
                             <button
                               onClick={() => markAsRead(notification.id)}
-                              className="text-xs font-semibold text-[#963eaa] hover:underline"
+                              disabled={actionLoading === notification.id}
+                              className="text-xs font-semibold text-purple-600 hover:text-purple-800 disabled:opacity-50"
                             >
                               Mark as read
                             </button>
@@ -298,41 +439,25 @@ export function Notifications() {
                             onClick={() =>
                               deleteNotification(notification.id)
                             }
-                            aria-label="Delete notification"
-                            className="rounded-lg p-2 text-[#a196aa] transition hover:bg-red-50 hover:text-red-500"
+                            disabled={actionLoading === notification.id}
+                            className="text-gray-400 hover:text-red-500 transition disabled:opacity-50"
+                            title="Delete notification"
                           >
-                            <Trash2 size={16} />
+                            <Trash2 className="w-4 h-4" />
                           </button>
                         </div>
                       </div>
                     </div>
                   </div>
                 </div>
-              );
-            })
-          ) : (
-            <div className="rounded-2xl border border-dashed border-[#e7d5ee] bg-white px-5 py-16 text-center">
-              <div className="mx-auto mb-4 flex h-14 w-14 items-center justify-center rounded-full bg-[#f8edfb] text-[#a34bb5]">
-                <Bell size={25} />
-              </div>
+              ))
+            )}
+          </div>
 
-              <h3 className="font-bold text-[#392044]">
-                No notifications found
-              </h3>
-
-              <p className="mt-2 text-sm text-[#887b91]">
-                You're all caught up. Check back later for updates.
-              </p>
-            </div>
-          )}
         </div>
-
-        <p className="mt-6 text-center text-xs text-[#a196aa]">
-          This is sample notification data for the frontend preview.
-        </p>
       </div>
     </CustomerLayout>
   );
-}
+};
 
 export default Notifications;
