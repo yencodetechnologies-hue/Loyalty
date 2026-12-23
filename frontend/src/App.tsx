@@ -42,19 +42,17 @@ import {
 } from "./pages/admin/AdminPages";
 
 // SHOP OWNER PAGES
-import {
-  ShopCards,
-  ShopCustomers,
-  ShopDashboard,
-  ShopOfferCreate,
-  ShopOfferDetail,
-  ShopOffers,
-  ShopProfile,
-  ShopRedemptions,
-  ShopReports,
-  ShopScan,
-  ShopSettings,
-} from "./pages/shop/ShopPages";
+import { ShopDashboard } from "./pages/shop/ShopDashboard";
+import { ShopProfile } from "./pages/shop/ShopProfile";
+import { ShopOffers } from "./pages/shop/ShopOffers";
+import { ShopOfferCreate } from "./pages/shop/ShopOfferCreate";
+import { ShopOfferDetail } from "./pages/shop/ShopOfferDetail";
+import { ShopScan } from "./pages/shop/ShopScan";
+import { ShopCustomers } from "./pages/shop/ShopCustomers";
+import { ShopCards } from "./pages/shop/ShopLoyaltyCards";
+import { ShopRedemptions } from "./pages/shop/ShopRedemptions";
+import { ShopReports } from "./pages/shop/ShopReports";
+import { ShopSettings } from "./pages/shop/ShopSettings";
 
 // ADMIN NAVIGATION
 const adminItems = [

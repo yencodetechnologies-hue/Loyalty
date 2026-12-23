@@ -212,6 +212,10 @@ export async function myRewards(req: Request, res: Response) {
   });
 }
 
+// ==========================================
+// CUSTOMER PROFILE
+// ==========================================
+
 export async function getProfile(req: Request, res: Response) {
   const user = await User.findById(req.auth!.id).select(
     "-passwordHash -refreshTokenHashes -inviteTokenHash"
@@ -230,10 +234,30 @@ export async function updateProfile(req: Request, res: Response) {
 
   if (!user) throw notFound("Customer not found");
 
-  if (req.body.name) user.name = req.body.name;
+  if (req.body.name !== undefined) {
+    user.name = req.body.name;
+  }
 
   if (req.body.email !== undefined) {
     user.email = req.body.email || undefined;
+  }
+
+  if (req.body.city !== undefined) {
+    user.city = req.body.city || undefined;
+  }
+
+  if (req.body.birthday !== undefined) {
+    if (req.body.birthday === "") {
+      user.birthday = undefined;
+    } else {
+      const birthday = new Date(req.body.birthday);
+
+      if (Number.isNaN(birthday.getTime())) {
+        throw badRequest("Invalid birthday");
+      }
+
+      user.birthday = birthday;
+    }
   }
 
   if (req.file) {
@@ -248,8 +272,11 @@ export async function updateProfile(req: Request, res: Response) {
       id: user._id,
       name: user.name,
       email: user.email,
-      profileImage: user.profileImage,
       mobile: user.mobile,
+      city: user.city,
+      birthday: user.birthday,
+      profileImage: user.profileImage,
+      mobileVerified: user.mobileVerified,
     },
   });
 }

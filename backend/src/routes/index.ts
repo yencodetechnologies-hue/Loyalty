@@ -2,7 +2,12 @@
 import { Router } from "express";
 import { z } from "zod";
 import rateLimit from "express-rate-limit";
-import { authenticate, authorize, requireShopScope } from "../middleware/auth";
+import {
+  authenticate,
+  authorize,
+  requireShopScope,
+  requireStaffPermission,
+} from "../middleware/auth";
 import { validate } from "../middleware/validate";
 import { upload } from "../middleware/upload";
 import { asyncHandler } from "../utils/asyncHandler";
@@ -127,24 +132,27 @@ const adminRouter = Router();
 adminRouter.use(authenticate, authorize("super_admin"));
 
 adminRouter.get("/dashboard", asyncHandler(admin.dashboard));
-
 adminRouter.get("/shops", asyncHandler(admin.listShops));
+
 adminRouter.post(
   "/shops",
   upload.single("logo"),
   validate(schemas.shopCreateSchema),
   asyncHandler(admin.createShop)
 );
+
 adminRouter.get("/shops/:id", asyncHandler(admin.getShop));
+
 adminRouter.put(
   "/shops/:id",
   upload.single("logo"),
   validate(schemas.shopUpdateSchema),
   asyncHandler(admin.updateShop)
 );
-adminRouter.delete("/shops/:id", asyncHandler(admin.deleteShop));
 
+adminRouter.delete("/shops/:id", asyncHandler(admin.deleteShop));
 adminRouter.post("/shops/:id/approve", asyncHandler(admin.approveShop));
+
 adminRouter.post(
   "/shops/:id/reject",
   validate(schemas.rejectSchema),
@@ -152,8 +160,8 @@ adminRouter.post(
 );
 
 adminRouter.get("/owners", asyncHandler(admin.listOwners));
-
 adminRouter.get("/customers", asyncHandler(admin.listCustomers));
+
 adminRouter.put(
   "/customers/:id",
   validate(schemas.customerUpdateSchema),
@@ -169,6 +177,7 @@ adminRouter.get("/reports", asyncHandler(admin.reports));
 adminRouter.get("/reports/export", asyncHandler(admin.exportReports));
 
 adminRouter.get("/settings", asyncHandler(admin.getSettings));
+
 adminRouter.put(
   "/settings",
   validate(schemas.settingsSchema),
@@ -176,11 +185,13 @@ adminRouter.put(
 );
 
 adminRouter.get("/plans", asyncHandler(admin.listPlans));
+
 adminRouter.post(
   "/plans",
   validate(schemas.planSchema),
   asyncHandler(admin.createPlan)
 );
+
 adminRouter.put(
   "/plans/:id",
   validate(schemas.planSchema.partial()),
@@ -205,43 +216,80 @@ shopRouter.use(
 
 shopRouter.get("/dashboard", asyncHandler(shop.dashboard));
 
+// SHOP PROFILE
+
 shopRouter.get("/profile", asyncHandler(shop.getProfile));
+
 shopRouter.put(
   "/profile",
+  authorize("shop_owner"),
   validate(schemas.shopProfileSchema),
   asyncHandler(shop.updateProfile)
 );
 
 shopRouter.post(
   "/logo",
+  authorize("shop_owner"),
   upload.single("logo"),
   asyncHandler(shop.uploadLogo)
 );
 
-shopRouter.get("/offers", asyncHandler(shop.listOffers));
+// OFFERS
+
+shopRouter.get(
+  "/offers",
+  requireStaffPermission("manage_offers"),
+  asyncHandler(shop.listOffers)
+);
+
 shopRouter.post(
   "/offers",
+  requireStaffPermission("manage_offers"),
   upload.single("image"),
   validate(schemas.offerSchema),
   asyncHandler(shop.createOffer)
 );
-shopRouter.get("/offers/:id", asyncHandler(shop.getOffer));
+
+shopRouter.get(
+  "/offers/:id",
+  requireStaffPermission("manage_offers"),
+  asyncHandler(shop.getOffer)
+);
+
 shopRouter.put(
   "/offers/:id",
+  requireStaffPermission("manage_offers"),
   upload.single("image"),
   validate(schemas.offerUpdateSchema),
   asyncHandler(shop.updateOffer)
 );
-shopRouter.delete("/offers/:id", asyncHandler(shop.deleteOffer));
+
+shopRouter.delete(
+  "/offers/:id",
+  requireStaffPermission("manage_offers"),
+  asyncHandler(shop.deleteOffer)
+);
 
 shopRouter.post(
   "/offers/:id/image",
+  requireStaffPermission("manage_offers"),
   upload.single("image"),
   asyncHandler(shop.uploadOfferImage)
 );
 
-shopRouter.get("/customers", asyncHandler(shop.listCustomers));
-shopRouter.get("/loyalty-cards", asyncHandler(shop.listCards));
+// CUSTOMERS AND LOYALTY CARDS
+
+shopRouter.get(
+  "/customers",
+  requireStaffPermission("view_customers"),
+  asyncHandler(shop.listCustomers)
+);
+
+shopRouter.get(
+  "/loyalty-cards",
+  requireStaffPermission("view_customers"),
+  asyncHandler(shop.listCards)
+);
 
 shopRouter.post(
   "/loyalty-cards/:id/adjust",
@@ -250,26 +298,73 @@ shopRouter.post(
   asyncHandler(shop.adjustCard)
 );
 
-shopRouter.get("/transactions", asyncHandler(shop.listTransactions));
-shopRouter.get("/redemptions", asyncHandler(shop.listRedemptions));
+// TRANSACTIONS AND REPORTS
 
-shopRouter.get("/reports", asyncHandler(shop.reports));
-shopRouter.get("/reports/export", asyncHandler(shop.exportReports));
+shopRouter.get(
+  "/transactions",
+  requireStaffPermission("view_transactions"),
+  asyncHandler(shop.listTransactions)
+);
 
-shopRouter.get("/qr-activity", asyncHandler(shop.qrActivity));
+shopRouter.get(
+  "/redemptions",
+  requireStaffPermission("view_transactions"),
+  asyncHandler(shop.listRedemptions)
+);
 
-shopRouter.get("/staff", asyncHandler(shop.listStaff));
+shopRouter.get(
+  "/qr-activity",
+  requireStaffPermission("view_transactions"),
+  asyncHandler(shop.qrActivity)
+);
+
+shopRouter.get(
+  "/reports",
+  requireStaffPermission("view_reports"),
+  asyncHandler(shop.reports)
+);
+
+shopRouter.get(
+  "/reports/export",
+  requireStaffPermission("view_reports"),
+  asyncHandler(shop.exportReports)
+);
+
+// STAFF MANAGEMENT
+
+shopRouter.get(
+  "/staff",
+  authorize("shop_owner"),
+  asyncHandler(shop.listStaff)
+);
+
 shopRouter.post(
   "/staff",
+  authorize("shop_owner"),
   validate(schemas.staffSchema),
   asyncHandler(shop.createStaff)
 );
 
-shopRouter.get("/settings", asyncHandler(shop.getSettings));
+shopRouter.put(
+  "/staff/:id",
+  authorize("shop_owner"),
+  validate(schemas.staffUpdateSchema),
+  asyncHandler(shop.updateStaff)
+);
+
+// SHOP SETTINGS
+
+shopRouter.get(
+  "/settings",
+  authorize("shop_owner"),
+  asyncHandler(shop.getSettings)
+);
+
 shopRouter.put(
   "/settings",
-  validate(schemas.shopProfileSchema),
-  asyncHandler(shop.updateProfile)
+  authorize("shop_owner"),
+  validate(schemas.shopSettingsSchema),
+  asyncHandler(shop.updateSettings)
 );
 
 router.use("/shop", shopRouter);
@@ -290,6 +385,7 @@ router.post(
   authenticate,
   authorize("shop_owner", "shop_staff"),
   requireShopScope,
+  requireStaffPermission("scan"),
   validate(schemas.qrVerifySchema),
   asyncHandler(loyalty.verify)
 );
@@ -299,6 +395,7 @@ router.post(
   authenticate,
   authorize("shop_owner", "shop_staff"),
   requireShopScope,
+  requireStaffPermission("scan"),
   validate(schemas.awardSchema),
   asyncHandler(loyalty.award)
 );
@@ -308,6 +405,7 @@ router.post(
   authenticate,
   authorize("shop_owner", "shop_staff"),
   requireShopScope,
+  requireStaffPermission("redeem"),
   validate(schemas.redeemSchema),
   asyncHandler(loyalty.redeem)
 );
@@ -349,10 +447,8 @@ const customerRouter = Router();
 customerRouter.use(authenticate, authorize("customer"));
 
 customerRouter.get("/home", asyncHandler(customer.home));
-
 customerRouter.get("/shops", asyncHandler(customer.listShops));
 customerRouter.get("/shops/:id", asyncHandler(customer.getShop));
-
 customerRouter.get("/profile", asyncHandler(customer.getProfile));
 
 customerRouter.put(
@@ -392,7 +488,8 @@ customerRouter.post(
   asyncHandler(customer.saveDeviceToken)
 );
 
-// Customer notifications
+// CUSTOMER NOTIFICATIONS
+
 customerRouter.get(
   "/notifications",
   asyncHandler(customer.listNotifications)

@@ -149,6 +149,7 @@ export const adjustSchema = z.object({
   reason: z.string().min(3).max(300),
 });
 
+// Global platform settings - used by Super Admin.
 export const settingsSchema = z.object({
   brandName: z.string().min(2).optional(),
   supportEmail: z.string().email().optional(),
@@ -157,6 +158,65 @@ export const settingsSchema = z.object({
   maintenanceMode: z.boolean().optional(),
   defaultCountry: z.string().optional(),
 });
+
+// Individual shop settings.
+export const shopSettingsSchema = z
+  .object({
+    openingHours: z
+      .array(
+        z.object({
+          day: z.string(),
+          open: z.string(),
+          close: z.string(),
+          closed: z.boolean().default(false),
+        })
+      )
+      .optional(),
+
+    settings: z
+      .object({
+        notifications: z
+          .object({
+            newCustomer: z.boolean().optional(),
+            rewardRedeemed: z.boolean().optional(),
+            offerExpiry: z.boolean().optional(),
+            dailySummary: z.boolean().optional(),
+          })
+          .optional(),
+
+        loyalty: z
+          .object({
+            requirePurchaseConfirmation: z.boolean().optional(),
+            allowRewardRedemption: z.boolean().optional(),
+            showRewardDetailsToStaff: z.boolean().optional(),
+            autoResetAfterRedemption: z.boolean().optional(),
+            minimumPurchaseAmount: z.coerce.number().min(0).optional(),
+          })
+          .optional(),
+
+        qr: z
+          .object({
+            tokenValidityMinutes: z.coerce
+              .number()
+              .int()
+              .min(1)
+              .max(60)
+              .optional(),
+          })
+          .optional(),
+      })
+      .optional(),
+  })
+  .refine(
+    (data) =>
+      data.openingHours !== undefined ||
+      data.settings?.notifications !== undefined ||
+      data.settings?.loyalty !== undefined ||
+      data.settings?.qr !== undefined,
+    {
+      message: "At least one shop setting must be provided",
+    }
+  );
 
 export const planSchema = z.object({
   name: z.string().min(2),
@@ -174,8 +234,10 @@ export const customerUpdateSchema = z.object({
 });
 
 export const profileSchema = z.object({
-  name: z.string().min(2).max(120).optional(),
-  email: z.string().email().optional().or(z.literal("")),
+  name: z.string().trim().min(2).max(120).optional(),
+  email: z.string().trim().email().optional().or(z.literal("")),
+  city: z.string().trim().max(100).optional().or(z.literal("")),
+  birthday: z.string().optional().or(z.literal("")),
 });
 
 export const customerSettingsSchema = z.object({
@@ -205,6 +267,33 @@ export const staffSchema = z.object({
   email: z.string().email(),
   password: z.string().min(8),
 });
+
+// Staff permissions and account status update.
+export const staffUpdateSchema = z
+  .object({
+    permissions: z
+      .array(
+        z.enum([
+          "scan",
+          "redeem",
+          "view_customers",
+          "view_transactions",
+          "manage_offers",
+          "view_reports",
+        ])
+      )
+      .optional(),
+
+    status: z.enum(["active", "inactive"]).optional(),
+  })
+  .refine(
+    (data) =>
+      data.permissions !== undefined ||
+      data.status !== undefined,
+    {
+      message: "At least one staff field must be provided",
+    }
+  );
 
 export const changeMobileSchema = z.object({
   mobile: z.string().min(8).max(16),

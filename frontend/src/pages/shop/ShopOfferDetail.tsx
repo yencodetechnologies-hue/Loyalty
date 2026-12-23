@@ -1,0 +1,139 @@
+
+import { useState, type FormEvent } from "react";
+import { useParams } from "react-router-dom";
+import { useQuery, useQueryClient } from "@tanstack/react-query";
+import { toast } from "sonner";
+
+import { api, apiError } from "../../services/api";
+import {
+  Button,
+  Card,
+  ErrorState,
+  PageHeader,
+  Skeleton,
+  StatusBadge,
+} from "../../components/ui";
+
+import {
+  OfferFields,
+  offerPayload,
+  type OfferForm,
+} from "./OfferFormFields";
+
+export function ShopOfferDetail() {
+  const { id } = useParams();
+  const client = useQueryClient();
+
+  const query = useQuery({
+    queryKey: ["shop-offer", id],
+    queryFn: async () =>
+      (await api.get(`/shop/offers/${id}`)).data.data,
+  });
+
+  const [form, setForm] = useState<OfferForm | null>(null);
+
+  if (query.isLoading) {
+    return <Skeleton className="h-48" />;
+  }
+
+  if (query.isError) {
+    return <ErrorState message={apiError(query.error)} />;
+  }
+
+  const offer = query.data;
+
+  const values = form ?? {
+    title: offer.title,
+    description: offer.description ?? "",
+    rewardType: offer.rewardType,
+    requiredStamps: String(offer.requiredStamps),
+    spendThreshold: String(offer.spendThreshold ?? 0),
+    rewardDescription: offer.rewardDescription,
+    rewardQuantity: String(offer.rewardQuantity),
+    startDate: String(offer.startDate).slice(0, 10),
+    expiryDate: String(offer.expiryDate).slice(0, 10),
+    maxRedemptions: offer.maxRedemptions
+      ? String(offer.maxRedemptions)
+      : "",
+    terms: offer.terms ?? "",
+    status:
+      offer.status === "expired" ? "inactive" : offer.status,
+    repeatable: offer.repeatable ? "true" : "false",
+  };
+
+  async function save(event: FormEvent) {
+    event.preventDefault();
+
+    try {
+      await api.put(
+        `/shop/offers/${id}`,
+        offerPayload(values)
+      );
+
+      toast.success("Offer saved");
+
+      client.invalidateQueries({
+        queryKey: ["shop-offer", id],
+      });
+    } catch (error) {
+      toast.error(apiError(error));
+    }
+  }
+
+  async function deactivate() {
+    try {
+      await api.delete(`/shop/offers/${id}`);
+
+      toast.success("Offer deactivated");
+
+      client.invalidateQueries({
+        queryKey: ["shop-offer", id],
+      });
+    } catch (error) {
+      toast.error(apiError(error));
+    }
+  }
+
+  return (
+    <div>
+      <PageHeader
+        title={offer.title}
+        subtitle="Update offer rules or deactivate the offer."
+        action={
+          <Button variant="danger" onClick={deactivate}>
+            Deactivate
+          </Button>
+        }
+      />
+
+      <Card>
+        <div className="mb-4 flex items-center justify-between gap-3">
+          <h2 className="font-semibold text-slate-900">
+            Offer details
+          </h2>
+
+          <StatusBadge status={offer.status} />
+        </div>
+
+        {offer.image ? (
+          <img
+            src={offer.image}
+            alt=""
+            className="mb-4 h-28 rounded-2xl object-cover shadow-[0_12px_24px_rgba(126,34,206,0.14)]"
+          />
+        ) : null}
+
+        <form className="space-y-4" onSubmit={save}>
+          <OfferFields
+            form={values}
+            setForm={setForm}
+          />
+
+          <Button className="!bg-gradient-to-r !from-purple-600 !to-fuchsia-600 !text-white hover:!from-purple-700 hover:!to-fuchsia-700 shadow-md shadow-purple-200">
+            Save offer
+          </Button>
+        </form>
+      </Card>
+    </div>
+  );
+}

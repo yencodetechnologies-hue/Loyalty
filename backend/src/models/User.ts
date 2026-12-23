@@ -1,3 +1,4 @@
+
 import mongoose, { Schema, Types } from "mongoose";
 
 export type UserRole = "super_admin" | "shop_owner" | "shop_staff" | "customer";
@@ -8,6 +9,8 @@ export interface IUser {
   name: string;
   mobile?: string;
   email?: string;
+  city?: string;
+  birthday?: Date;
   passwordHash?: string;
   role: UserRole;
   status: UserStatus;
@@ -35,10 +38,32 @@ export interface IUser {
 
 const userSchema = new Schema<IUser>(
   {
-    name: { type: String, required: true, trim: true, maxlength: 120 },
-    mobile: { type: String, trim: true },
-    email: { type: String, trim: true, lowercase: true },
-    passwordHash: { type: String },
+    name: {
+      type: String,
+      required: true,
+      trim: true,
+      maxlength: 120,
+    },
+    mobile: {
+      type: String,
+      trim: true,
+    },
+    email: {
+      type: String,
+      trim: true,
+      lowercase: true,
+    },
+    city: {
+      type: String,
+      trim: true,
+      maxlength: 100,
+    },
+    birthday: {
+      type: Date,
+    },
+    passwordHash: {
+      type: String,
+    },
     role: {
       type: String,
       enum: ["super_admin", "shop_owner", "shop_staff", "customer"],
@@ -52,9 +77,19 @@ const userSchema = new Schema<IUser>(
       index: true,
     },
     profileImage: String,
-    shopId: { type: Schema.Types.ObjectId, ref: "Shop", index: true },
-    fcmTokens: { type: [String], default: [] },
-    refreshTokenHashes: { type: [String], default: [] },
+    shopId: {
+      type: Schema.Types.ObjectId,
+      ref: "Shop",
+      index: true,
+    },
+    fcmTokens: {
+      type: [String],
+      default: [],
+    },
+    refreshTokenHashes: {
+      type: [String],
+      default: [],
+    },
     inviteTokenHash: String,
     inviteExpiresAt: Date,
     notificationSettings: {
@@ -68,12 +103,28 @@ const userSchema = new Schema<IUser>(
       marketing: { type: Boolean, default: false },
     },
     deletionRequestedAt: Date,
-    mobileVerified: { type: Boolean, default: false },
+    mobileVerified: {
+      type: Boolean,
+      default: false,
+    },
   },
   { timestamps: true }
 );
 
-userSchema.index({ mobile: 1, role: 1 }, { unique: true, partialFilterExpression: { mobile: { $type: "string" } } });
-userSchema.index({ email: 1 }, { unique: true, partialFilterExpression: { email: { $type: "string" } } });
+userSchema.index(
+  { mobile: 1, role: 1 },
+  {
+    unique: true,
+    partialFilterExpression: { mobile: { $type: "string" } },
+  }
+);
+
+userSchema.index(
+  { email: 1 },
+  {
+    unique: true,
+    partialFilterExpression: { email: { $type: "string" } },
+  }
+);
 
 export const User = mongoose.model<IUser>("User", userSchema);
