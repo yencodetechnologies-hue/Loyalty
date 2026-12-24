@@ -1,22 +1,43 @@
+
 import type { ReactNode } from "react";
 
-export function DataTable({ columns, rows }: { columns: string[]; rows: ReactNode[][] }) {
+export function DataTable({
+  columns,
+  rows,
+}: {
+  columns: string[];
+  rows: ReactNode[][];
+}) {
   return (
-    <div className="panel-3d overflow-hidden rounded-2xl">
-      <div className="overflow-x-auto">
-        <table className="min-w-full text-left text-sm">
-          <thead className="bg-gradient-to-b from-teal-50 to-teal-100/70 text-xs uppercase tracking-wide text-teal-900/70">
+    <div className="panel-3d w-full min-w-0 overflow-hidden rounded-2xl">
+      <div className="w-full overflow-x-auto">
+        <table className="w-full min-w-[680px] border-collapse text-left text-sm">
+          <thead className="bg-gradient-to-r from-[#f3dafa] to-[#f8e8fc] text-xs uppercase tracking-wide text-[#8616a6]">
             <tr>
               {columns.map((column) => (
-                <th key={column} className="whitespace-nowrap px-4 py-3.5 font-semibold">{column}</th>
+                <th
+                  key={column}
+                  className="whitespace-nowrap px-5 py-4 font-bold"
+                >
+                  {column}
+                </th>
               ))}
             </tr>
           </thead>
+
           <tbody>
             {rows.map((row, index) => (
-              <tr key={index} className="border-t border-teal-900/6 transition hover:bg-teal-50/50">
+              <tr
+                key={index}
+                className="border-t border-purple-100 bg-white/80 transition-colors hover:bg-purple-50/60"
+              >
                 {row.map((cell, cellIndex) => (
-                  <td key={cellIndex} className="px-4 py-3.5 align-middle text-slate-700">{cell}</td>
+                  <td
+                    key={cellIndex}
+                    className="px-5 py-4 align-middle text-[#39234e]"
+                  >
+                    {cell}
+                  </td>
                 ))}
               </tr>
             ))}

@@ -19,10 +19,11 @@ html,
 body,
 #root {
   min-height: 100%;
+  width: 100%;
+  margin: 0;
 }
 
 body {
-  margin: 0;
   color: #32183f;
   font-family: var(--font-sans);
   background:
@@ -97,27 +98,25 @@ body {
     0 6px 12px rgba(163, 60, 158, 0.12);
 }
 
+/* Full-width page content: no centered narrow container */
 .page-container {
+  display: block;
   width: 100%;
-  max-width: 1300px;
-  margin-left: auto;
-  margin-right: auto;
-  padding-left: 4%;
-  padding-right: 4%;
+  max-width: none;
+  margin: 0;
+  padding: 0;
   box-sizing: border-box;
 }
 
 @media (max-width: 900px) {
   .page-container {
-    padding-left: 5%;
-    padding-right: 5%;
+    padding: 0;
   }
 }
 
 @media (max-width: 650px) {
   .page-container {
-    padding-left: 6%;
-    padding-right: 6%;
+    padding: 0;
   }
 }
 

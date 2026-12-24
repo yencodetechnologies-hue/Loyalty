@@ -12,6 +12,7 @@ import { AdminSettings } from "../models/AdminSettings";
 import { SubscriptionPlan } from "../models/SubscriptionPlan";
 import { AuditLog } from "../models/AuditLog";
 import { LoyaltyCard } from "../models/LoyaltyCard";
+import { Notification } from "../models/Notification";
 import { conflict, notFound, badRequest } from "../utils/errors";
 import { normalizeMobile, randomToken, sha256 } from "../utils/crypto";
 import { pageParams, pageResult } from "../utils/pagination";
@@ -288,7 +289,6 @@ export async function approveShop(req: Request, res: Response) {
   shop.rejectionReason = undefined;
   await shop.save();
 
-  // Activate the associated shop owner account
   await User.findByIdAndUpdate(shop.ownerId, {
     status: "active",
   });
@@ -694,5 +694,84 @@ export async function auditLogs(req: Request, res: Response) {
   res.json({
     success: true,
     data: pageResult(items, total, page, limit),
+  });
+}
+
+// ==========================================
+// SUPER ADMIN NOTIFICATIONS
+// ==========================================
+
+export async function listNotifications(req: Request, res: Response) {
+  const { page, limit, skip } = pageParams(req);
+  const userId = req.auth!.id;
+
+  const filter = { userId };
+
+  const [items, total, unreadCount] = await Promise.all([
+    Notification.find(filter)
+      .sort({ createdAt: -1 })
+      .skip(skip)
+      .limit(limit),
+
+    Notification.countDocuments(filter),
+
+    Notification.countDocuments({
+      userId,
+      read: false,
+    }),
+  ]);
+
+  res.json({
+    success: true,
+    data: {
+      ...pageResult(items, total, page, limit),
+      unreadCount,
+    },
+  });
+}
+
+export async function markNotificationRead(req: Request, res: Response) {
+  const notification = await Notification.findOneAndUpdate(
+    {
+      _id: req.params.id,
+      userId: req.auth!.id,
+    },
+    {
+      $set: { read: true },
+    },
+    {
+      new: true,
+    }
+  );
+
+  if (!notification) {
+    throw notFound("Notification not found");
+  }
+
+  res.json({
+    success: true,
+    data: notification,
+  });
+}
+
+export async function markAllNotificationsRead(
+  req: Request,
+  res: Response
+) {
+  const result = await Notification.updateMany(
+    {
+      userId: req.auth!.id,
+      read: false,
+    },
+    {
+      $set: { read: true },
+    }
+  );
+
+  res.json({
+    success: true,
+    data: {
+      modifiedCount: result.modifiedCount,
+    },
   });
 }
