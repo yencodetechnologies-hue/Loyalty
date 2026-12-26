@@ -12,16 +12,30 @@ import { AdminSettings } from "../models/AdminSettings";
 import { writeAudit } from "./audit";
 import { Request } from "express";
 
-export async function generateQr(customerId: string) {
+export async function generateQr(customerId: string, offerId?: string) {
   const customer = await User.findById(customerId);
   if (!customer || customer.role !== "customer") throw forbidden("Only customers can generate a QR code");
   if (customer.status !== "active") throw forbidden("Customer account is not active");
 
   const settings = await AdminSettings.findOne({ key: "platform" });
+  if (offerId) {
+    const offer = await Offer.findById(offerId).populate("shopId", "status");
+    const shop = offer?.shopId as unknown as { status?: string } | undefined;
+    if (!offer || !offerIsLive(offer) || shop?.status !== "active") {
+      throw badRequest("This offer is not currently available");
+    }
+  }
+
   const ttl = settings?.qrTtlSeconds || env.qrTtlSeconds;
   const jti = randomId();
   const expiresAt = new Date(Date.now() + ttl * 1000);
-  await QrSession.create({ jti, customerId, expiresAt, consumed: false });
+  await QrSession.create({
+    jti,
+    customerId,
+    offerId,
+    expiresAt,
+    consumed: false,
+  });
   const token = signQrToken(customerId, jti, ttl);
   return { token, expiresAt, expiresIn: ttl };
 }
@@ -52,6 +66,16 @@ export async function verifyQr(req: Request, token: string, shopId: string) {
   const shop = await Shop.findById(shopId);
   if (!shop || shop.status !== "active") throw forbidden("Shop is not active");
 
+  const offers = await Offer.find({ shopId: shop._id, status: "active" });
+  const liveOffers = offers.filter(
+    (offer) =>
+      offerIsLive(offer) &&
+      (!session.offerId || String(offer._id) === String(session.offerId))
+  );
+  if (session.offerId && liveOffers.length === 0) {
+    throw forbidden("This customer QR is for a different shop or an inactive offer");
+  }
+
   const scanTicketJti = randomId();
   session.consumed = true;
   session.verifiedByShopId = shop._id;
@@ -59,8 +83,6 @@ export async function verifyQr(req: Request, token: string, shopId: string) {
   session.scanTicketJti = scanTicketJti;
   await session.save();
 
-  const offers = await Offer.find({ shopId: shop._id, status: "active" });
-  const liveOffers = offers.filter(offerIsLive);
   const cards = await LoyaltyCard.find({ customerId: customer._id, shopId: shop._id });
   const rewards = await Reward.find({ customerId: customer._id, shopId: shop._id, status: "available" });
 

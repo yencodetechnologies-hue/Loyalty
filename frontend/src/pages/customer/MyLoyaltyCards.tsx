@@ -12,8 +12,11 @@ import {
   Coffee,
   Loader2,
   AlertCircle,
+  QrCode,
+  X,
 } from "lucide-react";
 import CustomerLayout from "../../pages/customer/CustomerLayout";
+import { QRCodeImage } from "../../components/QRCodeImage";
 import { api, apiError } from "../../services/api";
 
 interface LoyaltyCard {
@@ -41,6 +44,27 @@ export function MyLoyaltyCards() {
   const [filter, setFilter] = useState("All");
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState("");
+  const [selectedCard, setSelectedCard] = useState<LoyaltyCard | null>(null);
+  const [qrToken, setQrToken] = useState("");
+  const [qrLoading, setQrLoading] = useState(false);
+  const [qrError, setQrError] = useState("");
+  const [qrExpiresIn, setQrExpiresIn] = useState(0);
+
+  const showOfferQr = async (card: LoyaltyCard) => {
+    setSelectedCard(card);
+    setQrToken("");
+    setQrError("");
+    setQrLoading(true);
+    try {
+      const response = await api.post("/qr/generate", { offerId: card.offerId });
+      setQrToken(response.data.data.token);
+      setQrExpiresIn(response.data.data.expiresIn);
+    } catch (err) {
+      setQrError(apiError(err));
+    } finally {
+      setQrLoading(false);
+    }
+  };
 
   useEffect(() => {
     let active = true;
@@ -365,6 +389,14 @@ export function MyLoyaltyCards() {
                             : card.rewardDescription || "Reward unlocked"}
                         </div>
                       )}
+                      <button
+                        type="button"
+                        onClick={() => void showOfferQr(card)}
+                        className="mt-4 flex w-full items-center justify-center gap-2 rounded-full bg-gradient-to-r from-[#c04db5] to-[#9139b2] py-3 text-sm font-bold text-white transition hover:opacity-90"
+                      >
+                        <QrCode size={17} />
+                        Show offer QR
+                      </button>
                     </div>
                   </div>
                 );
@@ -380,6 +412,22 @@ export function MyLoyaltyCards() {
             </div>
           )}
         </div>
+        {selectedCard && (
+          <div className="fixed inset-0 z-50 flex items-center justify-center bg-[#24152d]/65 p-4 backdrop-blur-sm" onClick={() => setSelectedCard(null)}>
+            <div role="dialog" aria-modal="true" aria-labelledby="card-qr-title" className="relative w-full max-w-[390px] rounded-[28px] bg-white p-7 text-center shadow-2xl" onClick={(event) => event.stopPropagation()}>
+              <button type="button" onClick={() => setSelectedCard(null)} aria-label="Close offer QR" className="absolute right-5 top-5 rounded-full bg-[#f8eafa] p-2 text-[#8735a5]"><X size={18} /></button>
+              <div className="mx-auto flex h-14 w-14 items-center justify-center rounded-2xl bg-[#f8eafa] text-[#963ca5]"><QrCode size={27} /></div>
+              <h2 id="card-qr-title" className="mt-4 text-xl font-bold text-[#32183f]">{selectedCard.offerTitle}</h2>
+              <p className="mt-1 text-sm text-[#897b8e]">Show this to {selectedCard.shopName} after your purchase.</p>
+              <div className="mx-auto mt-5 flex h-[220px] w-[220px] items-center justify-center rounded-2xl border border-[#ead9ed] bg-white p-2">
+                {qrLoading ? <Loader2 size={26} className="animate-spin text-[#963ca5]" /> : qrToken ? <QRCodeImage value={qrToken} size={200} alt={`${selectedCard.offerTitle} offer QR`} className="h-[200px] w-[200px]" /> : null}
+              </div>
+              {qrError && <p className="mt-3 text-sm text-red-600">{qrError}</p>}
+              {qrToken && <p className="mt-3 text-xs text-[#897b8e]">This QR expires in {qrExpiresIn} seconds.</p>}
+              <button type="button" disabled={qrLoading} onClick={() => void showOfferQr(selectedCard)} className="mt-4 rounded-full border border-[#e8d5eb] px-5 py-2 text-sm font-semibold text-[#8735a5] disabled:opacity-50">Generate a fresh QR</button>
+            </div>
+          </div>
+        )}
       </div>
     </CustomerLayout>
   );

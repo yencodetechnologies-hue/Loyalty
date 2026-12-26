@@ -12,6 +12,7 @@ import {
   X,
   Ban,
 } from "lucide-react";
+import { SearchField } from "../../components/ui";
 
 import shopAdminHero from "../../assets/shopadmin-hero.png";
 import { api, apiError } from "../../services/api";
@@ -96,20 +97,15 @@ export function AdminShops() {
       {/* Search and Filters */}
       <section className="flex flex-wrap items-center gap-3 rounded-[20px] border border-white bg-white/85 p-3.5 shadow-[0_7px_20px_rgba(126,34,206,0.08)]">
 
-        <div className="relative w-full max-w-[350px]">
-          <Search
-            size={19}
-            className="absolute left-4 top-1/2 -translate-y-1/2 text-[#71358b]"
-          />
-
-          <input
-            type="text"
+        <SearchField
+            icon={<Search size={19} />}
+            wrapperClassName="w-full max-w-[350px]"
+            iconClassName="text-[#71358b]"
             placeholder="Search shops..."
             value={search}
             onChange={(e) => setSearch(e.target.value)}
             className="h-[48px] w-full rounded-[15px] border border-[#e4c9ed] bg-white pl-12 pr-4 text-sm text-[#321044] outline-none transition placeholder:text-[#898092] focus:border-[#a21caf] focus:ring-2 focus:ring-purple-100"
           />
-        </div>
 
         <select
           value={status}

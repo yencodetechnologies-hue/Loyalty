@@ -129,6 +129,10 @@ export const qrVerifySchema = z.object({
   token: z.string().min(10),
 });
 
+export const qrGenerateSchema = z
+  .object({ offerId: objectId.optional() })
+  .default({});
+
 export const awardSchema = z.object({
   scanTicket: z.string().min(10),
   offerId: objectId,

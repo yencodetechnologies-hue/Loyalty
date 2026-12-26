@@ -12,6 +12,7 @@ import {
 } from "lucide-react";
 import CustomerLayout from "../../pages/customer/CustomerLayout";
 import { api, apiError } from "../../services/api";
+import { SearchField } from "../../components/ui";
 
 type Transaction = {
   _id: string;
@@ -254,12 +255,9 @@ export function TransactionHistory() {
           <div className="mt-8 rounded-2xl border border-[#f1e1f2] bg-white p-5">
             <div className="grid gap-4 md:grid-cols-3">
               <div className="relative">
-                <Search
-                  size={18}
-                  className="absolute left-4 top-1/2 -translate-y-1/2 text-[#a99baa]"
-                />
-
-                <input
+                <SearchField
+                  icon={<Search size={18} />}
+                  iconClassName="text-[#a99baa]"
                   value={search}
                   onChange={(e) => setSearch(e.target.value)}
                   placeholder="Search shop or transaction..."

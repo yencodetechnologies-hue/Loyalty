@@ -7,7 +7,6 @@ import {
   CalendarDays,
   ChartNoAxesColumnIncreasing,
   Check,
-  ChevronDown,
   ChevronLeft,
   ChevronRight,
   Coffee,
@@ -15,7 +14,6 @@ import {
   Flower2,
   Heart,
   LayoutGrid,
-  Menu,
   Pill,
   Play,
   Repeat2,
@@ -26,11 +24,11 @@ import {
   Store,
   Target,
   Users,
-  X,
 } from "lucide-react";
 
 import { useState } from "react";
 import { Link } from "react-router-dom";
+import { MarketingNavbar } from "../components/MarketingNavbar";
 
 import heroImage from "../assets/landingpage-hero.png";
 import businessImage from "../assets/for-business.png";
@@ -97,7 +95,6 @@ const customerSteps = [
 ];
 
 export function LandingPage() {
-  const [menuOpen, setMenuOpen] = useState(false);
   const [testimonial, setTestimonial] = useState(0);
 
   const quotes = [
@@ -120,77 +117,7 @@ export function LandingPage() {
   return (
     <main className="landing" id="home">
       {/* NAVBAR */}
-      <header className="lr-header">
-        <Link
-          className="lr-brand"
-          to="/"
-          aria-label="Loyalty Rewards home"
-          onClick={() => setMenuOpen(false)}
-        >
-          <span className="brand-gift">🎁</span>
-          <span>
-            Loyalty
-            <br />
-            <b>Rewards</b>
-            <sup>✦</sup>
-          </span>
-        </Link>
-
-        <button
-          className="nav-toggle"
-          aria-label={menuOpen ? "Close menu" : "Open menu"}
-          onClick={() => setMenuOpen(!menuOpen)}
-        >
-          {menuOpen ? <X /> : <Menu />}
-        </button>
-
-        <nav className={menuOpen ? "lr-nav open" : "lr-nav"}>
-          <Link
-            to="/"
-            className="nav-active"
-            onClick={() => setMenuOpen(false)}
-          >
-            Home
-          </Link>
-
-          <Link
-            to="/how-it-works"
-            onClick={() => setMenuOpen(false)}
-          >
-            How It Works
-          </Link>
-
-          <Link
-            to="/solutions"
-            onClick={() => setMenuOpen(false)}
-          >
-            Solutions <ChevronDown size={14} />
-          </Link>
-
-          <Link
-            to="/resources"
-            onClick={() => setMenuOpen(false)}
-          >
-            Resources <ChevronDown size={14} />
-          </Link>
-
-          <Link
-            to="/contact"
-            onClick={() => setMenuOpen(false)}
-          >
-            Contact
-          </Link>
-
-          {/* Customer Login */}
-          <Link
-            className="nav-cta"
-            to="/customer/login"
-            onClick={() => setMenuOpen(false)}
-          >
-            Get Started
-          </Link>
-        </nav>
-      </header>
+      <MarketingNavbar ctaTo="/customer/login" />
 
       {/* HERO SECTION */}
       <section className="hero">

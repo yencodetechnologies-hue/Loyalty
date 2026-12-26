@@ -13,14 +13,10 @@ import {
   MousePointerClick,
   ArrowRight,
   Sparkles,
-  Menu,
-  X,
   Tag,
-  ChevronDown,
 } from "lucide-react";
 
-import { useState } from "react";
-import { Link, useLocation } from "react-router-dom";
+import { MarketingNavbar } from "../components/MarketingNavbar";
 
 import HowItWorksHero from "../assets/HowItWorksHero.png";
 import HowItWorksBusiness from "../assets/HowItWorksBusiness.png";
@@ -35,29 +31,25 @@ const businessSteps = [
     number: "01",
     icon: Store,
     title: "Register Your Business",
-    description:
-      "Create your company account and set up your business profile.",
+    description: "Create your company account and set up your business profile.",
   },
   {
     number: "02",
     icon: Tag,
     title: "Create Offers",
-    description:
-      'Add dynamic offers like "Buy 5, Get 1 Free", discounts, or special rewards.',
+    description: 'Add dynamic offers like "Buy 5, Get 1 Free", discounts, or special rewards.',
   },
   {
     number: "03",
     icon: ScanLine,
     title: "Scan & Track Purchases",
-    description:
-      "Scan the customer's offer QR code and record their purchases.",
+    description: "Scan the customer's offer QR code and record their purchases.",
   },
   {
     number: "04",
     icon: Gift,
     title: "Reward & Grow",
-    description:
-      "Once the offer conditions are met, customers can redeem their rewards.",
+    description: "Once the offer conditions are met, customers can redeem their rewards.",
   },
 ];
 
@@ -66,29 +58,25 @@ const customerSteps = [
     number: "01",
     icon: Search,
     title: "Discover Offers",
-    description:
-      "Explore loyalty offers from your favourite stores and brands.",
+    description: "Explore loyalty offers from your favourite stores and brands.",
   },
   {
     number: "02",
     icon: MousePointerClick,
     title: "Choose an Offer",
-    description:
-      "Select an offer that interests you and start participating.",
+    description: "Select an offer that interests you and start participating.",
   },
   {
     number: "03",
     icon: QrCode,
     title: "Show Your QR",
-    description:
-      "Visit the store, show your offer QR code, and make your purchase.",
+    description: "Visit the store, show your offer QR code, and make your purchase.",
   },
   {
     number: "04",
     icon: Gift,
     title: "Redeem Your Reward",
-    description:
-      "Complete the required purchases, get notified, and redeem your reward.",
+    description: "Complete the required purchases, get notified, and redeem your reward.",
   },
 ];
 
@@ -96,123 +84,35 @@ const highlights = [
   {
     icon: CalendarDays,
     title: "Flexible Validity",
-    description:
-      "Overall offer period and individual completion timeline.",
+    description: "Overall offer period and individual completion timeline.",
     color: "pink",
   },
   {
     icon: RefreshCw,
     title: "Multiple Redemption",
-    description:
-      "Single-use, limited-use, or repeatable offers.",
+    description: "Single-use, limited-use, or repeatable offers.",
     color: "lavender",
   },
   {
     icon: Users,
     title: "Targeted Offers",
-    description:
-      "Create offers for all, selected, new, or existing customers.",
+    description: "Create offers for all, selected, new, or existing customers.",
     color: "pink",
   },
   {
     icon: Bell,
     title: "Real-time Notifications",
-    description:
-      "Get updates on purchases, rewards, and expiry.",
+    description: "Get updates on purchases, rewards, and expiry.",
     color: "lavender",
   },
 ];
 
 function HowItWorksPage() {
-  const [menuOpen, setMenuOpen] = useState(false);
-  const location = useLocation();
-
   return (
     <div className="how-page">
 
       {/* NAVBAR */}
-      <header className="lr-header">
-        <Link
-          className="lr-brand"
-          to="/"
-          aria-label="Loyalty Rewards home"
-          onClick={() => setMenuOpen(false)}
-        >
-          <span className="brand-gift">🎁</span>
-          <span>
-            Loyalty
-            <br />
-            <b>Rewards</b>
-            <sup>✦</sup>
-          </span>
-        </Link>
-
-        <button
-          className="nav-toggle"
-          aria-label={menuOpen ? "Close menu" : "Open menu"}
-          onClick={() => setMenuOpen(!menuOpen)}
-        >
-          {menuOpen ? <X /> : <Menu />}
-        </button>
-
-        <nav className={menuOpen ? "lr-nav open" : "lr-nav"}>
-          <Link
-            to="/"
-            className={location.pathname === "/" ? "nav-active" : ""}
-            onClick={() => setMenuOpen(false)}
-          >
-            Home
-          </Link>
-
-          <Link
-            to="/how-it-works"
-            className={
-              location.pathname === "/how-it-works" ? "nav-active" : ""
-            }
-            onClick={() => setMenuOpen(false)}
-          >
-            How It Works
-          </Link>
-
-          <Link
-            to="/solutions"
-            className={
-              location.pathname === "/solutions" ? "nav-active" : ""
-            }
-            onClick={() => setMenuOpen(false)}
-          >
-            Solutions <ChevronDown size={14} />
-          </Link>
-
-          <Link
-            to="/resources"
-            className={
-              location.pathname === "/resources" ? "nav-active" : ""
-            }
-            onClick={() => setMenuOpen(false)}
-          >
-            Resources <ChevronDown size={14} />
-          </Link>
-
-          <Link
-            to="/contact"
-            className={
-              location.pathname === "/contact" ? "nav-active" : ""
-            }
-            onClick={() => setMenuOpen(false)}
-          >
-            Contact
-          </Link>
-
-          <Link
-            className="nav-cta"
-            to="/shop/login"
-            onClick={() => setMenuOpen(false)}
-          >
-            Get Started
-          </Link>
-        </nav>
-      </header>
+      <MarketingNavbar ctaTo="/shop/login" />
 
       {/* HERO */}
       <section className="how-hero" id="how-hero">
@@ -261,12 +161,10 @@ function HowItWorksPage() {
               <div className="journey-icon">
                 <Store size={43} />
               </div>
-
               <div>
                 <h3>For Businesses</h3>
                 <p>Create offers and grow customer loyalty</p>
               </div>
-
               <ArrowRight className="journey-arrow" />
             </a>
 
@@ -274,12 +172,10 @@ function HowItWorksPage() {
               <div className="journey-icon">
                 <Users size={43} />
               </div>
-
               <div>
                 <h3>For Customers</h3>
                 <p>Discover offers, earn rewards, and redeem easily</p>
               </div>
-
               <ArrowRight className="journey-arrow" />
             </a>
           </div>
@@ -287,10 +183,7 @@ function HowItWorksPage() {
       </section>
 
       {/* BUSINESS WORKFLOW */}
-      <section
-        className="workflow-section business-workflow"
-        id="business-steps"
-      >
+      <section className="workflow-section business-workflow" id="business-steps">
         <div className="page-container workflow-inner">
           <div className="workflow-top">
             <div className="workflow-intro">
@@ -338,10 +231,7 @@ function HowItWorksPage() {
       </section>
 
       {/* CUSTOMER WORKFLOW */}
-      <section
-        className="workflow-section customer-workflow"
-        id="customer-steps"
-      >
+      <section className="workflow-section customer-workflow" id="customer-steps">
         <div className="page-container workflow-inner">
           <div className="workflow-top">
             <div className="workflow-intro">
@@ -372,10 +262,7 @@ function HowItWorksPage() {
               const Icon = step.icon;
 
               return (
-                <div
-                  className="step-card customer-step-card"
-                  key={step.number}
-                >
+                <div className="step-card customer-step-card" key={step.number}>
                   <span className="step-number">{step.number}</span>
                   <Icon className="step-icon" size={37} />
                   <h3>{step.title}</h3>
@@ -392,36 +279,36 @@ function HowItWorksPage() {
       </section>
 
       {/* KEY HIGHLIGHTS */}
-      <section className="highlights-section">
-        <div className="page-container">
-          <div className="section-heading">
-            <h2>
-              Key Highlights <span>✦</span>
-            </h2>
-          </div>
+<section className="highlights-section">
+  <div className="page-container highlights-inner">
+    <div className="section-heading">
+      <h2>
+        Key Highlights <span>✦</span>
+      </h2>
+    </div>
 
-          <div className="highlights-grid">
-            {highlights.map((item) => {
-              const Icon = item.icon;
+    <div className="highlights-grid">
+      {highlights.map((item) => {
+        const Icon = item.icon;
 
-              return (
-                <div
-                  className={`highlight-card ${item.color}`}
-                  key={item.title}
-                >
-                  <Icon size={37} className="highlight-icon" />
-                  <h3>{item.title}</h3>
-                  <p>{item.description}</p>
-                </div>
-              );
-            })}
+        return (
+          <div
+            className={`highlight-card ${item.color}`}
+            key={item.title}
+          >
+            <Icon size={37} className="highlight-icon" />
+            <h3>{item.title}</h3>
+            <p>{item.description}</p>
           </div>
-        </div>
-      </section>
+        );
+      })}
+    </div>
+  </div>
+</section>
 
       {/* FINAL CTA */}
       <section className="how-cta">
-        <div className="page-container how-cta-inner">
+        <div className="how-section-container how-cta-inner">
           <div className="cta-gifts">
             <img
               src={GetStartedHowItWorks}
@@ -432,7 +319,6 @@ function HowItWorksPage() {
 
           <div className="cta-content">
             <h2>Ready to Get Started?</h2>
-
             <p>
               Register your business today and turn every purchase
               into lasting loyalty.
@@ -452,7 +338,6 @@ function HowItWorksPage() {
           <span className="how-logo-icon">
             <Gift size={21} />
           </span>
-
           <span>
             Loyalty
             <strong>Rewards</strong>
@@ -465,7 +350,6 @@ function HowItWorksPage() {
           © {new Date().getFullYear()} Loyalty Rewards. All rights reserved.
         </span>
       </footer>
-
     </div>
   );
 }

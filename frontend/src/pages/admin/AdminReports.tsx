@@ -17,7 +17,7 @@ import {
   QrCode,
 } from "lucide-react";
 
-import { Button } from "../../components/ui";
+import { Button, SearchField } from "../../components/ui";
 import { api, downloadExport } from "../../services/api";
 import adminReports from "../../assets/adminreports.png";
 
@@ -386,12 +386,10 @@ export function AdminReports() {
 
       {/* Search and Filters */}
       <section className="grid grid-cols-1 gap-3 rounded-[17px] border border-fuchsia-100 bg-white/95 p-3 shadow-[0_4px_14px_rgba(145,50,150,0.07)] lg:grid-cols-[1.7fr_1fr_1fr_1fr_1fr]">
-        <div className="relative min-w-0">
-          <Search
-            size={20}
-            className="absolute left-4 top-1/2 -translate-y-1/2 text-[#321044]"
-          />
-          <input
+        <SearchField
+            icon={<Search size={20} />}
+            wrapperClassName="min-w-0"
+            iconClassName="text-[#321044]"
             value={search}
             onChange={(event) => {
               setSearch(event.target.value);
@@ -400,7 +398,6 @@ export function AdminReports() {
             placeholder="Search by transaction ID, customer or shop..."
             className="h-[44px] w-full rounded-[13px] border border-[#e9d5ef] bg-white pl-11 pr-4 text-[13px] font-medium text-[#321044] outline-none placeholder:text-[#897b91] focus:border-fuchsia-400 focus:ring-2 focus:ring-fuchsia-100"
           />
-        </div>
 
         <FilterSelect
           icon={Store}

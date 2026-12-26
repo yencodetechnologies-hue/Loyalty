@@ -200,6 +200,16 @@ adminRouter.put(
 
 adminRouter.get("/audit-logs", asyncHandler(admin.auditLogs));
 
+adminRouter.get("/notifications", asyncHandler(admin.listNotifications));
+adminRouter.post(
+  "/notifications/:id/read",
+  asyncHandler(admin.markNotificationRead)
+);
+adminRouter.post(
+  "/notifications/read-all",
+  asyncHandler(admin.markAllNotificationsRead)
+);
+
 router.use("/admin", adminRouter);
 
 // ==========================================
@@ -215,6 +225,16 @@ shopRouter.use(
 );
 
 shopRouter.get("/dashboard", asyncHandler(shop.dashboard));
+
+shopRouter.get("/notifications", asyncHandler(shop.listNotifications));
+shopRouter.post(
+  "/notifications/:id/read",
+  asyncHandler(shop.markNotificationRead)
+);
+shopRouter.post(
+  "/notifications/read-all",
+  asyncHandler(shop.markAllNotificationsRead)
+);
 
 // SHOP PROFILE
 
@@ -377,6 +397,7 @@ router.post(
   "/qr/generate",
   authenticate,
   authorize("customer"),
+  validate(schemas.qrGenerateSchema),
   asyncHandler(loyalty.generate)
 );
 

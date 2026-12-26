@@ -86,7 +86,7 @@ export async function shopRegister(req: Request, res: Response) {
     email,
     passwordHash: await bcrypt.hash(req.body.password, 10),
     role: "shop_owner",
-    status: "pending",
+    status: "active",
     mobileVerified: false,
   });
 
@@ -103,7 +103,7 @@ export async function shopRegister(req: Request, res: Response) {
       state: req.body.state,
       country: req.body.country || "India",
       description: req.body.description || "",
-      status: "pending",
+      status: "active",
     });
 
     owner.shopId = shop._id;
@@ -120,11 +120,11 @@ export async function shopRegister(req: Request, res: Response) {
 
     res.status(201).json({
       success: true,
-      message: "Registration submitted successfully. Awaiting admin approval.",
+      message: "Shop registered successfully. You can now log in.",
       data: {
         shopId: String(shop._id),
         ownerId: String(owner._id),
-        status: "pending",
+        status: "active",
       },
     });
   } catch (error) {

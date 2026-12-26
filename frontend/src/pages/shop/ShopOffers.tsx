@@ -3,6 +3,7 @@ import { Link } from "react-router-dom";
 import { api } from "../../services/api";
 import { useQuery } from "@tanstack/react-query";
 import offersHero from "../../assets/offershero.png";
+import { SearchField } from "../../components/ui";
 
 type ShopOffer = {
   _id: string;
@@ -115,10 +116,10 @@ export function ShopOffers() {
       <section className="flex flex-col gap-4 rounded-[22px] border border-[#f2d9f5] bg-white/90 p-5 shadow-[0_10px_26px_rgba(104,32,128,0.10)] sm:flex-row sm:items-center sm:justify-between sm:px-8 sm:py-6">
         <label className="relative block w-full sm:max-w-[580px]">
           <span className="sr-only">Search offers</span>
-          <span className="pointer-events-none absolute left-5 top-1/2 -translate-y-1/2 text-[#280d50]">
-            <SearchIcon />
-          </span>
-          <input
+          <SearchField
+            wrapperClassName="w-full"
+            icon={<SearchIcon />}
+            iconClassName="left-5 text-[#280d50]"
             type="search"
             placeholder="Search offers..."
             value={search}

@@ -58,6 +58,40 @@ export function Input(props: InputHTMLAttributes<HTMLInputElement>) {
   );
 }
 
+export function SearchField({
+  icon,
+  wrapperClassName,
+  iconClassName,
+  className,
+  type = "text",
+  ...props
+}: InputHTMLAttributes<HTMLInputElement> & {
+  icon?: ReactNode;
+  wrapperClassName?: string;
+  iconClassName?: string;
+}) {
+  return (
+    <div className={cn("relative", wrapperClassName)}>
+      {icon ? (
+        <span
+          aria-hidden="true"
+          className={cn(
+            "pointer-events-none absolute left-4 top-1/2 -translate-y-1/2",
+            iconClassName
+          )}
+        >
+          {icon}
+        </span>
+      ) : null}
+      <input
+        {...props}
+        type={type}
+        className={cn(icon ? "pl-11" : "", className)}
+      />
+    </div>
+  );
+}
+
 export function PasswordInput({
   className,
   ...props
@@ -162,7 +196,7 @@ export function PageHeader({
   return (
     <div className="mb-6 flex flex-wrap items-end justify-between gap-3">
       <div>
-        <p className="mb-1 text-xs font-semibold uppercase tracking-[0.16em] text-teal-700">
+        <p className="mb-1 text-xs font-semibold uppercase tracking-[0.16em] text-purple-700">
           Loyalty Rewards
         </p>
         <h1 className="text-2xl font-bold tracking-tight text-slate-900 md:text-[1.7rem]">
@@ -199,7 +233,7 @@ export function EmptyState({
 }) {
   return (
     <div className="panel-3d rounded-2xl border-dashed px-6 py-14 text-center">
-      <div className="icon-3d mx-auto mb-3 flex h-12 w-12 items-center justify-center rounded-2xl bg-gradient-to-b from-teal-50 to-teal-100 text-lg font-bold text-teal-700">
+      <div className="icon-3d mx-auto mb-3 flex h-12 w-12 items-center justify-center rounded-2xl bg-gradient-to-b from-purple-50 to-purple-100 text-lg font-bold text-purple-700">
         ·
       </div>
       <p className="font-semibold text-slate-800">{title}</p>

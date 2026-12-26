@@ -25,13 +25,12 @@ import {
   Users,
   CakeSlice,
   Anchor,
-  ChevronDown,
-  Menu,
   X,
 } from "lucide-react";
 
 import { useState } from "react";
-import { Link, useLocation } from "react-router-dom";
+import { Link } from "react-router-dom";
+import { MarketingNavbar } from "../components/MarketingNavbar";
 import heroImage from "../assets/SolutionsHero.png";
 import "./SolutionsPage.css";
 
@@ -130,91 +129,13 @@ const industries = [
 ];
 
 export function SolutionsPage() {
-  const [menuOpen, setMenuOpen] = useState(false);
   const [activeGuide, setActiveGuide] = useState<"business" | "customer" | null>(null);
-  const location = useLocation();
 
   return (
     <main className="solutions-page" id="home">
 
       {/* NAVBAR */}
-      <header className="lr-header">
-
-        <Link
-          className="lr-brand"
-          to="/"
-          aria-label="Loyalty Rewards home"
-          onClick={() => setMenuOpen(false)}
-        >
-          <span className="brand-gift">🎁</span>
-          <span>
-            Loyalty
-            <br />
-            <b>Rewards</b>
-            <sup>✦</sup>
-          </span>
-        </Link>
-
-        <button
-          className="nav-toggle"
-          aria-label={menuOpen ? "Close menu" : "Open menu"}
-          onClick={() => setMenuOpen(!menuOpen)}
-        >
-          {menuOpen ? <X /> : <Menu />}
-        </button>
-
-        <nav className={menuOpen ? "lr-nav open" : "lr-nav"}>
-
-          <Link
-            to="/"
-            className={location.pathname === "/" ? "nav-active" : ""}
-            onClick={() => setMenuOpen(false)}
-          >
-            Home
-          </Link>
-
-          <Link
-            to="/how-it-works"
-            className={location.pathname === "/how-it-works" ? "nav-active" : ""}
-            onClick={() => setMenuOpen(false)}
-          >
-            How It Works
-          </Link>
-
-          <Link
-            to="/solutions"
-            className={location.pathname === "/solutions" ? "nav-active" : ""}
-            onClick={() => setMenuOpen(false)}
-          >
-            Solutions <ChevronDown size={14} />
-          </Link>
-
-          <Link
-            to="/resources"
-            className={location.pathname === "/resources" ? "nav-active" : ""}
-            onClick={() => setMenuOpen(false)}
-          >
-            Resources <ChevronDown size={14} />
-          </Link>
-
-          <Link
-            to="/contact"
-            className={location.pathname === "/contact" ? "nav-active" : ""}
-            onClick={() => setMenuOpen(false)}
-          >
-            Contact
-          </Link>
-
-          <Link
-            className="nav-cta"
-            to="/shop/login"
-            onClick={() => setMenuOpen(false)}
-          >
-            Get Started
-          </Link>
-
-        </nav>
-      </header>
+      <MarketingNavbar ctaTo="/shop/login" />
 
       {/* HERO */}
       <section className="solutions-hero">

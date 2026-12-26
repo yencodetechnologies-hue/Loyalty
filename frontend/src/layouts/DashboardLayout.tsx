@@ -25,6 +25,13 @@ import {
 import { useAuth } from "../context/AuthContext";
 import { APP_NAME } from "../utils/cn";
 import { api, apiError } from "../services/api";
+import {
+  AppHeader,
+  HeaderDropdownPanel,
+  HeaderProfileButton,
+  headerIconActionClass,
+} from "../components/AppHeader";
+import { cn } from "../utils/cn";
 
 const icons: Record<string, ReactNode> = {
   Dashboard: <LayoutDashboard size={15} />,
@@ -78,15 +85,19 @@ export function DashboardLayout({
   const initial = (user?.name ?? "U").slice(0, 1).toUpperCase();
   const isShopTheme = theme === "shop";
   const isAdmin = user?.role === "super_admin" && !isShopTheme;
+  const canAccessNotifications = isAdmin || isShopTheme;
+  const notificationEndpoint = isAdmin
+    ? "/admin/notifications"
+    : "/shop/notifications";
 
   const loadNotifications = async () => {
-    if (!isAdmin) return;
+    if (!canAccessNotifications) return;
 
     setNotificationLoading(true);
     setNotificationError("");
 
     try {
-      const response = await api.get("/admin/notifications");
+      const response = await api.get(notificationEndpoint);
       const data = response.data?.data;
 
       const items: NotificationItem[] = Array.isArray(data)
@@ -128,7 +139,7 @@ export function DashboardLayout({
     if (!selected || selected.read) return;
 
     try {
-      await api.post(`/admin/notifications/${id}/read`);
+      await api.post(`${notificationEndpoint}/${id}/read`);
 
       setNotifications((current) =>
         current.map((item) =>
@@ -149,7 +160,7 @@ export function DashboardLayout({
     setNotificationError("");
 
     try {
-      await api.post("/admin/notifications/read-all");
+      await api.post(`${notificationEndpoint}/read-all`);
 
       setNotifications((current) =>
         current.map((item) => ({ ...item, read: true }))
@@ -191,15 +202,15 @@ export function DashboardLayout({
     ? {
         overlay: "bg-purple-950/35",
         sidebar:
-          "bg-[linear-gradient(180deg,#a56abb_0%,#9255ad_48%,#75428f_100%)] text-white shadow-[6px_0_20px_rgba(97,52,119,0.14)]",
+          "bg-[linear-gradient(180deg,#81118f_0%,#86149b_48%,#711080_100%)] text-white shadow-[6px_0_20px_rgba(91,15,111,0.16)]",
         logo:
           "bg-gradient-to-b from-white/40 to-purple-300/30 text-white",
         subtitle: "text-purple-100/80",
         close: "text-white",
         active:
-          "bg-gradient-to-b from-white to-[#fdf5ff] text-[#743b8b] shadow-sm",
+          "bg-white text-[#35104d] shadow-sm",
         inactive:
-          "text-purple-50/90 hover:bg-white/15 hover:text-white",
+          "text-white/90 hover:bg-white/15 hover:text-white",
         profile:
           "bg-white/15 shadow-[inset_0_1px_0_rgba(255,255,255,0.2)]",
         avatar:
@@ -244,9 +255,7 @@ export function DashboardLayout({
   return (
     <div
       className={`min-h-screen w-full max-w-none lg:grid ${
-        isShopTheme
-          ? "lg:grid-cols-[200px_minmax(0,1fr)]"
-          : "lg:grid-cols-[190px_minmax(0,1fr)]"
+        "lg:grid-cols-[200px_minmax(0,1fr)]"
       } ${colors.main}`}
     >
       {open && (
@@ -262,9 +271,7 @@ export function DashboardLayout({
         className={`${
           open ? "translate-x-0" : "-translate-x-full"
         } fixed inset-y-0 left-0 z-40 flex flex-col transition duration-300 lg:sticky lg:top-0 lg:h-screen lg:translate-x-0 ${
-          isShopTheme
-            ? "w-[200px] lg:w-[200px]"
-            : "w-[190px] lg:w-[190px]"
+          "w-[200px] lg:w-[200px]"
         } ${colors.sidebar}`}
       >
         {/* LOGO */}
@@ -345,9 +352,7 @@ export function DashboardLayout({
       {/* MAIN CONTENT */}
       <div className="flex min-h-screen min-w-0 w-full flex-col">
         {/* TOP HEADER */}
-        <header
-          className={`sticky top-0 z-20 flex h-[48px] shrink-0 items-center justify-between border-b px-3 backdrop-blur ${colors.header}`}
-        >
+        <AppHeader className="px-3 sm:px-4">
           <button
             className={`rounded-lg p-1.5 lg:hidden ${colors.menu}`}
             onClick={() => setOpen((value) => !value)}
@@ -358,14 +363,14 @@ export function DashboardLayout({
 
           <div className="ml-auto flex items-center gap-3">
             {/* ADMIN NOTIFICATION BELL */}
-            {isAdmin ? (
+            {canAccessNotifications ? (
               <div className="relative">
                 <button
                   type="button"
                   onClick={toggleNotifications}
                   aria-label={`Notifications${unreadCount ? `, ${unreadCount} unread` : ""}`}
                   aria-expanded={notificationOpen}
-                  className="relative flex h-8 w-8 items-center justify-center rounded-full text-[#35104d] transition hover:bg-purple-50"
+                  className={cn(headerIconActionClass, "text-[#35104d]")}
                 >
                   <Bell size={17} strokeWidth={2.1} />
 
@@ -378,14 +383,11 @@ export function DashboardLayout({
 
                 {notificationOpen && (
                   <>
-                    <button
-                      type="button"
-                      aria-label="Close notifications"
-                      className="fixed inset-0 z-30 cursor-default"
-                      onClick={() => setNotificationOpen(false)}
-                    />
-
-                    <div className="absolute right-0 top-full z-40 mt-2 w-[min(360px,calc(100vw-24px))] overflow-hidden rounded-xl border border-purple-100 bg-white shadow-[0_12px_35px_rgba(100,60,120,0.18)]">
+                    <HeaderDropdownPanel
+                      closeLabel="Close notifications"
+                      onClose={() => setNotificationOpen(false)}
+                      className="w-[min(360px,calc(100vw-24px))]"
+                    >
                       <div className="flex items-center justify-between border-b border-purple-100 px-4 py-3">
                         <div>
                           <h3 className="text-sm font-bold text-[#35104d]">
@@ -504,12 +506,12 @@ export function DashboardLayout({
                           ))}
                         </div>
                       )}
-                    </div>
+                    </HeaderDropdownPanel>
                   </>
                 )}
               </div>
             ) : (
-              <div className="relative flex h-7 w-7 items-center justify-center text-[#35104d]">
+              <div className={cn("relative", headerIconActionClass, "text-[#35104d]")}>
                 <Bell size={17} strokeWidth={2.1} />
                 <span className="absolute right-[3px] top-[3px] h-1.5 w-1.5 rounded-full border border-white bg-pink-400" />
               </div>
@@ -517,31 +519,23 @@ export function DashboardLayout({
 
             {/* PROFILE */}
             <div className="relative">
-              <button
-                type="button"
+              <HeaderProfileButton
+                initial={initial}
+                name={user?.name ?? ""}
+                detail={user?.email || user?.mobile || user?.role || ""}
+                expanded={profileOpen}
                 onClick={() => {
                   setProfileOpen((value) => !value);
                   setNotificationOpen(false);
                 }}
-                aria-label="Open profile menu"
-                aria-expanded={profileOpen}
-                className="flex h-7 w-7 items-center justify-center rounded-full bg-gradient-to-br from-pink-100 to-purple-100 text-xs font-extrabold text-[#75428b] transition hover:shadow-md"
-              >
-                {initial}
-              </button>
+              />
 
               {profileOpen && (
-                <>
-                  <button
-                    type="button"
-                    aria-label="Close profile menu"
-                    className="fixed inset-0 z-30 cursor-default"
-                    onClick={() => setProfileOpen(false)}
-                  />
-
-                  <div
-                    className={`absolute right-0 top-full z-40 mt-2 w-52 overflow-hidden rounded-xl border ${colors.dropdown}`}
-                  >
+                <HeaderDropdownPanel
+                  closeLabel="Close profile menu"
+                  onClose={() => setProfileOpen(false)}
+                  className="w-52"
+                >
                     <div className="flex items-center gap-2.5 border-b border-slate-100 px-3 py-2.5">
                       <span
                         className={`flex h-7 w-7 shrink-0 items-center justify-center rounded-full text-xs font-bold ${colors.topAvatar}`}
@@ -568,16 +562,15 @@ export function DashboardLayout({
                       <LogOut size={14} />
                       Logout
                     </button>
-                  </div>
-                </>
+                </HeaderDropdownPanel>
               )}
             </div>
           </div>
-        </header>
+        </AppHeader>
 
         {/* PAGE CONTENT */}
         <main
-          className={`min-h-[calc(100vh-48px)] w-full min-w-0 flex-1 ${
+          className={`min-h-[calc(100vh-82px)] w-full min-w-0 flex-1 ${
             isShopTheme
               ? "px-3 py-4 md:px-4 md:py-5 xl:px-5"
               : "px-3 py-4 md:px-4 md:py-5 xl:px-5"

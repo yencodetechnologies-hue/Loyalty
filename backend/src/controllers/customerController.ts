@@ -22,7 +22,7 @@ export async function home(req: Request, res: Response) {
 
   const cards = await LoyaltyCard.find({ customerId });
 
-  const [rewards, offers, shops, featured, recent, notifications] =
+  const [rewards, offers, featured, recent, notifications] =
     await Promise.all([
       Reward.countDocuments({ customerId, status: "available" }),
       Offer.find({
@@ -33,7 +33,6 @@ export async function home(req: Request, res: Response) {
         .sort({ createdAt: -1 })
         .limit(8)
         .populate("shopId", "name logo category city status"),
-      Shop.countDocuments({ status: "active" }),
       Shop.find({ status: "active" }).sort({ createdAt: -1 }).limit(6),
       LoyaltyTransaction.find({ customerId })
         .sort({ createdAt: -1 })
@@ -55,12 +54,15 @@ export async function home(req: Request, res: Response) {
     data: {
       greetingName: user.name,
       totalPoints: points,
+      loyaltyCards: await Promise.all(
+        cards.map((card) => presentCard(String(card._id)))
+      ),
       availableRewards: rewards,
       activeOffers: offers.filter((offer) => {
         const shop = offer.shopId as unknown as { status?: string };
         return shop?.status === "active";
       }),
-      participatingShops: shops,
+      participatingShops: new Set(cards.map((card) => String(card.shopId))).size,
       featuredShops: featured,
       recentActivity: recent,
       notifications,
@@ -92,6 +94,21 @@ export async function listShops(req: Request, res: Response) {
     Shop.countDocuments(filter),
   ]);
 
+  const activeOffers = await Offer.find({
+    shopId: { $in: items.map((shop) => shop._id) },
+    status: "active",
+    startDate: { $lte: new Date() },
+    expiryDate: { $gte: new Date() },
+  }).select("shopId title description rewardDescription expiryDate rewardType requiredStamps spendThreshold");
+
+  const offersByShop = new Map<string, typeof activeOffers>();
+  for (const offer of activeOffers) {
+    const id = String(offer.shopId);
+    const current = offersByShop.get(id) ?? [];
+    current.push(offer);
+    offersByShop.set(id, current);
+  }
+
   const categories = await Shop.distinct("category", {
     status: "active",
   });
@@ -99,7 +116,15 @@ export async function listShops(req: Request, res: Response) {
   res.json({
     success: true,
     data: {
-      ...pageResult(items, total, page, limit),
+      ...pageResult(
+        items.map((shop) => ({
+          ...shop.toObject(),
+          offers: offersByShop.get(String(shop._id)) ?? [],
+        })),
+        total,
+        page,
+        limit
+      ),
       categories,
     },
   });

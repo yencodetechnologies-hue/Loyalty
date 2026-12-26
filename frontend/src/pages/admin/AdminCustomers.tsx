@@ -21,6 +21,7 @@ import { api, apiError } from "../../services/api";
 import adminCustomerImage from "../../assets/admincustomer.png";
 import {
   EmptyState,
+  SearchField,
   Skeleton,
   StatusBadge,
 } from "../../components/ui";
@@ -273,20 +274,15 @@ export function AdminCustomers() {
       <section className="flex flex-col gap-3 rounded-[18px] border border-[#f2e5f6] bg-white p-4 shadow-[0_6px_18px_rgba(105,55,120,0.05)] lg:flex-row lg:items-center lg:justify-between">
 
         {/* Search */}
-        <div className="flex h-[48px] w-full items-center gap-3 rounded-[12px] border border-[#e8d5ef] bg-white px-4 transition focus-within:border-[#b43ac0] lg:max-w-[500px]">
-          <Search
-            size={20}
-            className="shrink-0 text-[#55236c]"
-          />
-
-          <input
-            type="text"
+        <SearchField
+            icon={<Search size={20} />}
+            wrapperClassName="flex h-[48px] w-full items-center gap-3 rounded-[12px] border border-[#e8d5ef] bg-white px-4 transition focus-within:border-[#b43ac0] lg:max-w-[500px]"
+            iconClassName="static shrink-0 translate-y-0 text-[#55236c]"
             placeholder="Search by name or mobile..."
             value={search}
             onChange={(event) => handleSearch(event.target.value)}
-            className="h-full w-full bg-transparent text-[14px] text-[#321044] outline-none placeholder:text-[#9b8ba3]"
+            className="h-full w-full bg-transparent pl-0 text-[14px] text-[#321044] outline-none placeholder:text-[#9b8ba3]"
           />
-        </div>
 
         <div className="flex flex-col gap-3 sm:flex-row">
 

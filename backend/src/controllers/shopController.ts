@@ -14,6 +14,7 @@ import {
   StaffPermission,
 } from "../models/ShopStaff";
 import { QrSession } from "../models/QrSession";
+import { Notification } from "../models/Notification";
 import { notFound, conflict, forbidden } from "../utils/errors";
 import { normalizeMobile } from "../utils/crypto";
 import { pageParams, pageResult } from "../utils/pagination";
@@ -73,6 +74,53 @@ export async function dashboard(req: Request, res: Response) {
       rewardsRedeemed,
       recent,
     },
+  });
+}
+
+export async function listNotifications(req: Request, res: Response) {
+  const { page, limit, skip } = pageParams(req);
+  const userId = req.auth!.id;
+  const filter = { userId };
+
+  const [items, total, unreadCount] = await Promise.all([
+    Notification.find(filter)
+      .sort({ createdAt: -1 })
+      .skip(skip)
+      .limit(limit),
+    Notification.countDocuments(filter),
+    Notification.countDocuments({ userId, read: false }),
+  ]);
+
+  res.json({
+    success: true,
+    data: {
+      ...pageResult(items, total, page, limit),
+      unreadCount,
+    },
+  });
+}
+
+export async function markNotificationRead(req: Request, res: Response) {
+  const notification = await Notification.findOneAndUpdate(
+    { _id: req.params.id, userId: req.auth!.id },
+    { $set: { read: true } },
+    { new: true }
+  );
+
+  if (!notification) throw notFound("Notification not found");
+
+  res.json({ success: true, data: notification });
+}
+
+export async function markAllNotificationsRead(req: Request, res: Response) {
+  const result = await Notification.updateMany(
+    { userId: req.auth!.id, read: false },
+    { $set: { read: true } }
+  );
+
+  res.json({
+    success: true,
+    data: { modifiedCount: result.modifiedCount },
   });
 }
 

@@ -33,9 +33,9 @@ export function AdminDashboard() {
   const [period, setPeriod] = useState("This Month");
 
   const query = useQuery({
-    queryKey: ["admin-dashboard"],
+    queryKey: ["admin-dashboard", period],
     queryFn: async () =>
-      (await api.get("/admin/dashboard")).data.data,
+      (await api.get("/admin/dashboard", { params: { period } })).data.data,
   });
 
   if (query.isLoading) return <Skeleton className="h-48" />;
@@ -44,11 +44,11 @@ export function AdminDashboard() {
   const data = query.data;
 
   const chart = [
-    { name: "Shops", value: data.shops ?? 0 },
-    { name: "Customers", value: data.customers ?? 0 },
-    { name: "Transactions", value: data.transactions ?? 0 },
-    { name: "Redeemed", value: data.rewardsRedeemed ?? 0 },
-    { name: "Offers", value: data.activeOffers ?? 0 },
+    { name: "Shops", value: data.chart?.shops ?? 0 },
+    { name: "Customers", value: data.chart?.customers ?? 0 },
+    { name: "Transactions", value: data.chart?.transactions ?? 0 },
+    { name: "Redeemed", value: data.chart?.rewardsRedeemed ?? 0 },
+    { name: "Offers", value: data.chart?.activeOffers ?? 0 },
   ];
 
   const stats = [
@@ -136,7 +136,7 @@ export function AdminDashboard() {
               </h2>
 
               <p className="mt-0.5 text-[9px] text-[#6b5b7e] sm:text-[10px]">
-                Current totals across shops, customers, and rewards.
+                Activity during the selected period across the network.
               </p>
             </div>
           </div>

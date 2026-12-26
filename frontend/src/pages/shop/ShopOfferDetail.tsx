@@ -75,6 +75,12 @@ export function ShopOfferDetail() {
       client.invalidateQueries({
         queryKey: ["shop-offer", id],
       });
+      client.invalidateQueries({
+        queryKey: ["shop-offers"],
+      });
+      client.invalidateQueries({
+        queryKey: ["customer-shops"],
+      });
     } catch (error) {
       toast.error(apiError(error));
     }
@@ -89,6 +95,28 @@ export function ShopOfferDetail() {
       client.invalidateQueries({
         queryKey: ["shop-offer", id],
       });
+      client.invalidateQueries({ queryKey: ["shop-offers"] });
+      client.invalidateQueries({ queryKey: ["customer-shops"] });
+    } catch (error) {
+      toast.error(apiError(error));
+    }
+  }
+
+  async function activate() {
+    try {
+      await api.put(`/shop/offers/${id}`, { status: "active" });
+
+      toast.success("Offer activated");
+
+      client.invalidateQueries({
+        queryKey: ["shop-offer", id],
+      });
+      client.invalidateQueries({
+        queryKey: ["shop-offers"],
+      });
+      client.invalidateQueries({
+        queryKey: ["customer-shops"],
+      });
     } catch (error) {
       toast.error(apiError(error));
     }
@@ -98,11 +126,20 @@ export function ShopOfferDetail() {
     <div>
       <PageHeader
         title={offer.title}
-        subtitle="Update offer rules or deactivate the offer."
+        subtitle="Update offer rules or change whether customers can use this offer."
         action={
-          <Button variant="danger" onClick={deactivate}>
-            Deactivate
-          </Button>
+          offer.status === "active" ? (
+            <Button variant="danger" onClick={deactivate}>
+              Deactivate
+            </Button>
+          ) : (
+            <Button
+              className="!bg-gradient-to-r !from-purple-600 !to-fuchsia-600 !text-white hover:!from-purple-700 hover:!to-fuchsia-700"
+              onClick={activate}
+            >
+              Activate offer
+            </Button>
+          )
         }
       />
 

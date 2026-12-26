@@ -4,7 +4,7 @@ import { awardStamp, redeemReward } from "../services/loyalty";
 import { badRequest } from "../utils/errors";
 
 export async function generate(req: Request, res: Response) {
-  const data = await generateQr(req.auth!.id);
+  const data = await generateQr(req.auth!.id, req.body?.offerId);
   res.json({ success: true, data });
 }
 

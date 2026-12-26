@@ -1,4 +1,3 @@
-
 @import url('https://fonts.googleapis.com/css2?family=Nunito:wght@400;500;600;700;800;900&display=swap');
 
 :root {
@@ -13,6 +12,8 @@
   --how-purple-bg: #f6edff;
   --how-border: #f2d6f1;
 }
+
+/* PAGE */
 
 .how-page {
   width: 100%;
@@ -30,6 +31,15 @@
 .how-page a {
   text-decoration: none;
   color: inherit;
+}
+
+/* COMMON CONTAINER */
+
+.how-page .page-container {
+  width: 88%;
+  max-width: 1280px;
+  margin-left: auto;
+  margin-right: auto;
 }
 
 /* COMMON */
@@ -80,14 +90,6 @@
   position: relative;
 }
 
-.how-hero-inner {
-  min-height: 280px;
-  display: grid;
-  grid-template-columns: 1fr 0.9fr;
-  align-items: center;
-  gap: 30px;
-}
-
 .how-hero-content {
   max-width: 600px;
 }
@@ -118,21 +120,28 @@
   margin: 0;
 }
 
-/* HERO IMAGE - ENLARGED AND RIGHT ALIGNED */
+/* HERO IMAGE */
+
+.how-hero-inner {
+  min-height: 280px;
+  display: grid;
+  grid-template-columns: 1fr 0.9fr;
+  align-items: center;
+  gap: 30px;
+  margin: 0 6%;
+}
 
 .how-hero-visual {
   width: 100%;
-  height: 350px;
+  height: 280px;
   max-width: 650px;
-  margin-left: auto;
-  margin-right: 0;
+  margin: -250px 0 0 auto;
   position: relative;
   display: flex;
   align-items: center;
   justify-content: flex-end;
   overflow: visible;
   isolation: isolate;
-  background: transparent;
 }
 
 .how-hero-image {
@@ -141,7 +150,7 @@
   height: 115%;
   object-fit: contain;
   object-position: right center;
-  transform: translateX(3%);
+  transform: translate(3%, -15px);
   mix-blend-mode: multiply;
 }
 
@@ -158,6 +167,7 @@
   grid-template-columns: 1fr 1fr;
   gap: 25px;
   max-width: 1150px;
+  width: 88%;
   margin: auto;
 }
 
@@ -265,7 +275,7 @@
   color: var(--how-purple-dark);
 }
 
-/* BUSINESS AND CUSTOMER IMAGES */
+/* WORKFLOW IMAGES */
 
 .laptop-illustration,
 .phone-illustration {
@@ -303,6 +313,10 @@
 
 .step-card {
   position: relative;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: flex-start;
   min-height: 145px;
   background: rgba(255, 255, 255, 0.78);
   border: 1px solid #f8d8ec;
@@ -324,8 +338,8 @@
 
 .step-number {
   position: absolute;
-  left: 17px;
-  top: 16px;
+  left: 15px;
+  top: 15px;
   width: 25px;
   height: 25px;
   border-radius: 50%;
@@ -335,6 +349,7 @@
   place-items: center;
   font-size: 11px;
   font-weight: 900;
+  z-index: 2;
 }
 
 .customer-step-card .step-number {
@@ -342,8 +357,12 @@
 }
 
 .step-icon {
+  display: block;
+  width: 30px;
+  height: 30px;
   color: var(--how-pink);
-  margin-bottom: 5px;
+  margin: 0 auto 7px;
+  flex-shrink: 0;
 }
 
 .customer-step-card .step-icon {
@@ -351,16 +370,20 @@
 }
 
 .step-card h3 {
+  width: 100%;
   font-size: 14px;
   margin: 0 0 6px;
   font-weight: 900;
+  text-align: center;
 }
 
 .step-card p {
+  width: 100%;
   color: #55445b;
   font-size: 12px;
   line-height: 1.45;
   margin: 0;
+  text-align: center;
 }
 
 .step-arrow {
@@ -372,14 +395,22 @@
   stroke-width: 2.5;
 }
 
-/* HIGHLIGHTS */
+/* KEY HIGHLIGHTS */
 
-.highlights-section {
+.how-page .highlights-section {
   width: 100%;
-  padding: 2px 0 28px;
+  padding: 35px 0;
+}
+
+.how-page .highlights-section .page-container {
+  width: 88%;
+  max-width: 1280px;
+  margin-left: auto;
+  margin-right: auto;
 }
 
 .highlights-grid {
+  width: 100%;
   display: grid;
   grid-template-columns: repeat(4, 1fr);
   gap: 15px;
@@ -525,69 +556,13 @@
   color: var(--how-muted);
 }
 
-/* NAVBAR TYPOGRAPHY — MATCH HOME PAGE */
+/* NAVBAR TYPOGRAPHY */
 
 .how-page .lr-header,
 .how-page .lr-nav,
 .how-page .lr-nav > a {
   font-family: 'DM Sans', sans-serif !important;
   font-weight: 700 !important;
-}
-
-/* WORKFLOW STEP CARD ALIGNMENT FIX */
-
-.how-page .step-card {
-  position: relative;
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  justify-content: flex-start;
-  text-align: center;
-  padding: 18px 13px 14px;
-  min-height: 145px;
-}
-
-/* NUMBER BADGE */
-
-.how-page .step-card .step-number {
-  position: absolute;
-  top: 15px;
-  left: 15px;
-  z-index: 2;
-}
-
-/* CENTERED STEP ICON */
-
-.how-page .step-card > .step-icon {
-  display: block;
-  width: 30px;
-  height: 30px;
-  margin: 0 auto 7px;
-  flex-shrink: 0;
-}
-
-/* STEP TITLE */
-
-.how-page .step-card h3 {
-  width: 100%;
-  margin: 0 0 6px;
-  text-align: center;
-}
-
-/* STEP DESCRIPTION */
-
-.how-page .step-card p {
-  width: 100%;
-  text-align: center;
-}
-
-/* ARROWS */
-
-.how-page .step-card > .step-arrow {
-  position: absolute;
-  right: -22px;
-  top: 48%;
-  z-index: 3;
 }
 
 /* TABLET */
@@ -610,9 +585,14 @@
   }
 }
 
-/* TABLET AND SMALLER SCREENS */
+/* TABLET AND SMALLER */
 
 @media (max-width: 900px) {
+  .how-page .page-container,
+  .how-page .highlights-section .page-container {
+    width: 92%;
+  }
+
   .how-hero-inner {
     grid-template-columns: 1fr;
     padding-top: 30px;
@@ -728,6 +708,18 @@
 }
 
 /* MOBILE */
+
+@media (max-width: 600px) {
+  .how-page .page-container,
+  .how-page .highlights-section .page-container {
+    width: 90%;
+  }
+
+  .how-cta-inner {
+    flex-direction: column;
+    text-align: center;
+  }
+}
 
 @media (max-width: 430px) {
   .how-hero-content h1 {

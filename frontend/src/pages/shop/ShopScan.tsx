@@ -56,8 +56,11 @@ export function ShopScan() {
   const selected =
     scan?.offers.find((item) => item.id === offerId) ??
     scan?.offers[0];
+  const scannerEnabled = !scan;
 
   useEffect(() => {
+    if (!scannerEnabled) return;
+
     const element = document.getElementById("qr-reader");
 
     if (!element) return;
@@ -124,7 +127,7 @@ export function ShopScan() {
         // Ignore scanner cleanup errors.
       }
     };
-  }, []);
+  }, [scannerEnabled]);
 
   async function verify(token: string) {
     if (!token.trim()) {

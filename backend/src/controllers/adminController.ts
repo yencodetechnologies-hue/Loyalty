@@ -39,7 +39,24 @@ function shopFilter(req: Request) {
   return filter;
 }
 
-export async function dashboard(_req: Request, res: Response) {
+export async function dashboard(req: Request, res: Response) {
+  const now = new Date();
+  const period = String(req.query.period ?? "This Month");
+  const from = new Date(now);
+
+  if (period === "This Week") {
+    const mondayOffset = (from.getDay() + 6) % 7;
+    from.setDate(from.getDate() - mondayOffset);
+    from.setHours(0, 0, 0, 0);
+  } else if (period === "This Year") {
+    from.setMonth(0, 1);
+    from.setHours(0, 0, 0, 0);
+  } else {
+    from.setDate(1);
+    from.setHours(0, 0, 0, 0);
+  }
+
+  const createdInPeriod = { createdAt: { $gte: from, $lte: now } };
   const [
     shops,
     customers,
@@ -47,6 +64,11 @@ export async function dashboard(_req: Request, res: Response) {
     redemptions,
     activeOffers,
     pendingShops,
+    shopsInPeriod,
+    customersInPeriod,
+    transactionsInPeriod,
+    redemptionsInPeriod,
+    offersInPeriod,
   ] = await Promise.all([
     Shop.countDocuments(),
     User.countDocuments({ role: "customer" }),
@@ -57,6 +79,13 @@ export async function dashboard(_req: Request, res: Response) {
       expiryDate: { $gte: new Date() },
     }),
     Shop.countDocuments({ status: "pending" }),
+    Shop.countDocuments(createdInPeriod),
+    User.countDocuments({ role: "customer", ...createdInPeriod }),
+    LoyaltyTransaction.countDocuments(createdInPeriod),
+    RewardRedemption.countDocuments({
+      redeemedAt: { $gte: from, $lte: now },
+    }),
+    Offer.countDocuments(createdInPeriod),
   ]);
 
   const recent = await LoyaltyTransaction.find()
@@ -75,6 +104,13 @@ export async function dashboard(_req: Request, res: Response) {
       activeOffers,
       pendingShops,
       recent,
+      chart: {
+        shops: shopsInPeriod,
+        customers: customersInPeriod,
+        transactions: transactionsInPeriod,
+        rewardsRedeemed: redemptionsInPeriod,
+        activeOffers: offersInPeriod,
+      },
     },
   });
 }
