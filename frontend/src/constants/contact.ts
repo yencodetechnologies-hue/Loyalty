@@ -1,0 +1,3 @@
+export const SUPPORT_PHONE_E164 = "+919876543210";
+export const SUPPORT_PHONE_DISPLAY = "+91 98765 43210";
+export const SUPPORT_WHATSAPP_NUMBER = SUPPORT_PHONE_E164.replace(/\D/g, "");

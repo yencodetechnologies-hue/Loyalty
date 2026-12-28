@@ -22,6 +22,7 @@ import {
   FaYoutube,
 } from "react-icons/fa6";
 import contactHero from "../assets/ContactHero.png";
+import { SUPPORT_PHONE_DISPLAY, SUPPORT_PHONE_E164 } from "../constants/contact";
 import { MarketingNavbar } from "../components/MarketingNavbar";
 import { api } from "../services/api";
 import "./ContactPage.css";
@@ -324,7 +325,7 @@ export function ContactPage() {
 
             <a
               className="contact-info-card"
-              href="tel:+919876543210"
+              href={`tel:${SUPPORT_PHONE_E164}`}
             >
               <span className="contact-info-icon">
                 <Phone />
@@ -332,7 +333,7 @@ export function ContactPage() {
 
               <span className="contact-info-text">
                 <b>Call Us</b>
-                <small>+91 98765 43210</small>
+                <small>{SUPPORT_PHONE_DISPLAY}</small>
               </span>
 
               <ArrowRight />

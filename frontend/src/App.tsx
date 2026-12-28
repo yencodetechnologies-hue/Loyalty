@@ -5,6 +5,7 @@ import { Navigate, Route, Routes, useLocation } from "react-router-dom";
 import { ProtectedRoute } from "./routes/ProtectedRoute";
 import { DashboardLayout } from "./layouts/DashboardLayout";
 import { AppFooter } from "./components/AppFooter";
+import { FloatingWhatsApp } from "./components/FloatingWhatsApp";
 import { AppLoader } from "./components/AppLoader";
 
 // AUTH PAGES
@@ -316,6 +317,7 @@ export function App() {
       />
       </Routes>
       {!isLoginPage && !isAccountCreationPage && !isWorkspacePage && <AppFooter />}
+      <FloatingWhatsApp />
     </div>
   );
 }
