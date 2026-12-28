@@ -20,6 +20,14 @@ import {
   type OfferForm,
 } from "./OfferFormFields";
 
+const toLocalDateTimeInput = (value: string) => {
+  const date = new Date(value);
+  if (Number.isNaN(date.getTime())) return "";
+  return new Date(date.getTime() - date.getTimezoneOffset() * 60_000)
+    .toISOString()
+    .slice(0, 16);
+};
+
 export function ShopOfferDetail() {
   const { id } = useParams();
   const client = useQueryClient();
@@ -50,8 +58,8 @@ export function ShopOfferDetail() {
     spendThreshold: String(offer.spendThreshold ?? 0),
     rewardDescription: offer.rewardDescription,
     rewardQuantity: String(offer.rewardQuantity),
-    startDate: String(offer.startDate).slice(0, 10),
-    expiryDate: String(offer.expiryDate).slice(0, 10),
+    startDate: toLocalDateTimeInput(String(offer.startDate)),
+    expiryDate: toLocalDateTimeInput(String(offer.expiryDate)),
     maxRedemptions: offer.maxRedemptions
       ? String(offer.maxRedemptions)
       : "",

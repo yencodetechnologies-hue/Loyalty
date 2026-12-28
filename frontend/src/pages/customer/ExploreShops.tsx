@@ -1,6 +1,7 @@
 import { useEffect, useMemo, useState } from "react";
 import { useQuery } from "@tanstack/react-query";
 import { useSearchParams } from "react-router-dom";
+import { toast } from "sonner";
 import {
   ArrowLeft,
   ArrowRight,
@@ -24,6 +25,7 @@ import {
 import CustomerLayout from "../../pages/customer/CustomerLayout";
 import { SearchField } from "../../components/ui";
 import { QRCodeImage } from "../../components/QRCodeImage";
+import { OfferExpiryCountdown } from "../../components/OfferExpiryCountdown";
 import { api, apiError } from "../../services/api";
 
 type ShopOffer = {
@@ -31,7 +33,9 @@ type ShopOffer = {
   title: string;
   description?: string;
   rewardDescription?: string;
+  startDate: string;
   expiryDate: string;
+  status: "active" | "inactive" | "expired";
   rewardType: "stamps" | "spend";
   requiredStamps?: number;
   spendThreshold?: number;
@@ -57,6 +61,7 @@ type ShopListResponse = {
 type ShopDetailResponse = {
   shop: ExploreShop;
   offers: ShopOffer[];
+  activatedOfferIds: string[];
 };
 
 const getShopIcon = (shop: ExploreShop) => {
@@ -79,12 +84,25 @@ const getShopGradient = (category: string) => {
   return "from-pink-100 to-rose-100";
 };
 
-const formatDate = (value: string) => {
+const formatDateTime = (value: string) => {
   const date = new Date(value);
   return Number.isNaN(date.getTime())
     ? "Date unavailable"
-    : date.toLocaleDateString("en-IN", { day: "2-digit", month: "long", year: "numeric" });
+    : date.toLocaleString("en-IN", {
+        day: "2-digit",
+        month: "long",
+        year: "numeric",
+        hour: "2-digit",
+        minute: "2-digit",
+        timeZoneName: "short",
+      });
 };
+
+const isOfferExpired = (offer: ShopOffer) => new Date(offer.expiryDate).getTime() < Date.now();
+const isOfferAvailable = (offer: ShopOffer) =>
+  offer.status === "active" &&
+  new Date(offer.startDate).getTime() <= Date.now() &&
+  !isOfferExpired(offer);
 
 export function ExploreShops() {
   const [search, setSearch] = useState("");
@@ -97,9 +115,18 @@ export function ExploreShops() {
   const selectedShopId = searchParams.get("shopId");
   const [qrOffer, setQrOffer] = useState<ShopOffer | null>(null);
   const [qrToken, setQrToken] = useState("");
+  const [qrAccessCode, setQrAccessCode] = useState("");
   const [qrLoading, setQrLoading] = useState(false);
   const [qrError, setQrError] = useState("");
   const [qrExpiresIn, setQrExpiresIn] = useState(0);
+
+  useEffect(() => {
+    if (!qrToken || qrExpiresIn <= 0) return;
+    const timer = window.setInterval(() => {
+      setQrExpiresIn((seconds) => Math.max(0, seconds - 1));
+    }, 1000);
+    return () => window.clearInterval(timer);
+  }, [qrToken, qrExpiresIn > 0]);
 
   const shopsQuery = useQuery<ShopListResponse>({
     queryKey: ["customer-shops"],
@@ -139,10 +166,22 @@ export function ExploreShops() {
 
   const selectedShop = selectedShopQuery.data?.shop;
   const selectedOffers = selectedShopQuery.data?.offers ?? [];
+  const activatedOfferIds = new Set(selectedShopQuery.data?.activatedOfferIds ?? []);
+
+  const activateOffer = async (offer: ShopOffer) => {
+    try {
+      await api.post(`/customer/offers/${offer._id}/activate`);
+      await selectedShopQuery.refetch();
+      toast.success("Offer activated. You can now get its QR code.");
+    } catch (error) {
+      toast.error(apiError(error));
+    }
+  };
 
   useEffect(() => {
     setQrOffer(null);
     setQrToken("");
+    setQrAccessCode("");
     setQrError("");
   }, [selectedShopId]);
 
@@ -209,6 +248,7 @@ export function ExploreShops() {
     try {
       const response = await api.post("/qr/generate", { offerId: offer._id });
       setQrToken(response.data.data.token);
+      setQrAccessCode(response.data.data.accessCode);
       setQrExpiresIn(response.data.data.expiresIn);
     } catch (error) {
       setQrError(apiError(error));
@@ -326,12 +366,13 @@ export function ExploreShops() {
             <div className="grid gap-5 sm:grid-cols-2 xl:grid-cols-3">
               {filteredShops.map((shop) => {
                 const Icon = getShopIcon(shop);
-                const offer = shop.offers?.[0];
+                const offer = shop.offers?.find(isOfferAvailable) ?? shop.offers?.[0];
+                const offerExpired = offer ? isOfferExpired(offer) : false;
                 return (
                   <div key={shop._id} className="overflow-hidden rounded-[24px] border border-[#f0e1f1] bg-white shadow-sm transition hover:-translate-y-1 hover:shadow-lg">
                     <div className={`relative flex h-40 items-center justify-center bg-gradient-to-br ${getShopGradient(shop.category)}`}>
                       <Icon size={64} strokeWidth={1.5} className="text-[#963ca5]" />
-                      <span className="absolute right-4 top-4 rounded-full bg-white/90 px-3 py-1.5 text-xs font-bold text-[#8a399b]">Active</span>
+                      <span className="absolute right-4 top-4 rounded-full bg-white/90 px-3 py-1.5 text-xs font-bold text-[#8a399b]">{offer ? (isOfferAvailable(offer) ? "Active offer" : offerExpired ? "Expired offer" : "Offer unavailable") : "Shop"}</span>
                     </div>
                     <div className="p-5">
                       <div className="flex items-start justify-between gap-3">
@@ -340,9 +381,9 @@ export function ExploreShops() {
                       </div>
                       <p className="mt-3 line-clamp-2 text-sm leading-5 text-[#897b8e]">{shop.description || "Explore current loyalty offers at this shop."}</p>
                       <div className="mt-4 rounded-xl bg-[#fff3fa] p-4">
-                        <div className="flex items-center gap-2 text-xs font-bold uppercase tracking-wide text-[#a044b0]"><Gift size={16} />{offer ? "Active offer" : "Offers"}</div>
+                        <div className="flex items-center gap-2 text-xs font-bold uppercase tracking-wide text-[#a044b0]"><Gift size={16} />{offer ? (isOfferAvailable(offer) ? "Active offer" : offerExpired ? "Expired offer" : "Scheduled offer") : "Offers"}</div>
                         <p className="mt-2 text-sm font-bold text-[#51245f]">{offer?.title ?? "See all current offers"}</p>
-                        <p className="mt-2 text-xs text-[#a18da6]">{offer ? `Valid until ${formatDate(offer.expiryDate)}` : `${shop.offers?.length ?? 0} active offers`}</p>
+                        <p className="mt-2 text-xs text-[#a18da6]">{offer ? (offerExpired ? `Expired ${formatDateTime(offer.expiryDate)}` : isOfferAvailable(offer) ? <>Valid until {formatDateTime(offer.expiryDate)}<OfferExpiryCountdown expiryDate={offer.expiryDate} /></> : offer.status === "inactive" ? "Deactivated by the shop" : `Starts ${formatDateTime(offer.startDate)}`) : "No offers listed"}</p>
                       </div>
                       <button type="button" onClick={() => setSelectedShop(shop._id)} className="mt-5 flex w-full items-center justify-center gap-2 rounded-full bg-gradient-to-r from-[#c04db5] to-[#9139b2] py-3 text-sm font-bold text-white transition hover:opacity-90">
                         View Offers <ArrowRight size={16} />
@@ -388,10 +429,11 @@ export function ExploreShops() {
                         <h3 className="text-lg font-bold text-[#32183f]">{qrOffer.title}</h3>
                         <p className="mt-1 text-xs text-[#897b8e]">Show this offer QR to the shopkeeper after your purchase.</p>
                         <div className="mx-auto mt-4 flex min-h-[220px] w-[220px] items-center justify-center rounded-xl bg-white p-2 shadow-sm">
-                          {qrLoading ? <LoaderCircle size={26} className="animate-spin text-[#963ca5]" /> : qrToken ? <QRCodeImage value={qrToken} size={200} alt={`${qrOffer.title} purchase QR`} className="h-[200px] w-[200px]" /> : null}
+                          {qrLoading ? <LoaderCircle size={26} className="animate-spin text-[#963ca5]" /> : qrToken && qrExpiresIn > 0 ? <QRCodeImage value={qrToken} size={200} alt={`${qrOffer.title} purchase QR`} className="h-[200px] w-[200px]" /> : null}
                         </div>
                         {qrError && <p className="mt-3 text-sm text-red-600">{qrError}</p>}
-                        {qrToken && <p className="mt-3 text-xs text-[#897b8e]">This QR expires in {qrExpiresIn} seconds.</p>}
+                        {qrToken && qrExpiresIn > 0 && <><p className="mt-3 text-xs text-[#897b8e]">This QR and code expire in <strong className="text-rose-600">{qrExpiresIn}s</strong>.</p><p className="mt-2 text-xs text-[#897b8e]">If scanning fails, ask the shop staff to enter this code:</p><p className="mt-1 font-mono text-2xl font-bold tracking-[0.25em] text-[#8735a5]">{qrAccessCode}</p></>}
+                        {qrToken && qrExpiresIn === 0 && <p className="mt-3 text-sm font-semibold text-rose-600">QR and code expired. Generate a fresh QR.</p>}
                         <button type="button" disabled={qrLoading} onClick={() => void generateOfferQr(qrOffer)} className="mt-4 rounded-full border border-[#e8d5eb] px-5 py-2 text-sm font-semibold text-[#8735a5] disabled:opacity-50">Generate a fresh QR</button>
                       </div>
                     ) : (
@@ -403,11 +445,11 @@ export function ExploreShops() {
                               <Gift size={19} className="shrink-0 text-[#a044b0]" />
                             </div>
                             <div className="mt-3 flex items-center justify-between gap-3">
-                              <span className="flex items-center gap-1.5 text-xs text-[#897b8e]"><Clock size={14} />Valid until {formatDate(offer.expiryDate)}</span>
-                              <button type="button" onClick={() => void generateOfferQr(offer)} className="inline-flex shrink-0 items-center gap-2 rounded-full bg-gradient-to-r from-[#c04db5] to-[#9139b2] px-4 py-2 text-xs font-bold text-white"><QrCode size={15} />Get offer QR</button>
+                              <span className={`flex items-center gap-1.5 text-xs ${isOfferExpired(offer) ? "font-semibold text-rose-600" : "text-[#897b8e]"}`}><Clock size={14} />{isOfferExpired(offer) ? `Expired ${formatDateTime(offer.expiryDate)}` : isOfferAvailable(offer) ? <>Valid until {formatDateTime(offer.expiryDate)}<OfferExpiryCountdown expiryDate={offer.expiryDate} /></> : offer.status === "inactive" ? "Offer deactivated by shop" : `Starts ${formatDateTime(offer.startDate)}`}</span>
+                              {isOfferAvailable(offer) && (activatedOfferIds.has(offer._id) ? <button type="button" onClick={() => void generateOfferQr(offer)} className="inline-flex shrink-0 items-center gap-2 rounded-full bg-gradient-to-r from-[#c04db5] to-[#9139b2] px-4 py-2 text-xs font-bold text-white"><QrCode size={15} />Get offer QR</button> : <button type="button" onClick={() => void activateOffer(offer)} className="inline-flex shrink-0 items-center gap-2 rounded-full bg-gradient-to-r from-[#c04db5] to-[#9139b2] px-4 py-2 text-xs font-bold text-white"><Check size={15} />Activate offer</button>)}
                             </div>
                           </div>
-                        )) : <div className="rounded-xl bg-[#fff5fb] p-5 text-center text-sm text-[#897b8e]">This shop has no active offers right now.</div>}
+                        )) : <div className="rounded-xl bg-[#fff5fb] p-5 text-center text-sm text-[#897b8e]">This shop has no offers listed.</div>}
                       </div>
                     )}
                   </div>

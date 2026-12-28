@@ -1,7 +1,7 @@
 
 import { useEffect, useRef, useState } from "react";
 import { Html5QrcodeScanner } from "html5-qrcode";
-import { Camera, CheckCircle2, X, RefreshCw } from "lucide-react";
+import { Camera, CheckCircle2, X, RefreshCw, Store } from "lucide-react";
 
 interface CustomerQRScannerProps {
   isOpen: boolean;
@@ -16,6 +16,7 @@ export function CustomerQRScanner({
 }: CustomerQRScannerProps) {
   const scannerRef = useRef<Html5QrcodeScanner | null>(null);
   const [scanResult, setScanResult] = useState("");
+  const [shopCode, setShopCode] = useState("");
   const [scannerKey, setScannerKey] = useState(0);
 
   useEffect(() => {
@@ -101,6 +102,25 @@ export function CustomerQRScanner({
                 Allow camera access when prompted. Position the shop's
                 QR code inside the scanning area.
               </p>
+              <div className="mt-5 border-t border-[#f2e7f3] pt-5">
+                <label htmlFor="shop-code" className="mb-2 block text-left text-sm font-semibold text-[#51245f]">Enter shop code</label>
+                <input
+                  id="shop-code"
+                  value={shopCode}
+                  onChange={(event) => setShopCode(event.target.value.toUpperCase())}
+                  maxLength={10}
+                  placeholder="10-character shop code"
+                  className="w-full rounded-xl border border-[#ead8ed] bg-white px-4 py-3 font-mono uppercase tracking-widest outline-none focus:border-[#a044b0] focus:ring-2 focus:ring-[#f1def4]"
+                />
+                <button
+                  type="button"
+                  disabled={shopCode.trim().length !== 10}
+                  onClick={() => onScan(shopCode.trim())}
+                  className="mt-3 inline-flex w-full items-center justify-center gap-2 rounded-full bg-gradient-to-r from-[#c04db5] to-[#9139b2] py-3 font-bold text-white disabled:cursor-not-allowed disabled:opacity-50"
+                >
+                  <Store size={17} /> Open shop
+                </button>
+              </div>
             </>
           ) : (
             <div className="py-8 text-center">

@@ -26,9 +26,7 @@ export async function home(req: Request, res: Response) {
     await Promise.all([
       Reward.countDocuments({ customerId, status: "available" }),
       Offer.find({
-        status: "active",
-        expiryDate: { $gte: new Date() },
-        startDate: { $lte: new Date() },
+        status: { $in: ["active", "expired"] },
       })
         .sort({ createdAt: -1 })
         .limit(8)
@@ -96,10 +94,8 @@ export async function listShops(req: Request, res: Response) {
 
   const activeOffers = await Offer.find({
     shopId: { $in: items.map((shop) => shop._id) },
-    status: "active",
-    startDate: { $lte: new Date() },
-    expiryDate: { $gte: new Date() },
-  }).select("shopId title description rewardDescription expiryDate rewardType requiredStamps spendThreshold");
+    status: { $in: ["active", "inactive", "expired"] },
+  }).select("shopId title description rewardDescription startDate expiryDate rewardType requiredStamps spendThreshold status terms");
 
   const offersByShop = new Map<string, typeof activeOffers>();
   for (const offer of activeOffers) {
@@ -130,6 +126,12 @@ export async function listShops(req: Request, res: Response) {
   });
 }
 
+export async function getShopByCode(req: Request, res: Response) {
+  const shop = await Shop.findOne({ shopCode: String(req.params.code).toUpperCase(), status: "active" }).select("_id");
+  if (!shop) throw notFound("Shop code not found");
+  res.json({ success: true, data: { shopId: String(shop._id) } });
+}
+
 export async function getShop(req: Request, res: Response) {
   const shop = await Shop.findOne({
     _id: req.params.id,
@@ -140,15 +142,32 @@ export async function getShop(req: Request, res: Response) {
 
   const offers = await Offer.find({
     shopId: shop._id,
-    status: "active",
-    startDate: { $lte: new Date() },
-    expiryDate: { $gte: new Date() },
-  });
+    status: { $in: ["active", "inactive", "expired"] },
+  }).sort({ expiryDate: -1 });
+  const cards = await LoyaltyCard.find({ customerId: req.auth!.id, shopId: shop._id }).select("offerId");
 
   res.json({
     success: true,
-    data: { shop, offers },
+    data: { shop, offers, activatedOfferIds: cards.map((card) => String(card.offerId)) },
   });
+}
+
+export async function activateOffer(req: Request, res: Response) {
+  const offer = await Offer.findById(req.params.id).populate("shopId", "status");
+  const shop = offer?.shopId as unknown as { _id: unknown; status?: string } | undefined;
+  const now = Date.now();
+  if (!offer || offer.status !== "active" || offer.startDate.getTime() > now || offer.expiryDate.getTime() < now || shop?.status !== "active") {
+    throw badRequest("This offer is not currently available to activate");
+  }
+
+  const existing = await LoyaltyCard.findOne({ customerId: req.auth!.id, shopId: offer.shopId, offerId: offer._id });
+  const card = existing ?? await LoyaltyCard.create({
+    customerId: req.auth!.id,
+    shopId: offer.shopId,
+    offerId: offer._id,
+  });
+
+  res.status(existing ? 200 : 201).json({ success: true, data: await presentCard(String(card._id)) });
 }
 
 export async function myCards(req: Request, res: Response) {

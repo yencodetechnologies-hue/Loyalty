@@ -1,6 +1,7 @@
 import { useState } from "react";
 import { Link, useNavigate } from "react-router-dom";
 import { useQuery } from "@tanstack/react-query";
+import { toast } from "sonner";
 import {
   ArrowRight,
   CakeSlice,
@@ -19,6 +20,7 @@ import {
   Users,
 } from "lucide-react";
 import CustomerLayout from "../../pages/customer/CustomerLayout";
+import { OfferExpiryCountdown } from "../../components/OfferExpiryCountdown";
 import { CustomerQRScanner } from "./CustomerQRScanner";
 import { api, apiError } from "../../services/api";
 
@@ -44,7 +46,9 @@ type DashboardOffer = {
   title: string;
   description?: string;
   rewardDescription?: string;
+  startDate?: string;
   expiryDate?: string;
+  status?: string;
   shopId?: ShopSummary | string;
 };
 
@@ -95,7 +99,7 @@ const formatDate = (value?: string) => {
   const date = new Date(value);
   return Number.isNaN(date.getTime())
     ? "No expiry date"
-    : date.toLocaleDateString("en-GB", { day: "2-digit", month: "short", year: "numeric" });
+    : date.toLocaleString("en-IN", { day: "2-digit", month: "short", year: "numeric", hour: "2-digit", minute: "2-digit" });
 };
 
 const activityTitle = (activity: DashboardActivity) => {
@@ -125,10 +129,23 @@ export function CustomerDashboard() {
     queryFn: async () => (await api.get("/customer/home")).data.data,
   });
 
-  function handleQRScan(value: string) {
+  async function handleQRScan(value: string) {
+    const code = value.trim().toUpperCase();
+    if (/^[2-9A-HJ-NP-Z]{10}$/.test(code)) {
+      try {
+        const response = await api.get(`/customer/shops/code/${code}`);
+        const shopId = response.data.data.shopId as string;
+        setScannerOpen(false);
+        setScannedValue("");
+        navigate(`/customer/explore?shopId=${encodeURIComponent(shopId)}`);
+      } catch (error) {
+        toast.error(apiError(error));
+      }
+      return;
+    }
     try {
       const scannedUrl = new URL(value);
-      const shopId = scannedUrl.searchParams.get("shopId");
+        const shopId = scannedUrl.searchParams.get("shopId");
       if (
         scannedUrl.origin === window.location.origin &&
         scannedUrl.pathname === "/customer/explore" &&
@@ -313,11 +330,11 @@ export function CustomerDashboard() {
                       <div className="min-w-0"><h3 className="truncate font-bold">{shopName}</h3><p className="mt-1 text-xs text-[#897b8e]">{typeof offer.shopId === "object" ? offer.shopId.category : ""}</p></div>
                     </div>
                     <div className="mt-5 rounded-xl bg-[#fff5fb] p-3">
-                      <p className="text-xs font-semibold text-[#963ca5]">CURRENT OFFER</p>
+                      <p className="text-xs font-semibold text-[#963ca5]">{offer.status === "expired" || (offer.expiryDate && new Date(offer.expiryDate).getTime() < Date.now()) ? "EXPIRED OFFER" : "OFFER"}</p>
                       <p className="mt-1 text-sm font-bold">{offer.title}</p>
                       <p className="mt-1 text-xs text-[#897b8e]">{offer.rewardDescription || offer.description}</p>
                     </div>
-                    <p className="mt-4 flex items-center gap-1.5 text-xs text-[#897b8e]"><Clock size={14} /> Valid until {formatDate(offer.expiryDate)}</p>
+                    <p className="mt-4 flex items-center gap-1.5 text-xs text-[#897b8e]"><Clock size={14} />{offer.status === "expired" || (offer.expiryDate && new Date(offer.expiryDate).getTime() < Date.now()) ? "Expired " : offer.startDate && new Date(offer.startDate).getTime() > Date.now() ? `Starts ${formatDate(offer.startDate)}` : "Valid until "}{offer.status === "expired" || (offer.expiryDate && new Date(offer.expiryDate).getTime() < Date.now()) ? formatDate(offer.expiryDate) : offer.startDate && new Date(offer.startDate).getTime() > Date.now() ? "" : formatDate(offer.expiryDate)}{offer.expiryDate && offer.status !== "expired" && new Date(offer.expiryDate).getTime() >= Date.now() && (!offer.startDate || new Date(offer.startDate).getTime() <= Date.now()) && <OfferExpiryCountdown expiryDate={offer.expiryDate} />}</p>
                   </div>
                 );
               })}

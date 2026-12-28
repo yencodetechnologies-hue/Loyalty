@@ -9,7 +9,7 @@ export async function generate(req: Request, res: Response) {
 }
 
 export async function verify(req: Request, res: Response) {
-  const data = await verifyQr(req, req.body.token, String(req.shopId));
+  const data = await verifyQr(req, req.body, String(req.shopId));
   res.json({ success: true, data });
 }
 

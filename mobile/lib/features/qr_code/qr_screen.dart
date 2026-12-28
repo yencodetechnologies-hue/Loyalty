@@ -14,10 +14,12 @@ class QrScreen extends ConsumerStatefulWidget {
 
 class _QrScreenState extends ConsumerState<QrScreen> {
   String? token;
+  String? accessCode;
   DateTime? expiresAt;
   String? error;
   Timer? timer;
   int remaining = 0;
+  bool refreshing = false;
 
   @override
   void initState() {
@@ -32,12 +34,16 @@ class _QrScreenState extends ConsumerState<QrScreen> {
   }
 
   Future<void> refresh() async {
+    if (refreshing) return;
+    refreshing = true;
     try {
       final response = await ref.read(apiClientProvider).dio.post('/qr/generate');
       final data = response.data['data'];
       setState(() {
         token = data['token'] as String;
+        accessCode = data['accessCode'] as String;
         expiresAt = DateTime.tryParse(data['expiresAt'].toString());
+        remaining = expiresAt?.difference(DateTime.now()).inSeconds ?? 0;
         error = null;
       });
       timer?.cancel();
@@ -45,13 +51,16 @@ class _QrScreenState extends ConsumerState<QrScreen> {
         if (expiresAt == null) return;
         final left = expiresAt!.difference(DateTime.now()).inSeconds;
         if (left <= 0) {
+          if (mounted) setState(() => remaining = 0);
           refresh();
         } else if (mounted) {
           setState(() => remaining = left);
         }
       });
     } catch (err) {
-      setState(() => error = ref.read(apiClientProvider).message(err));
+      if (mounted) setState(() => error = ref.read(apiClientProvider).message(err));
+    } finally {
+      refreshing = false;
     }
   }
 
@@ -81,7 +90,7 @@ class _QrScreenState extends ConsumerState<QrScreen> {
                   const Text('Show this code at a participating shop. It expires quickly and does not contain your mobile number.', textAlign: TextAlign.center, style: TextStyle(color: Color(0xFF5B6D6A), height: 1.4)),
                   const SizedBox(height: 20),
                   if (error != null) Text(error!, style: const TextStyle(color: Colors.red)),
-                  if (token != null)
+                  if (token != null && remaining > 0)
                     Container(
                       padding: const EdgeInsets.all(12),
                       decoration: BoxDecoration(
@@ -91,6 +100,13 @@ class _QrScreenState extends ConsumerState<QrScreen> {
                       ),
                       child: QrImageView(data: token!, size: 230, backgroundColor: Colors.white),
                     ),
+                  if (token != null && remaining == 0) const Text('QR and code expired. Refreshing...', style: TextStyle(color: Colors.red)),
+                  if (accessCode != null && remaining > 0) ...[
+                    const SizedBox(height: 14),
+                    const Text('If scanning fails, ask the shop staff to enter this code:', textAlign: TextAlign.center, style: TextStyle(color: Color(0xFF5B6D6A))),
+                    const SizedBox(height: 5),
+                    Text(accessCode!, style: const TextStyle(fontSize: 25, fontWeight: FontWeight.w800, letterSpacing: 5, color: AppTheme.teal)),
+                  ],
                   const SizedBox(height: 16),
                   Container(
                     padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 6),

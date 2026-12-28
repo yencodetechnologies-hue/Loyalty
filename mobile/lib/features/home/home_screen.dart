@@ -4,6 +4,7 @@ import 'package:go_router/go_router.dart';
 import '../../providers/app_providers.dart';
 import '../../theme/app_theme.dart';
 import '../../widgets/app_widgets.dart';
+import '../../widgets/offer_expiry_countdown.dart';
 
 final homeProvider = FutureProvider<Map<String, dynamic>>((ref) async {
   final response = await ref.read(apiClientProvider).dio.get('/customer/home');
@@ -73,6 +74,10 @@ class HomeScreen extends ConsumerWidget {
                               Text(offer['title']?.toString() ?? '', style: const TextStyle(fontWeight: FontWeight.w700)),
                               const SizedBox(height: 2),
                               Text(offer['rewardDescription']?.toString() ?? '', style: const TextStyle(color: Color(0xFF5B6D6A))),
+                              const SizedBox(height: 4),
+                              Text(_offerTiming(context, Map<String, dynamic>.from(offer as Map)), style: const TextStyle(color: Color(0xFF5B6D6A), fontSize: 12)),
+                              if (offer['status'] == 'active' && DateTime.tryParse(offer['startDate']?.toString() ?? '')?.isBefore(DateTime.now()) == true && DateTime.tryParse(offer['expiryDate']?.toString() ?? '') != null)
+                                OfferExpiryCountdown(expiryDate: DateTime.parse(offer['expiryDate'].toString())),
                             ]),
                           ),
                         ]),
@@ -126,4 +131,15 @@ class HomeScreen extends ConsumerWidget {
       ),
     );
   }
+}
+
+String _offerTiming(BuildContext context, Map<String, dynamic> offer) {
+  final now = DateTime.now();
+  final start = DateTime.tryParse(offer['startDate']?.toString() ?? '');
+  final expiry = DateTime.tryParse(offer['expiryDate']?.toString() ?? '');
+  final expired = offer['status'] == 'expired' || (expiry != null && expiry.isBefore(now));
+  final date = expired ? expiry : (start != null && start.isAfter(now) ? start : expiry);
+  if (date == null) return 'Offer timing unavailable';
+  final label = expired ? 'Expired' : (start != null && start.isAfter(now) ? 'Starts' : 'Valid until');
+  return '$label ${MaterialLocalizations.of(context).formatMediumDate(date)} ${MaterialLocalizations.of(context).formatTimeOfDay(TimeOfDay.fromDateTime(date))}';
 }

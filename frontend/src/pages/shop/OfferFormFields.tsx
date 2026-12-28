@@ -10,6 +10,11 @@ import {
 
 export type OfferForm = Record<string, string>;
 
+const toLocalDateTime = (date: Date) => {
+  const local = new Date(date.getTime() - date.getTimezoneOffset() * 60_000);
+  return local.toISOString().slice(0, 16);
+};
+
 type OfferFormFieldsProps = {
   form: OfferForm;
   setForm:
@@ -78,18 +83,18 @@ export function OfferFields({
         />
       </Field>
 
-      <Field label="Start date">
+      <Field label="Starts at">
         <Input
-          type="date"
+          type="datetime-local"
           value={form.startDate}
           onChange={(e) => set("startDate", e.target.value)}
           required
         />
       </Field>
 
-      <Field label="Expiry date">
+      <Field label="Expires at">
         <Input
-          type="date"
+          type="datetime-local"
           value={form.expiryDate}
           onChange={(e) => set("expiryDate", e.target.value)}
           required
@@ -161,8 +166,8 @@ export function offerPayload(form: OfferForm) {
     spendThreshold: Number(form.spendThreshold || 0),
     rewardDescription: form.rewardDescription,
     rewardQuantity: Number(form.rewardQuantity || 1),
-    startDate: form.startDate,
-    expiryDate: form.expiryDate,
+    startDate: new Date(form.startDate).toISOString(),
+    expiryDate: new Date(form.expiryDate).toISOString(),
     maxRedemptions: form.maxRedemptions
       ? Number(form.maxRedemptions)
       : undefined,
@@ -180,10 +185,8 @@ export const blankOffer: OfferForm = {
   spendThreshold: "0",
   rewardDescription: "1 Free Juice",
   rewardQuantity: "1",
-  startDate: new Date().toISOString().slice(0, 10),
-  expiryDate: new Date(Date.now() + 90 * 86400000)
-    .toISOString()
-    .slice(0, 10),
+  startDate: toLocalDateTime(new Date()),
+  expiryDate: toLocalDateTime(new Date(Date.now() + 90 * 86400000)),
   maxRedemptions: "",
   terms: "",
   status: "active",

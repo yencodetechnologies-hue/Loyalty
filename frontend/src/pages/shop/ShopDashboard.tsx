@@ -148,6 +148,7 @@ export function ShopDashboard() {
           <p className="mt-2 text-sm leading-6 text-[#795d83]">
             Display this QR at your counter. Customers can scan it to open your shop and view current offers.
           </p>
+          {profileQuery.data?.shopCode && <p className="mt-3 text-sm font-semibold text-[#8735a5]">Shop code: <span className="font-mono text-lg tracking-[0.2em]">{profileQuery.data.shopCode}</span></p>}
           {profileQuery.isError && (
             <p className="mt-2 text-xs text-red-600">Could not load your shop QR. Refresh the page to try again.</p>
           )}

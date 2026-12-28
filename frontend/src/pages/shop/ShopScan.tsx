@@ -42,7 +42,7 @@ type ScanData = {
 };
 
 export function ShopScan() {
-  const [manual, setManual] = useState("");
+  const [manualCode, setManualCode] = useState("");
   const [scan, setScan] = useState<ScanData | null>(null);
   const [offerId, setOfferId] = useState("");
   const [amount, setAmount] = useState("");
@@ -106,7 +106,7 @@ export function ShopScan() {
       } catch {
         if (active) {
           setMessage(
-            "Camera unavailable. Please allow camera access or enter the customer's QR token manually."
+            "Camera unavailable. Enter the customer's 10-character code below or paste the QR token."
           );
         }
       }
@@ -129,9 +129,10 @@ export function ShopScan() {
     };
   }, [scannerEnabled]);
 
-  async function verify(token: string) {
-    if (!token.trim()) {
-      toast.error("Please scan or enter a QR token.");
+  async function verify(value: string) {
+    const entered = value.trim();
+    if (!entered) {
+      toast.error("Please scan or enter a customer code.");
       return;
     }
 
@@ -139,14 +140,14 @@ export function ShopScan() {
       setVerifying(true);
       setMessage("");
 
-      const res = await api.post("/qr/verify", {
-        token: token.trim(),
-      });
+      const res = await api.post("/qr/verify", /^[2-9A-HJ-NP-Z]{10}$/i.test(entered)
+        ? { accessCode: entered.toUpperCase() }
+        : { token: entered });
 
       setScan(res.data.data);
       setOfferId(res.data.data.offers[0]?.id ?? "");
       setAmount("");
-      setManual("");
+      setManualCode("");
 
       toast.success("Customer QR verified successfully.");
     } catch (error) {
@@ -276,7 +277,7 @@ export function ShopScan() {
     setScan(null);
     setOfferId("");
     setAmount("");
-    setManual("");
+    setManualCode("");
     setMessage("");
   }
 
@@ -379,29 +380,17 @@ export function ShopScan() {
             />
           </div>
 
-          <div className="my-5 flex items-center gap-3">
-            <div className="h-px flex-1 bg-[#eee2f3]" />
-
-            <span className="text-xs font-semibold uppercase tracking-wider text-[#a18ba9]">
-              Or enter manually
-            </span>
-
-            <div className="h-px flex-1 bg-[#eee2f3]" />
-          </div>
-
-          <div className="space-y-3">
-            <Input
-              placeholder="Paste customer's QR token"
-              value={manual}
-              onChange={(e) => setManual(e.target.value)}
-            />
-
-            <Button
-              className="w-full !bg-gradient-to-r !from-purple-600 !to-fuchsia-600 !text-white font-semibold shadow-md shadow-purple-200 hover:!from-purple-700 hover:!to-fuchsia-700 transition-all"
-              disabled={verifying || !manual.trim()}
-              onClick={() => verify(manual)}
-            >
-              {verifying ? "Verifying..." : "Verify customer QR"}
+          <div className="mt-5 border-t border-[#eee2f3] pt-5">
+            <Field label="Customer access code">
+              <Input
+                placeholder="Enter the 10-character code shown with the QR"
+                value={manualCode}
+                maxLength={10}
+                onChange={(event) => setManualCode(event.target.value.toUpperCase())}
+              />
+            </Field>
+            <Button className="w-full !bg-gradient-to-r !from-purple-600 !to-fuchsia-600 !text-white font-semibold shadow-md shadow-purple-200 hover:!from-purple-700 hover:!to-fuchsia-700 transition-all" disabled={verifying || manualCode.trim().length !== 10} onClick={() => verify(manualCode)}>
+              {verifying ? "Verifying..." : "Verify access code"}
             </Button>
           </div>
 

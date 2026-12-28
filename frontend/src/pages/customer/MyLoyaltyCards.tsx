@@ -17,6 +17,7 @@ import {
 } from "lucide-react";
 import CustomerLayout from "../../pages/customer/CustomerLayout";
 import { QRCodeImage } from "../../components/QRCodeImage";
+import { OfferExpiryCountdown } from "../../components/OfferExpiryCountdown";
 import { api, apiError } from "../../services/api";
 
 interface LoyaltyCard {
@@ -46,18 +47,29 @@ export function MyLoyaltyCards() {
   const [error, setError] = useState("");
   const [selectedCard, setSelectedCard] = useState<LoyaltyCard | null>(null);
   const [qrToken, setQrToken] = useState("");
+  const [qrAccessCode, setQrAccessCode] = useState("");
   const [qrLoading, setQrLoading] = useState(false);
   const [qrError, setQrError] = useState("");
   const [qrExpiresIn, setQrExpiresIn] = useState(0);
 
+  useEffect(() => {
+    if (!qrToken || qrExpiresIn <= 0) return;
+    const timer = window.setInterval(() => {
+      setQrExpiresIn((seconds) => Math.max(0, seconds - 1));
+    }, 1000);
+    return () => window.clearInterval(timer);
+  }, [qrToken, qrExpiresIn > 0]);
+
   const showOfferQr = async (card: LoyaltyCard) => {
     setSelectedCard(card);
     setQrToken("");
+    setQrAccessCode("");
     setQrError("");
     setQrLoading(true);
     try {
       const response = await api.post("/qr/generate", { offerId: card.offerId });
       setQrToken(response.data.data.token);
+      setQrAccessCode(response.data.data.accessCode);
       setQrExpiresIn(response.data.data.expiresIn);
     } catch (err) {
       setQrError(apiError(err));
@@ -369,7 +381,7 @@ export function MyLoyaltyCards() {
                       <div className="mt-5 flex items-center justify-between border-t border-[#f0e8f1] pt-4 text-xs text-[#897b8e]">
                         <span className="flex items-center gap-1.5">
                           <CalendarDays size={15} />
-                          Expires: {formatDate(card.expiryDate)}
+                          Expires: {formatDate(card.expiryDate)}<OfferExpiryCountdown expiryDate={card.expiryDate} />
                         </span>
 
                         {completed && (
@@ -420,10 +432,10 @@ export function MyLoyaltyCards() {
               <h2 id="card-qr-title" className="mt-4 text-xl font-bold text-[#32183f]">{selectedCard.offerTitle}</h2>
               <p className="mt-1 text-sm text-[#897b8e]">Show this to {selectedCard.shopName} after your purchase.</p>
               <div className="mx-auto mt-5 flex h-[220px] w-[220px] items-center justify-center rounded-2xl border border-[#ead9ed] bg-white p-2">
-                {qrLoading ? <Loader2 size={26} className="animate-spin text-[#963ca5]" /> : qrToken ? <QRCodeImage value={qrToken} size={200} alt={`${selectedCard.offerTitle} offer QR`} className="h-[200px] w-[200px]" /> : null}
+                {qrLoading ? <Loader2 size={26} className="animate-spin text-[#963ca5]" /> : qrToken && qrExpiresIn > 0 ? <QRCodeImage value={qrToken} size={200} alt={`${selectedCard.offerTitle} offer QR`} className="h-[200px] w-[200px]" /> : qrToken ? <p className="text-sm font-semibold text-rose-600">QR and code expired. Generate a fresh QR.</p> : null}
               </div>
               {qrError && <p className="mt-3 text-sm text-red-600">{qrError}</p>}
-              {qrToken && <p className="mt-3 text-xs text-[#897b8e]">This QR expires in {qrExpiresIn} seconds.</p>}
+              {qrToken && qrExpiresIn > 0 && <><p className="mt-3 text-xs text-[#897b8e]">This QR and code expire in <strong className="text-rose-600">{qrExpiresIn}s</strong>.</p><p className="mt-2 text-xs text-[#897b8e]">If scanning fails, ask the shop staff to enter this code:</p><p className="mt-1 font-mono text-2xl font-bold tracking-[0.25em] text-[#8735a5]">{qrAccessCode}</p></>}
               <button type="button" disabled={qrLoading} onClick={() => void showOfferQr(selectedCard)} className="mt-4 rounded-full border border-[#e8d5eb] px-5 py-2 text-sm font-semibold text-[#8735a5] disabled:opacity-50">Generate a fresh QR</button>
             </div>
           </div>

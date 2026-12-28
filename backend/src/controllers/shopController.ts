@@ -131,6 +131,8 @@ export async function getProfile(req: Request, res: Response) {
     throw notFound("Shop not found");
   }
 
+  if (!shop.shopCode) await shop.save();
+
   res.json({
     success: true,
     data: shop,

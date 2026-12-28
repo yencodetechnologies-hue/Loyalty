@@ -1,5 +1,6 @@
 
 import mongoose, { Schema, Types } from "mongoose";
+import { randomInt } from "crypto";
 
 export type ShopStatus = "active" | "inactive" | "pending" | "rejected";
 
@@ -32,6 +33,7 @@ export interface ShopSettings {
 export interface IShop {
   _id: Types.ObjectId;
   name: string;
+  shopCode?: string;
   ownerName: string;
   ownerId: Types.ObjectId;
   mobile: string;
@@ -100,6 +102,7 @@ const shopSchema = new Schema<IShop>(
       trim: true,
       maxlength: 160,
     },
+    shopCode: { type: String, uppercase: true, trim: true, minlength: 10, maxlength: 10 },
     ownerName: {
       type: String,
       required: true,
@@ -174,6 +177,17 @@ const shopSchema = new Schema<IShop>(
   },
   { timestamps: true }
 );
+
+shopSchema.index({ shopCode: 1 }, { unique: true, sparse: true });
+shopSchema.pre("validate", async function () {
+  if (this.shopCode) return;
+  const alphabet = "23456789ABCDEFGHJKLMNPQRSTUVWXYZ";
+  let code = "";
+  do {
+    code = Array.from({ length: 10 }, () => alphabet[randomInt(alphabet.length)]).join("");
+  } while (await mongoose.models.Shop?.exists({ shopCode: code }));
+  this.shopCode = code;
+});
 
 shopSchema.index({
   name: "text",

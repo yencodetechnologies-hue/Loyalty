@@ -1,3 +1,4 @@
+import { randomInt } from "crypto";
 import { QrSession } from "../models/QrSession";
 import { User } from "../models/User";
 import { Shop } from "../models/Shop";
@@ -28,16 +29,22 @@ export async function generateQr(customerId: string, offerId?: string) {
 
   const ttl = settings?.qrTtlSeconds || env.qrTtlSeconds;
   const jti = randomId();
+  const alphabet = "23456789ABCDEFGHJKLMNPQRSTUVWXYZ";
+  let accessCode = "";
+  do {
+    accessCode = Array.from({ length: 10 }, () => alphabet[randomInt(alphabet.length)]).join("");
+  } while (await QrSession.exists({ accessCode }));
   const expiresAt = new Date(Date.now() + ttl * 1000);
   await QrSession.create({
     jti,
+    accessCode,
     customerId,
     offerId,
     expiresAt,
     consumed: false,
   });
   const token = signQrToken(customerId, jti, ttl);
-  return { token, expiresAt, expiresIn: ttl };
+  return { token, accessCode, expiresAt, expiresIn: ttl };
 }
 
 function offerIsLive(offer: { status: string; startDate: Date; expiryDate: Date }) {
@@ -45,20 +52,23 @@ function offerIsLive(offer: { status: string; startDate: Date; expiryDate: Date 
   return offer.status === "active" && offer.startDate.getTime() <= now && offer.expiryDate.getTime() >= now;
 }
 
-export async function verifyQr(req: Request, token: string, shopId: string) {
-  let decoded: { cid: string; jti: string };
-  try {
-    decoded = verifyQrToken(token);
-  } catch {
-    throw unauthorized("QR code is invalid or expired");
+export async function verifyQr(req: Request, input: { token?: string; accessCode?: string }, shopId: string) {
+  let session;
+  if (input.accessCode) {
+    session = await QrSession.findOne({ accessCode: input.accessCode.toUpperCase() });
+  } else if (input.token) {
+    let decoded: { cid: string; jti: string };
+    try {
+      decoded = verifyQrToken(input.token);
+    } catch {
+      throw unauthorized("QR code is invalid or expired");
+    }
+    session = await QrSession.findOne({ jti: decoded.jti });
+    if (session && String(session.customerId) !== decoded.cid) throw unauthorized("QR code is invalid");
   }
-
-  const session = await QrSession.findOne({ jti: decoded.jti });
   if (!session) throw unauthorized("QR session not found");
   if (session.consumed) throw badRequest("QR code has already been used");
   if (session.expiresAt.getTime() < Date.now()) throw unauthorized("QR code has expired");
-  if (String(session.customerId) !== decoded.cid) throw unauthorized("QR code is invalid");
-
   const customer = await User.findById(session.customerId);
   if (!customer || customer.role !== "customer" || customer.status !== "active") {
     throw forbidden("Customer account is not active");

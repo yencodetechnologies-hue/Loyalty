@@ -469,7 +469,9 @@ customerRouter.use(authenticate, authorize("customer"));
 
 customerRouter.get("/home", asyncHandler(customer.home));
 customerRouter.get("/shops", asyncHandler(customer.listShops));
+customerRouter.get("/shops/code/:code", asyncHandler(customer.getShopByCode));
 customerRouter.get("/shops/:id", asyncHandler(customer.getShop));
+customerRouter.post("/offers/:id/activate", asyncHandler(customer.activateOffer));
 customerRouter.get("/profile", asyncHandler(customer.getProfile));
 
 customerRouter.put(

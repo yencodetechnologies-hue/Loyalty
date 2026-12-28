@@ -126,7 +126,10 @@ export const offerSchema = z.object({
 export const offerUpdateSchema = offerSchema.partial();
 
 export const qrVerifySchema = z.object({
-  token: z.string().min(10),
+  token: z.string().min(10).optional(),
+  accessCode: z.string().length(10).regex(/^[2-9A-HJ-NP-Z]+$/i).optional(),
+}).refine((value) => Boolean(value.token) !== Boolean(value.accessCode), {
+  message: "Provide either a QR token or an access code",
 });
 
 export const qrGenerateSchema = z
