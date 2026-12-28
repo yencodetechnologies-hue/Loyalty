@@ -3,12 +3,13 @@ import { useState, type FormEvent } from "react";
 import { Link, useNavigate } from "react-router-dom";
 import { QrCode, Store } from "lucide-react";
 import { useAuth } from "../../context/AuthContext";
-import { api, apiError } from "../../services/api";
+import { apiError } from "../../services/api";
 import { APP_NAME } from "../../utils/cn";
 import { Field, Input, PasswordInput } from "../../components/ui";
 import { toast } from "sonner";
 import LoginLeft from "../../assets/optimized/LoginLeft.jpg";
 import { LoginTypeToggle } from "../../components/LoginTypeToggle";
+import { ForgotPasswordForm } from "../../components/ForgotPasswordForm";
 
 export function ShopLogin() {
   const { loginShop } = useAuth();
@@ -16,9 +17,8 @@ export function ShopLogin() {
 
   const [identifier, setIdentifier] = useState("");
   const [password, setPassword] = useState("");
-  const [invite, setInvite] = useState("");
-  const [invitePassword, setInvitePassword] = useState("");
   const [loading, setLoading] = useState(false);
+  const [showForgotPassword, setShowForgotPassword] = useState(false);
 
   async function onSubmit(event: FormEvent) {
     event.preventDefault();
@@ -31,23 +31,6 @@ export function ShopLogin() {
       toast.error(apiError(error));
     } finally {
       setLoading(false);
-    }
-  }
-
-  async function acceptInvite(event: FormEvent) {
-    event.preventDefault();
-
-    try {
-      await api.post("/auth/shop/accept-invite", {
-        token: invite,
-        password: invitePassword,
-      });
-
-      toast.success("Password set. Sign in with your email.");
-      setInvite("");
-      setInvitePassword("");
-    } catch (error) {
-      toast.error(apiError(error));
     }
   }
 
@@ -108,6 +91,13 @@ export function ShopLogin() {
                 Use the owner or staff account for this shop.
               </p>
 
+              {showForgotPassword ? (
+                <ForgotPasswordForm
+                  role="shop"
+                  initialIdentifier={identifier}
+                  onCancel={() => setShowForgotPassword(false)}
+                />
+              ) : <>
               <form className="mt-5 space-y-4" onSubmit={onSubmit}>
                 <Field label="Email or mobile">
                   <Input
@@ -134,49 +124,22 @@ export function ShopLogin() {
                 </button>
               </form>
 
+              <button
+                type="button"
+                onClick={() => setShowForgotPassword(true)}
+                className="mt-3 block w-full text-right text-sm font-semibold text-[#8735a5] hover:underline"
+              >
+                Forgot password?
+              </button>
+
               <p className="mt-4 text-center text-sm text-[#65566d]">
                 New shop?{" "}
                 <Link to="/shop/register" className="font-bold text-[#8735a5] hover:underline">
                   Create an account
                 </Link>
               </p>
-
+              </>}
             </div>
-          </div>
-
-          <div className="rounded-[30px] border border-[#f1e1f2] bg-white/90 px-8 py-6 shadow-[0_12px_35px_rgba(105,55,120,0.10)]">
-            <h2 className="text-2xl font-bold text-[#32183f]">
-              Accept invitation
-            </h2>
-
-            <p className="mt-1 text-sm text-[#74647b]">
-              Set a password if the shop was created without one.
-            </p>
-
-            <form className="mt-4 space-y-4" onSubmit={acceptInvite}>
-              <Field label="Invitation token">
-                <Input
-                  value={invite}
-                  onChange={(e) => setInvite(e.target.value)}
-                  required
-                />
-              </Field>
-
-              <Field label="New password">
-                <PasswordInput
-                  value={invitePassword}
-                  onChange={(e) => setInvitePassword(e.target.value)}
-                  required
-                />
-              </Field>
-
-              <button
-                type="submit"
-                className="w-full rounded-full bg-gradient-to-r from-[#ead2ff] to-[#d5a8f4] py-3 font-bold text-[#67318c] shadow-[0_4px_10px_rgba(151,90,190,0.18)] transition hover:-translate-y-0.5"
-              >
-                Set password
-              </button>
-            </form>
           </div>
 
           <p className="text-center text-xs text-[#a99baa]">

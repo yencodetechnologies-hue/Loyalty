@@ -70,7 +70,7 @@ export function MarketingNavbar({ ctaTo }: { ctaTo: string }) {
           Contact
         </Link>
         <Link className="nav-cta" to={ctaTo} onClick={closeMenu}>
-          Get Started
+          Login
         </Link>
       </nav>
     </header>

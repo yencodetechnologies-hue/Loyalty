@@ -142,13 +142,13 @@ const shopSchema = new Schema<IShop>(
     },
     city: {
       type: String,
-      required: true,
+      default: "",
       trim: true,
       index: true,
     },
     state: {
       type: String,
-      required: true,
+      default: "",
       trim: true,
     },
     country: {

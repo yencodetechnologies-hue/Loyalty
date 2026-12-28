@@ -5,6 +5,7 @@ import { Navigate, Route, Routes, useLocation } from "react-router-dom";
 import { ProtectedRoute } from "./routes/ProtectedRoute";
 import { DashboardLayout } from "./layouts/DashboardLayout";
 import { AppFooter } from "./components/AppFooter";
+import { AppLoader } from "./components/AppLoader";
 
 // AUTH PAGES
 import { AdminLogin } from "./pages/auth/AdminLogin";
@@ -99,6 +100,7 @@ export function App() {
 
   return (
     <div className="flex min-h-screen flex-col">
+      <AppLoader />
       <Routes>
       {/* PUBLIC WEBSITE */}
       <Route path="/" element={<LandingPage />} />

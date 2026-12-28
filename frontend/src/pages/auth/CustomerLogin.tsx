@@ -1,7 +1,7 @@
 
 import { useState, type FormEvent } from "react";
 import { Link, useNavigate } from "react-router-dom";
-import { Gift, QrCode, Sparkles } from "lucide-react";
+import { Gift, QrCode } from "lucide-react";
 import { toast } from "sonner";
 import { APP_NAME } from "../../utils/cn";
 import { Field, Input, PasswordInput } from "../../components/ui";
@@ -9,6 +9,7 @@ import CustomerLoginLeft from "../../assets/optimized/CustomerLoginLeft.jpg";
 import { useAuth } from "../../context/AuthContext";
 import { apiError } from "../../services/api";
 import { LoginTypeToggle } from "../../components/LoginTypeToggle";
+import { ForgotPasswordForm } from "../../components/ForgotPasswordForm";
 
 export function CustomerLogin() {
   const navigate = useNavigate();
@@ -17,6 +18,7 @@ export function CustomerLogin() {
   const [identifier, setIdentifier] = useState("");
   const [password, setPassword] = useState("");
   const [loading, setLoading] = useState(false);
+  const [showForgotPassword, setShowForgotPassword] = useState(false);
 
   async function onSubmit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
@@ -87,10 +89,6 @@ export function CustomerLogin() {
           <div className="relative rounded-[30px] border border-[#f1e1f2] bg-white/90 px-8 py-9 shadow-[0_12px_35px_rgba(105,55,120,0.10)]">
             <LoginTypeToggle active="customer" />
             <div className="relative z-10">
-              <div className="mb-5 flex h-12 w-12 items-center justify-center rounded-2xl bg-[#f9e7fa] text-[#a33c9e]">
-                <Sparkles size={24} />
-              </div>
-
               <p className="text-sm font-bold uppercase tracking-widest text-[#a044b0]">Discover &amp; Earn</p>
 
               <h1 className="mt-2 text-3xl font-bold text-[#32183f] sm:text-4xl">
@@ -101,6 +99,13 @@ export function CustomerLogin() {
                 Sign in to explore offers and track your rewards.
               </p>
 
+              {showForgotPassword ? (
+                <ForgotPasswordForm
+                  role="customer"
+                  initialIdentifier={identifier}
+                  onCancel={() => setShowForgotPassword(false)}
+                />
+              ) : <>
               <form className="mt-7 space-y-5" onSubmit={onSubmit}>
                 <Field label="Email or mobile">
                   <Input
@@ -128,6 +133,15 @@ export function CustomerLogin() {
                   {loading ? "Signing in..." : "Sign in"}
                 </button>
               </form>
+
+              <button
+                type="button"
+                onClick={() => setShowForgotPassword(true)}
+                className="mt-3 block w-full text-right text-sm font-semibold text-[#8735a5] hover:underline"
+              >
+                Forgot password?
+              </button>
+              </>}
 
               <p className="mt-6 text-center text-sm text-[#65566d]">
                 New here?{" "}

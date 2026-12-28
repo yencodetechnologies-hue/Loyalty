@@ -1,7 +1,7 @@
 
 import { useState, type FormEvent, type ChangeEvent } from "react";
 import { Link, useNavigate } from "react-router-dom";
-import { Gift, Sparkles } from "lucide-react";
+import { Gift } from "lucide-react";
 import { APP_NAME } from "../../utils/cn";
 import { Field, Input, PasswordInput } from "../../components/ui";
 import { toast } from "sonner";
@@ -104,10 +104,6 @@ export function CustomerRegister() {
       <section className="flex min-h-screen items-center justify-center bg-[#fff8fd] px-5 py-10 lg:px-12">
         <div className="w-full max-w-[560px]">
           <div className="rounded-[30px] border border-[#f1e1f2] bg-white/90 px-7 py-8 shadow-[0_12px_35px_rgba(105,55,120,0.10)] sm:px-10">
-            <div className="mb-5 flex h-12 w-12 items-center justify-center rounded-2xl bg-[#f9e7fa] text-[#a33c9e]">
-              <Sparkles size={24} />
-            </div>
-
             <p className="text-sm font-bold uppercase tracking-widest text-[#a044b0]">Discover &amp; Earn</p>
 
             <h1 className="mt-2 text-3xl font-bold text-[#32183f] sm:text-4xl">
@@ -188,12 +184,6 @@ export function CustomerRegister() {
               </Link>
             </p>
 
-            <p className="mt-4 text-center text-sm text-[#65566d]">
-              Are you a shop owner?{" "}
-              <Link to="/shop/login" className="font-bold text-[#8735a5] hover:underline">
-                Shop Login
-              </Link>
-            </p>
           </div>
 
           <p className="mt-5 text-center text-xs text-[#a99baa]">

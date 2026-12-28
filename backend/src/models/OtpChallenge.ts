@@ -2,7 +2,7 @@ import mongoose, { Schema } from "mongoose";
 
 export interface IOtpChallenge {
   mobile: string;
-  purpose: "login" | "register" | "change_mobile";
+  purpose: "login" | "register" | "change_mobile" | "password_reset";
   codeHash: string;
   expiresAt: Date;
   attempts: number;
@@ -13,7 +13,7 @@ export interface IOtpChallenge {
 const schema = new Schema<IOtpChallenge>(
   {
     mobile: { type: String, required: true, index: true },
-    purpose: { type: String, enum: ["login", "register", "change_mobile"], required: true },
+    purpose: { type: String, enum: ["login", "register", "change_mobile", "password_reset"], required: true },
     codeHash: { type: String, required: true },
     expiresAt: { type: Date, required: true },
     attempts: { type: Number, default: 0 },

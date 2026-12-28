@@ -4,8 +4,9 @@ import { Link, useNavigate } from "react-router-dom";
 import { Store } from "lucide-react";
 import { api, apiError } from "../../services/api";
 import { APP_NAME } from "../../utils/cn";
-import { Field, Input } from "../../components/ui";
-import { ShopLocationPicker, type ShopLocation } from "../../components/ShopLocationPicker";
+import { Field, Input, PasswordInput } from "../../components/ui";
+import { ShopAddressField } from "../../components/ShopAddressField";
+import type { ShopLocation } from "../../components/ShopLocationPicker";
 import { toast } from "sonner";
 import CreateAccountLeft from "../../assets/optimized/CreateAccountLeft.jpg";
 
@@ -21,8 +22,6 @@ export function ShopRegister() {
     confirmPassword: "",
     category: "",
     address: "",
-    city: "",
-    state: "",
     country: "India",
     location: null as ShopLocation | null,
   });
@@ -193,48 +192,18 @@ export function ShopRegister() {
               </Field>
 
               <Field label="Shop address">
-                <Input
-                  name="address"
+                <ShopAddressField
                   value={form.address}
-                  onChange={handleChange}
-                  placeholder="Enter shop address"
-                  required
+                  location={form.location}
+                  onAddressChange={(address) => setForm((current) => ({ ...current, address }))}
+                  onLocationChange={(location) => setForm((current) => ({ ...current, location }))}
                 />
               </Field>
 
-              <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
-                <Field label="City">
-                  <Input
-                    name="city"
-                    value={form.city}
-                    onChange={handleChange}
-                    placeholder="Enter city"
-                    required
-                  />
-                </Field>
-
-                <Field label="State">
-                  <Input
-                    name="state"
-                    value={form.state}
-                    onChange={handleChange}
-                    placeholder="Enter state"
-                    required
-                  />
-                </Field>
-              </div>
-
-              <ShopLocationPicker
-                value={form.location}
-                onChange={(location) => setForm((current) => ({ ...current, location }))}
-              />
-
               <Field label="Password">
-                <Input
-                  name="password"
-                  type="password"
+                <PasswordInput
                   value={form.password}
-                  onChange={handleChange}
+                  onChange={(e) => setForm((prev) => ({ ...prev, password: e.target.value }))}
                   placeholder="Minimum 8 characters"
                   required
                   minLength={8}
@@ -242,11 +211,9 @@ export function ShopRegister() {
               </Field>
 
               <Field label="Confirm password">
-                <Input
-                  name="confirmPassword"
-                  type="password"
+                <PasswordInput
                   value={form.confirmPassword}
-                  onChange={handleChange}
+                  onChange={(e) => setForm((prev) => ({ ...prev, confirmPassword: e.target.value }))}
                   placeholder="Re-enter password"
                   required
                 />

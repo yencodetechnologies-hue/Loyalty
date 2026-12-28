@@ -62,6 +62,20 @@ router.post(
 );
 
 router.post(
+  "/auth/forgot-password",
+  otpLimiter,
+  validate(schemas.forgotPasswordSchema),
+  asyncHandler(auth.forgotPassword),
+);
+
+router.post(
+  "/auth/reset-password",
+  authLimiter,
+  validate(schemas.resetPasswordSchema),
+  asyncHandler(auth.resetPassword),
+);
+
+router.post(
   "/auth/shop/login",
   authLimiter,
   validate(schemas.shopLoginSchema),

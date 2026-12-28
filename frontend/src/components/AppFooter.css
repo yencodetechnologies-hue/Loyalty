@@ -196,36 +196,13 @@
 .app-footer__bottom {
   display: flex;
   align-items: center;
-  justify-content: space-between;
+  justify-content: flex-start;
   gap: 16px;
   min-height: 40px;
   padding: 5px 16px 5px 22px;
   color: #54206c;
   background: linear-gradient(90deg, #f5dafa, #f4d3fb);
   font-size: 11px;
-}
-
-.app-footer__bottom button {
-  display: inline-flex;
-  flex: 0 0 auto;
-  align-items: center;
-  gap: 12px;
-  padding: 0;
-  color: #54206c;
-  background: none;
-  border: 0;
-  font: inherit;
-  font-weight: 700;
-  cursor: pointer;
-}
-
-.app-footer__top-icon {
-  display: grid;
-  width: 26px;
-  height: 26px;
-  place-items: center;
-  color: white;
-  background: #d82eaa;
 }
 
 @media (max-width: 760px) {

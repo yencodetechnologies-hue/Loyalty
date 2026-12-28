@@ -11,6 +11,15 @@ function required(name: string, fallback?: string): string {
   return value;
 }
 
+const configuredCorsOrigins = (process.env.CORS_ORIGINS ?? "http://localhost:5173")
+  .split(",")
+  .map((item) => item.trim())
+  .filter(Boolean);
+const corsOrigins = Array.from(new Set([
+  ...configuredCorsOrigins,
+  "https://loyalty-frontend.yencode.in",
+]));
+
 export const env = {
   nodeEnv: process.env.NODE_ENV ?? "development",
   isProd: (process.env.NODE_ENV ?? "development") === "production",
@@ -18,10 +27,7 @@ export const env = {
   port: Number(process.env.PORT ?? 4000),
   appName: process.env.APP_NAME ?? "Loyalty Rewards",
   publicApiUrl: process.env.PUBLIC_API_URL ?? "http://localhost:4000",
-  corsOrigins: (process.env.CORS_ORIGINS ?? "http://localhost:5173")
-    .split(",")
-    .map((item) => item.trim())
-    .filter(Boolean),
+  corsOrigins,
   mongoUri: process.env.MONGODB_URI ?? "mongodb://127.0.0.1:27018/loyalty?directConnection=true",
   jwtAccessSecret: required("JWT_ACCESS_SECRET", process.env.NODE_ENV === "production" ? undefined : "dev-access-secret-change-me"),
   jwtRefreshSecret: required("JWT_REFRESH_SECRET", process.env.NODE_ENV === "production" ? undefined : "dev-refresh-secret-change-me"),

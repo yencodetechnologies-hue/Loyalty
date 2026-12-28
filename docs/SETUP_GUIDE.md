@@ -58,7 +58,7 @@ Frontend variables are listed in `frontend/.env.example`.
 | Variable | Purpose |
 | --- | --- |
 | `VITE_APP_NAME` | Dashboard brand name |
-| `VITE_API_URL` | API base URL. Leave empty to use the Vite proxy |
+| `VITE_API_URL` | Backend origin (for example `https://api.example.com`) or full API base URL ending in `/api`. Leave empty only when the frontend host proxies `/api` to the backend |
 | `VITE_API_PROXY` | Backend origin used by the Vite proxy |
 
 ## SMS

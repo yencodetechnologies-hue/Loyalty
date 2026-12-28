@@ -7,8 +7,9 @@ import { getSmsProvider } from "./sms";
 
 const sendWindowMs = 10 * 60 * 1000;
 const maxSendsPerWindow = 5;
+export type OtpPurpose = "login" | "register" | "change_mobile" | "password_reset";
 
-export async function createOtp(mobile: string, purpose: "login" | "register" | "change_mobile", userId?: string) {
+export async function createOtp(mobile: string, purpose: OtpPurpose, userId?: string) {
   const since = new Date(Date.now() - sendWindowMs);
   const recent = await OtpChallenge.countDocuments({ mobile, purpose, createdAt: { $gte: since } });
   if (recent >= maxSendsPerWindow) {
@@ -29,7 +30,7 @@ export async function createOtp(mobile: string, purpose: "login" | "register" | 
   return { expiresIn: env.otpTtlSeconds, ...(echo ? { devOtp: code } : {}) };
 }
 
-export async function verifyOtp(mobile: string, purpose: "login" | "register" | "change_mobile", otp: string) {
+export async function verifyOtp(mobile: string, purpose: OtpPurpose, otp: string) {
   const challenge = await OtpChallenge.findOne({ mobile, purpose, consumed: false }).sort({ createdAt: -1 });
   if (!challenge) throw badRequest("No OTP request found");
   if (challenge.expiresAt.getTime() < Date.now()) throw badRequest("OTP has expired");

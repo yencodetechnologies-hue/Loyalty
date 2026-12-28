@@ -1,4 +1,4 @@
-import { ArrowUp, ChevronRight, Gift } from "lucide-react";
+import { ChevronRight, Gift } from "lucide-react";
 import { Link } from "react-router-dom";
 import {
   FaInstagram,
@@ -67,10 +67,6 @@ export function AppFooter() {
 
         <div className="app-footer__bottom">
           <span>© {new Date().getFullYear()} {APP_NAME}. All rights reserved.</span>
-          <button type="button" onClick={() => window.scrollTo({ top: 0, behavior: "smooth" })}>
-            <span>Back to Top</span>
-            <span className="app-footer__top-icon"><ArrowUp size={19} strokeWidth={2.4} /></span>
-          </button>
         </div>
       </div>
     </footer>

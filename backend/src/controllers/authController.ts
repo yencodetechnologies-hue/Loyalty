@@ -31,6 +31,60 @@ export async function adminLogin(req: Request, res: Response) {
   res.json({ success: true, data: await authPayload(user) });
 }
 
+function passwordResetUser(role: "customer" | "shop" | "admin", identifier: string) {
+  const normalizedIdentifier = identifier.trim();
+  const byEmail = normalizedIdentifier.includes("@");
+  const contactQuery = byEmail
+    ? { email: normalizedIdentifier.toLowerCase() }
+    : { mobile: normalizeMobile(normalizedIdentifier) };
+
+  if (role === "admin") {
+    return User.findOne({ ...contactQuery, role: "super_admin" });
+  }
+  if (role === "shop") {
+    return User.findOne({ ...contactQuery, role: { $in: ["shop_owner", "shop_staff"] } });
+  }
+  return User.findOne({ ...contactQuery, role: "customer" });
+}
+
+export async function forgotPassword(req: Request, res: Response) {
+  const role = req.body.role as "customer" | "shop" | "admin";
+  const user = await passwordResetUser(role, String(req.body.identifier));
+  let otpData: { expiresIn: number; devOtp?: string } | undefined;
+
+  if (user?.mobile && user.status !== "inactive") {
+    otpData = await createOtp(user.mobile, "password_reset", String(user._id));
+  }
+
+  res.json({
+    success: true,
+    data: {
+      message: "If an active account matches those details, a reset code has been sent to its registered mobile number.",
+      expiresIn: otpData?.expiresIn ?? 300,
+      ...(otpData?.devOtp ? { devOtp: otpData.devOtp } : {}),
+    },
+  });
+}
+
+export async function resetPassword(req: Request, res: Response) {
+  const role = req.body.role as "customer" | "shop" | "admin";
+  const user = await passwordResetUser(role, String(req.body.identifier));
+  if (!user?.mobile || user.status === "inactive") {
+    throw badRequest("Invalid or expired reset code");
+  }
+
+  const challenge = await verifyOtp(user.mobile, "password_reset", String(req.body.otp));
+  if (challenge.userId !== String(user._id)) {
+    throw badRequest("Invalid or expired reset code");
+  }
+
+  user.passwordHash = await bcrypt.hash(String(req.body.password), 10);
+  user.refreshTokenHashes = [];
+  await user.save();
+
+  res.json({ success: true, data: { message: "Password reset. You can now sign in." } });
+}
+
 export async function shopLogin(req: Request, res: Response) {
   const identifier = String(req.body.identifier).trim();
   const password = String(req.body.password);
@@ -99,8 +153,8 @@ export async function shopRegister(req: Request, res: Response) {
       email,
       category: req.body.category,
       address: req.body.address,
-      city: req.body.city,
-      state: req.body.state,
+      city: req.body.city || "",
+      state: req.body.state || "",
       country: req.body.country || "India",
       location: req.body.location,
       description: req.body.description || "",

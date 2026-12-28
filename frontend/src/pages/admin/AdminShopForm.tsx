@@ -3,7 +3,8 @@ import { useState, type FormEvent } from "react";
 import { useNavigate } from "react-router-dom";
 import { toast } from "sonner";
 import { ArrowLeft } from "lucide-react";
-import { ShopLocationPicker, type ShopLocation } from "../../components/ShopLocationPicker";
+import { ShopAddressField } from "../../components/ShopAddressField";
+import type { ShopLocation } from "../../components/ShopLocationPicker";
 
 import { api, apiError } from "../../services/api";
 import {
@@ -150,11 +151,12 @@ export function AdminShopForm() {
             />
           </Field>
 
-          <Field label="Address">
-            <Input
+          <Field label="Shop address">
+            <ShopAddressField
               value={form.address}
-              onChange={(e) => set("address", e.target.value)}
-              required
+              location={form.location}
+              onAddressChange={(address) => set("address", address)}
+              onLocationChange={(location) => setForm((current) => ({ ...current, location }))}
             />
           </Field>
 
@@ -181,11 +183,6 @@ export function AdminShopForm() {
               required
             />
           </Field>
-
-          <ShopLocationPicker
-            value={form.location}
-            onChange={(location) => setForm((current) => ({ ...current, location }))}
-          />
 
           <Field label="Status">
             <Select

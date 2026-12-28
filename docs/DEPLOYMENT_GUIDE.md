@@ -54,6 +54,10 @@ Uploaded images are stored in `backend/uploads`. Keep that directory writable by
 
 ## Frontend
 
+If the dashboard and API use different domains, set `VITE_API_URL` to the backend origin (for example `https://api.example.com`) before building. The client adds `/api` automatically; a URL that already ends in `/api` is also accepted. If both use the same domain, configure the frontend host or reverse proxy to send `/api` and `/uploads` to the backend.
+
+Set the backend `CORS_ORIGINS` to the exact dashboard origin, including `https://` and any custom port. Customer registration and password recovery send verification codes, so production must use a working `SMS_PROVIDER` and valid provider credentials. Keep `OTP_DEV_ECHO=false` in production.
+
 ```bash
 cd /var/www/loyalty/frontend
 npm ci

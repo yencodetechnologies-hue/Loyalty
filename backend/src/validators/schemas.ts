@@ -20,8 +20,8 @@ export const shopRegisterSchema = z.object({
   password: z.string().min(8),
   category: z.string().min(2),
   address: z.string().min(3),
-  city: z.string().min(2),
-  state: z.string().min(2),
+  city: z.string().min(2).optional().or(z.literal("")),
+  state: z.string().min(2).optional().or(z.literal("")),
   country: z.string().min(2).default("India"),
   location: shopLocationSchema.optional(),
   description: z.string().max(2000).optional(),
@@ -35,6 +35,16 @@ export const shopLoginSchema = z.object({
 export const customerPasswordLoginSchema = z.object({
   identifier: z.string().min(3, "Enter your email or mobile number"),
   password: z.string().min(6, "Password must contain at least 6 characters"),
+});
+
+export const forgotPasswordSchema = z.object({
+  role: z.enum(["customer", "shop", "admin"]),
+  identifier: z.string().trim().min(3).max(150),
+});
+
+export const resetPasswordSchema = forgotPasswordSchema.extend({
+  otp: z.string().trim().length(6),
+  password: z.string().min(8).max(128),
 });
 
 export const refreshSchema = z.object({

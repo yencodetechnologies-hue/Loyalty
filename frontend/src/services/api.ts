@@ -3,10 +3,25 @@ import axios from "axios";
 const ACCESS_KEY = "lr_access";
 const REFRESH_KEY = "lr_refresh";
 const USER_KEY = "lr_user";
+const configuredApiUrl = import.meta.env.VITE_API_URL?.trim().replace(/\/+$/, "");
+const apiBaseUrl = configuredApiUrl
+  ? /\/api$/i.test(configuredApiUrl)
+    ? configuredApiUrl
+    : `${configuredApiUrl}/api`
+  : "/api";
 
 export const api = axios.create({
-  baseURL: import.meta.env.VITE_API_URL || "/api",
+  baseURL: apiBaseUrl,
 });
+
+const REQUESTS_CHANGE_EVENT = "loyalty:requests-change";
+let pendingRequests = 0;
+
+function publishRequestCount() {
+  window.dispatchEvent(
+    new CustomEvent(REQUESTS_CHANGE_EVENT, { detail: pendingRequests }),
+  );
+}
 
 export function getAccessToken() {
   return sessionStorage.getItem(ACCESS_KEY);
@@ -30,6 +45,8 @@ export function clearSession() {
 }
 
 api.interceptors.request.use((config) => {
+  pendingRequests += 1;
+  publishRequestCount();
   const token = getAccessToken();
   if (token) config.headers.Authorization = `Bearer ${token}`;
   return config;
@@ -38,8 +55,14 @@ api.interceptors.request.use((config) => {
 let refreshing: Promise<string | null> | null = null;
 
 api.interceptors.response.use(
-  (response) => response,
+  (response) => {
+    pendingRequests = Math.max(0, pendingRequests - 1);
+    publishRequestCount();
+    return response;
+  },
   async (error) => {
+    pendingRequests = Math.max(0, pendingRequests - 1);
+    publishRequestCount();
     const original = error.config;
     if (error.response?.status !== 401 || original._retry) throw error;
     const refreshToken = sessionStorage.getItem(REFRESH_KEY);
