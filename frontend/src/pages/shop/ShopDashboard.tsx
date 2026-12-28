@@ -108,27 +108,27 @@ export function ShopDashboard() {
       </div>
 
       {/* COMPACT STATISTIC CARDS */}
-      <div className="grid grid-cols-1 gap-3 sm:grid-cols-2 xl:grid-cols-3">
+      <div className="grid grid-cols-1 gap-2.5 sm:grid-cols-2 xl:grid-cols-3">
         {stats.map((stat) => {
           const Icon = stat.icon;
 
           return (
             <div
               key={stat.label}
-              className="group flex min-h-[100px] items-center gap-4 rounded-xl border border-[#f0e1f3] bg-white px-4 py-3 shadow-[0_4px_18px_rgba(120,70,140,0.05)] transition duration-300 hover:-translate-y-0.5 hover:shadow-[0_8px_20px_rgba(120,70,140,0.10)]"
+              className="group flex min-h-[78px] items-center gap-3 rounded-xl border border-[#f0e1f3] bg-white px-3 py-2.5 shadow-[0_4px_18px_rgba(120,70,140,0.05)] transition duration-300 hover:-translate-y-0.5 hover:shadow-[0_8px_20px_rgba(120,70,140,0.10)]"
             >
               <div
-                className={`flex h-11 w-11 shrink-0 items-center justify-center rounded-xl ${stat.color}`}
+                className={`flex h-9 w-9 shrink-0 items-center justify-center rounded-lg ${stat.color}`}
               >
-                <Icon size={21} />
+                <Icon size={18} />
               </div>
 
               <div className="min-w-0">
-                <p className="text-2xl font-extrabold leading-tight text-[#392044]">
+                <p className="text-xl font-bold leading-tight text-[#392044]">
                   {stat.value ?? 0}
                 </p>
 
-                <p className="mt-1 text-sm font-medium text-[#927d99]">
+                <p className="mt-0.5 text-xs font-medium text-[#927d99]">
                   {stat.label}
                 </p>
               </div>
