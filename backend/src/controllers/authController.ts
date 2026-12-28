@@ -11,10 +11,11 @@ import { rotateRefreshToken, revokeRefreshToken } from "../services/tokens";
 import { writeAudit } from "../services/audit";
 
 export async function adminLogin(req: Request, res: Response) {
-  const { email, password } = req.body;
+  const email = String(req.body.email).trim().toLowerCase();
+  const password = String(req.body.password);
 
   const user = await User.findOne({
-    email: String(email).toLowerCase(),
+    email,
     role: "super_admin",
   });
 

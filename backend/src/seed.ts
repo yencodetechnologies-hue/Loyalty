@@ -29,19 +29,26 @@ export async function seed() {
     { upsert: true }
   );
 
-  const existingAdmin = await User.findOne({ role: "super_admin", email: env.adminEmail.toLowerCase() });
-  if (!existingAdmin) {
-    await User.create({
-      name: env.adminName,
-      email: env.adminEmail.toLowerCase(),
-      mobile: env.adminMobile,
-      role: "super_admin",
-      status: "active",
-      passwordHash: await bcrypt.hash(env.adminPassword, 10),
-      mobileVerified: true,
-    });
-    console.log(`Seeded super admin ${env.adminEmail}`);
-  }
+  const passwordHash = await bcrypt.hash(env.adminPassword, 10);
+  await User.findOneAndUpdate(
+    { role: "super_admin", email: env.adminEmail.toLowerCase() },
+    {
+      $set: {
+        name: env.adminName,
+        mobile: env.adminMobile,
+        status: "active",
+        passwordHash,
+        mobileVerified: true,
+      },
+      $setOnInsert: {
+        email: env.adminEmail.toLowerCase(),
+        role: "super_admin",
+      },
+      $unset: { refreshTokenHashes: "" },
+    },
+    { upsert: true, new: true, setDefaultsOnInsert: true }
+  );
+  console.log(`Seeded super admin ${env.adminEmail}`);
 
   if (env.seedDemo) {
     const demoEmail = "owner@freshjuice.local";

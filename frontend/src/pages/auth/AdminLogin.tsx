@@ -8,7 +8,6 @@ import { APP_NAME } from "../../utils/cn";
 import { Button, Card, Field, Input, PasswordInput } from "../../components/ui";
 import { toast } from "sonner";
 import AdminLoginLeft from "../../assets/optimized/AdminLoginLeft.jpg";
-import { ForgotPasswordForm } from "../../components/ForgotPasswordForm";
 
 export function AdminLogin() {
   const { loginAdmin } = useAuth();
@@ -17,7 +16,6 @@ export function AdminLogin() {
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
   const [loading, setLoading] = useState(false);
-  const [showForgotPassword, setShowForgotPassword] = useState(false);
 
   async function onSubmit(event: FormEvent) {
     event.preventDefault();
@@ -94,13 +92,6 @@ export function AdminLogin() {
                 Sign in to manage the loyalty network.
               </p>
 
-              {showForgotPassword ? (
-                <ForgotPasswordForm
-                  role="admin"
-                  initialIdentifier={email}
-                  onCancel={() => setShowForgotPassword(false)}
-                />
-              ) : <>
               <form className="mt-8 space-y-6" onSubmit={onSubmit}>
                 <Field label="Email">
                   <Input
@@ -127,15 +118,6 @@ export function AdminLogin() {
                 </Button>
               </form>
 
-              <button
-                type="button"
-                onClick={() => setShowForgotPassword(true)}
-                className="mt-3 block w-full text-right text-sm font-semibold text-purple-700 hover:underline"
-              >
-                Forgot password?
-              </button>
-
-              </>}
             </div>
           </Card>
 
