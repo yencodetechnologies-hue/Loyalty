@@ -52,7 +52,7 @@ Android emulators should use `http://10.0.2.2:4000`.
 
 ## Demo accounts
 
-- Super Admin: `admin@gmail.com` / `Admin@123456`
+- Super Admin: `admin@gmail.com` / `admin@123456`
 - Demo shop owner: `owner@freshjuice.local` / `Shop@12345`
 
 When `OTP_DEV_ECHO=true` and `NODE_ENV` is not `production`, OTP responses include `devOtp` so local registration can be completed without an SMS gateway.

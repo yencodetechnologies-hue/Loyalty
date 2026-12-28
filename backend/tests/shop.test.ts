@@ -10,7 +10,7 @@ process.env.JWT_ACCESS_SECRET = "test-access-secret";
 process.env.JWT_REFRESH_SECRET = "test-refresh-secret";
 process.env.QR_SECRET = "test-qr-secret";
 process.env.ADMIN_EMAIL = "admin@gmail.com";
-process.env.ADMIN_PASSWORD = "Admin@123456";
+process.env.ADMIN_PASSWORD = "admin@123456";
 process.env.SEED_DEMO = "false";
 
 let repl: MongoMemoryReplSet;
@@ -19,7 +19,7 @@ let app: import("express").Express;
 async function loginAdmin() {
   const res = await request(app).post("/api/auth/admin/login").send({
     email: "admin@gmail.com",
-    password: "Admin@123456",
+    password: "admin@123456",
   });
 
   expect(res.status).toBe(200);
