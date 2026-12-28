@@ -1,5 +1,3 @@
-@import url('https://fonts.googleapis.com/css2?family=Nunito:wght@400;500;600;700;800;900&display=swap');
-
 :root {
   --how-pink: #ed3e9b;
   --how-pink-dark: #ce2785;
@@ -21,7 +19,7 @@
   overflow: hidden;
   background: var(--how-bg);
   color: var(--how-text);
-  font-family: 'Nunito', sans-serif;
+  font-family: var(--font-sans);
 }
 
 .how-page * {
@@ -561,7 +559,7 @@
 .how-page .lr-header,
 .how-page .lr-nav,
 .how-page .lr-nav > a {
-  font-family: 'DM Sans', sans-serif !important;
+  font-family: var(--font-sans) !important;
   font-weight: 700 !important;
 }
 

@@ -2,7 +2,8 @@
 @import "tailwindcss";
 
 @theme {
-  --font-sans: "Plus Jakarta Sans", "Segoe UI", ui-sans-serif, system-ui, sans-serif;
+  --font-sans: "DM Sans", "Segoe UI", ui-sans-serif, system-ui, sans-serif;
+  --font-heading: "Nunito", "Segoe UI", ui-sans-serif, system-ui, sans-serif;
   --color-ink: #32183f;
   --color-muted: #74647b;
   --color-line: #f1e1f2;
@@ -44,6 +45,22 @@ body {
     radial-gradient(900px 420px at 100% -8%, rgba(232, 190, 245, 0.25), transparent 58%),
     radial-gradient(720px 380px at -8% 12%, rgba(244, 205, 239, 0.22), transparent 52%),
     linear-gradient(180deg, #fffafd 0%, #fff3fb 100%);
+}
+
+button,
+input,
+select,
+textarea {
+  font: inherit;
+}
+
+h1,
+h2,
+h3,
+h4,
+h5,
+h6 {
+  font-family: var(--font-heading);
 }
 
 :focus-visible {
