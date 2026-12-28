@@ -14,7 +14,7 @@ type ShopOffer = {
 
 function SearchIcon() {
   return (
-    <svg viewBox="0 0 24 24" aria-hidden="true" className="h-5 w-5" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round">
+    <svg viewBox="0 0 24 24" aria-hidden="true" className="h-4 w-4" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round">
       <circle cx="10.8" cy="10.8" r="7.2" />
       <path d="m16.2 16.2 4.2 4.2" />
     </svg>
@@ -59,7 +59,7 @@ function ActivityIcon() {
 
 function DrinkIcon() {
   return (
-    <svg viewBox="0 0 24 24" aria-hidden="true" className="h-6 w-6" fill="none" stroke="currentColor" strokeWidth="1.9" strokeLinecap="round" strokeLinejoin="round">
+    <svg viewBox="0 0 24 24" aria-hidden="true" className="h-[18px] w-[18px]" fill="none" stroke="currentColor" strokeWidth="1.9" strokeLinecap="round" strokeLinejoin="round">
       <path d="M7 8h10l-1 12H8L7 8Z" />
       <path d="M6 8h12M10 5l2-3m2 3 2-2M10 12h4" />
     </svg>
@@ -87,7 +87,7 @@ export function ShopOffers() {
 
       {/* Search and create action */}
       <section className="flex flex-col gap-3 rounded-[18px] border border-[#f2d9f5] bg-white/90 p-4 shadow-[0_8px_20px_rgba(104,32,128,0.08)] sm:flex-row sm:items-center sm:justify-between sm:px-5 sm:py-4">
-        <label className="relative block w-full sm:max-w-[480px]">
+        <label className="relative block w-full sm:max-w-[300px]">
           <span className="sr-only">Search offers</span>
           <SearchField
             wrapperClassName="w-full"
@@ -97,15 +97,15 @@ export function ShopOffers() {
             placeholder="Search offers..."
             value={search}
             onChange={(event) => setSearch(event.target.value)}
-            className="h-[46px] w-full rounded-[14px] border border-[#ead2f0] bg-white px-4 pl-12 text-sm font-medium text-[#281143] outline-none transition placeholder:text-[#9a8ba8] focus:border-[#b52bd0] focus:ring-2 focus:ring-fuchsia-100"
+            className="h-8 w-full rounded-[9px] border border-[#ead2f0] bg-white px-2.5 pl-9 text-[11px] font-medium text-[#281143] outline-none transition placeholder:text-[#9a8ba8] focus:border-[#b52bd0] focus:ring-2 focus:ring-fuchsia-100"
           />
         </label>
 
         <Link
           to="/shop/offers/create"
-          className="inline-flex h-[44px] shrink-0 items-center justify-center gap-2 rounded-[12px] bg-gradient-to-r from-[#9810c7] to-[#bd00c8] px-4 text-sm font-semibold text-white shadow-[0_5px_12px_rgba(161,0,190,0.18)] transition hover:-translate-y-0.5 hover:from-[#850caf] hover:to-[#a900b5] focus:outline-none focus:ring-2 focus:ring-fuchsia-200"
+          className="inline-flex h-8 shrink-0 items-center justify-center gap-1 rounded-[9px] bg-gradient-to-r from-[#9810c7] to-[#bd00c8] px-2.5 text-[11px] font-semibold text-white shadow-[0_4px_10px_rgba(161,0,190,0.16)] transition hover:-translate-y-0.5 hover:from-[#850caf] hover:to-[#a900b5] focus:outline-none focus:ring-2 focus:ring-fuchsia-200"
         >
-          <span className="text-xl font-normal leading-none">+</span>
+          <span className="text-sm font-normal leading-none">+</span>
           Create Offer
         </Link>
       </section>
@@ -150,14 +150,14 @@ export function ShopOffers() {
                     <tr key={offer._id} className="group border-b border-[#f4e7f5] text-[#24103f] last:border-0 hover:bg-[#fff9ff]">
                       <td className="px-4 py-3">
                         <div className="flex items-center gap-3">
-                          <span className="flex h-[48px] w-[48px] shrink-0 items-center justify-center rounded-[12px] bg-gradient-to-br from-[#fbe1fa] to-[#f8d2f0] text-[#c01691]">
+                          <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-[9px] bg-gradient-to-br from-[#fbe1fa] to-[#f8d2f0] text-[#c01691]">
                             <DrinkIcon />
                           </span>
                           <span className="text-sm font-semibold">{offer.title}</span>
                         </div>
                       </td>
                       <td className="px-3 py-3">
-                        <span className="inline-flex min-w-[90px] justify-center rounded-full bg-[#f3ddfb] px-3 py-1 text-xs font-semibold text-[#850caf]">
+                        <span className="inline-flex min-w-[80px] justify-center rounded-full bg-[#f3ddfb] px-2.5 py-1 text-[11px] font-semibold text-[#850caf]">
                           {offer.rewardType}
                         </span>
                       </td>
@@ -175,10 +175,10 @@ export function ShopOffers() {
                         </span>
                       </td>
                       <td className="px-3 py-3">
-                        <div className="flex items-center justify-end gap-2">
+                        <div className="flex items-center justify-end">
                           <Link
                             to={`/shop/offers/${offer._id}`}
-                            className="inline-flex h-[38px] items-center justify-center gap-1.5 rounded-[10px] border border-[#edc9f5] px-3 text-xs font-semibold text-[#850caf] transition hover:border-[#c65bdb] hover:bg-[#fcf2ff]"
+                            className="inline-flex h-8 items-center justify-center gap-1 rounded-[9px] border border-[#edc9f5] px-2.5 text-[11px] font-semibold text-[#850caf] transition hover:border-[#c65bdb] hover:bg-[#fcf2ff]"
                           >
                             Open
                             <svg viewBox="0 0 24 24" aria-hidden="true" className="h-4 w-4" fill="none" stroke="currentColor" strokeWidth="2.3" strokeLinecap="round" strokeLinejoin="round">
@@ -186,16 +186,6 @@ export function ShopOffers() {
                               <path d="M18 13v6a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1V7a1 1 0 0 1 1-1h6" />
                             </svg>
                           </Link>
-                          <details className="relative">
-                            <summary aria-label={`More actions for ${offer.title}`} className="flex h-[38px] w-[38px] cursor-pointer list-none items-center justify-center rounded-[10px] border border-[#f0def4] text-base font-semibold text-[#4a1268] hover:bg-[#fcf2ff]">
-                              ⋮
-                            </summary>
-                            <div className="absolute right-0 top-[56px] z-20 min-w-36 rounded-xl border border-[#f0d8f4] bg-white p-2 shadow-xl">
-                              <Link className="block rounded-lg px-3 py-2 text-sm font-semibold text-[#5b1672] hover:bg-[#fbecff]" to={`/shop/offers/${offer._id}`}>
-                                View offer
-                              </Link>
-                            </div>
-                          </details>
                         </div>
                       </td>
                     </tr>
