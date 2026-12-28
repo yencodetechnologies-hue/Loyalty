@@ -1,5 +1,6 @@
 
 import { Request, Response } from "express";
+import { Types } from "mongoose";
 import bcrypt from "bcryptjs";
 import { Shop } from "../models/Shop";
 import { Offer } from "../models/Offer";
@@ -32,6 +33,12 @@ export async function dashboard(req: Request, res: Response) {
   const id = shopId(req);
   const start = new Date();
   start.setHours(0, 0, 0, 0);
+  const now = new Date();
+  const period = req.query.period === "week" ? "week" : "month";
+  const periodStart = period === "week"
+    ? new Date(Date.UTC(now.getUTCFullYear(), now.getUTCMonth(), now.getUTCDate() - ((now.getUTCDay() + 6) % 7)))
+    : new Date(Date.UTC(now.getUTCFullYear(), now.getUTCMonth(), 1));
+  const shopObjectId = new Types.ObjectId(id);
 
   const customerIds = await LoyaltyCard.distinct("customerId", {
     shopId: id,
@@ -48,19 +55,50 @@ export async function dashboard(req: Request, res: Response) {
     stamps,
     rewardsAvailable,
     rewardsRedeemed,
-    recent,
+    transactions,
+    firstShopCustomers,
+    activityRows,
   ] = await Promise.all([
     LoyaltyCard.countDocuments({ shopId: id }),
     Offer.countDocuments({ shopId: id, status: "active" }),
     LoyaltyTransaction.countDocuments({ shopId: id, type: "stamp" }),
     Reward.countDocuments({ shopId: id, status: "available" }),
     RewardRedemption.countDocuments({ shopId: id }),
-    LoyaltyTransaction.find({ shopId: id })
+    LoyaltyTransaction.find({ shopId: id, createdAt: { $gte: periodStart, $lte: now } })
       .sort({ createdAt: -1 })
-      .limit(8)
+      .limit(12)
       .populate("customerId", "name mobile")
       .populate("offerId", "title"),
+    LoyaltyCard.aggregate([
+      { $match: { shopId: shopObjectId } },
+      { $group: { _id: "$customerId", firstSeen: { $min: "$createdAt" } } },
+      { $match: { firstSeen: { $gte: periodStart, $lte: now } } },
+      { $sort: { firstSeen: -1 } },
+      { $limit: 12 },
+      { $lookup: { from: User.collection.name, localField: "_id", foreignField: "_id", as: "customer" } },
+      { $unwind: "$customer" },
+      { $project: { _id: 0, kind: { $literal: "customer_joined" }, createdAt: "$firstSeen", customerId: { _id: "$customer._id", name: "$customer.name" } } },
+    ]),
+    LoyaltyTransaction.aggregate([
+      { $match: { shopId: shopObjectId, status: "completed", createdAt: { $gte: periodStart, $lte: now } } },
+      { $group: { _id: { $dateToString: { format: "%Y-%m-%d", date: "$createdAt" } }, customers: { $addToSet: "$customerId" } } },
+      { $project: { _id: 0, date: "$_id", count: { $size: "$customers" } } },
+    ]),
   ]);
+
+  const countsByDate = new Map<string, number>(activityRows.map((row: { date: string; count: number }) => [row.date, row.count]));
+  const activity = [];
+  for (const date = new Date(periodStart); date <= now; date.setUTCDate(date.getUTCDate() + 1)) {
+    const key = date.toISOString().slice(0, 10);
+    activity.push({ date: key, count: countsByDate.get(key) ?? 0 });
+  }
+  const recentActivity = [
+    ...firstShopCustomers,
+    ...transactions.map((transaction) => ({
+      ...transaction.toObject(),
+      kind: transaction.type === "stamp" ? "stamp_awarded" : transaction.type === "redemption" ? "reward_redeemed" : "stamp_adjusted",
+    })),
+  ].sort((a, b) => new Date(b.createdAt).getTime() - new Date(a.createdAt).getTime()).slice(0, 5);
 
   res.json({
     success: true,
@@ -72,7 +110,9 @@ export async function dashboard(req: Request, res: Response) {
       stampsAwarded: stamps,
       rewardsAvailable,
       rewardsRedeemed,
-      recent,
+      activity,
+      recent: recentActivity,
+      period,
     },
   });
 }
