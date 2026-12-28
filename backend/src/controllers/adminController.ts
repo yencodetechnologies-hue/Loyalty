@@ -203,6 +203,7 @@ export async function createShop(req: Request, res: Response) {
     city: req.body.city,
     state: req.body.state,
     country: req.body.country || "India",
+    location: req.body.location,
     description: req.body.description || "",
     status: req.body.status || "active",
     logo: req.file
@@ -239,6 +240,7 @@ export async function updateShop(req: Request, res: Response) {
     "city",
     "state",
     "country",
+    "location",
     "description",
     "status",
     "logo",

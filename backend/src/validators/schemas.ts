@@ -2,6 +2,10 @@
 import { z } from "zod";
 
 const objectId = z.string().regex(/^[a-fA-F0-9]{24}$/, "Invalid id");
+const shopLocationSchema = z.object({
+  latitude: z.number().min(-90).max(90),
+  longitude: z.number().min(-180).max(180),
+});
 
 export const adminLoginSchema = z.object({
   email: z.string().email(),
@@ -19,6 +23,7 @@ export const shopRegisterSchema = z.object({
   city: z.string().min(2),
   state: z.string().min(2),
   country: z.string().min(2).default("India"),
+  location: shopLocationSchema.optional(),
   description: z.string().max(2000).optional(),
 });
 
@@ -74,6 +79,7 @@ export const shopCreateSchema = z.object({
   city: z.string().min(2),
   state: z.string().min(2),
   country: z.string().min(2).default("India"),
+  location: shopLocationSchema.optional(),
   description: z.string().max(2000).optional(),
   status: z.enum(["active", "inactive", "pending"]).optional(),
   logo: z.string().optional(),
@@ -93,6 +99,7 @@ export const shopProfileSchema = z.object({
   city: z.string().min(2).optional(),
   state: z.string().min(2).optional(),
   country: z.string().min(2).optional(),
+  location: shopLocationSchema.optional(),
   description: z.string().max(2000).optional(),
   status: z.enum(["active", "inactive"]).optional(),
   openingHours: z

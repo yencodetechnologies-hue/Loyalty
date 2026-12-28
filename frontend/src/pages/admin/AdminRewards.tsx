@@ -5,7 +5,7 @@ import { Gift, Ticket, Star } from "lucide-react";
 import { StatusBadge } from "../../components/ui";
 import { DataTable } from "../../components/DataTable";
 import { api } from "../../services/api";
-import adminRewardsImage from "../../assets/adminrewards.png";
+import { PageHeader } from "../../components/ui";
 
 function useList(
   key: string,
@@ -130,31 +130,10 @@ export function AdminRewards() {
 
   return (
     <div className="w-full space-y-7">
-      {/* Hero banner */}
-      <section className="panel-3d relative flex min-h-[145px] items-center overflow-hidden rounded-[20px] border border-purple-100/70 bg-gradient-to-r from-[#fceafa] via-[#f6e3fb] to-[#ebc8fa] px-6 py-6 sm:px-8">
-        <div className="relative z-10 max-w-[65%]">
-          <p className="mb-1.5 text-[11px] font-extrabold uppercase tracking-[0.16em] text-pink-600 sm:text-xs">
-            Loyalty Rewards
-          </p>
-
-          <h1 className="text-3xl font-extrabold tracking-tight text-[#32134d] sm:text-[40px]">
-            Rewards
-          </h1>
-
-          <p className="mt-1 text-sm font-medium text-[#655273] sm:text-base">
-            Unlocked rewards and redemption history.
-          </p>
-        </div>
-
-        {/* Rewards illustration */}
-        <div className="pointer-events-none absolute inset-y-0 right-4 flex w-[38%] items-center justify-center sm:right-8">
-          <img
-            src={adminRewardsImage}
-            alt="Gift and rewards illustration"
-            className="h-[125px] w-full object-contain object-center sm:h-[145px]"
-          />
-        </div>
-      </section>
+      <PageHeader
+        title="Rewards"
+        subtitle="Unlocked rewards and redemption history."
+      />
 
       {/* Unlocked rewards */}
       <section>

@@ -1,6 +1,6 @@
 import { useQuery } from "@tanstack/react-query";
 import { api } from "../../services/api";
-import adminTransactionHero from "../../assets/admintransaction.png";
+import { PageHeader } from "../../components/ui";
 
 function useList(key: string, url: string, params?: Record<string, string>) {
   return useQuery({
@@ -162,32 +162,10 @@ export function AdminTransactions() {
   return (
     <div className="mx-auto w-full max-w-[1500px] space-y-7 px-6 py-6 text-[#321344] max-md:px-4">
 
-      {/* Hero section */}
-      <section className="relative flex min-h-[162px] items-center overflow-hidden rounded-[20px] border border-purple-100 bg-gradient-to-r from-[#fff0fc] via-[#f8e3fc] to-[#f3d9fa] px-8 py-6 shadow-[0_8px_24px_rgba(105,55,120,0.07)] max-md:px-5">
-
-        <div className="relative z-10">
-          <p className="mb-2 text-sm font-extrabold tracking-wide text-[#c21b91]">
-            LOYALTY REWARDS
-          </p>
-
-          <h1 className="text-[40px] font-extrabold leading-tight tracking-tight text-[#321344] max-md:text-[29px]">
-            Transactions
-          </h1>
-
-          <p className="mt-2 text-[17px] text-[#66536f] max-md:max-w-[230px] max-md:text-sm">
-            Loyalty stamps, adjustments, and redemptions across all shops.
-          </p>
-        </div>
-
-        {/* Admin Transactions Hero Image */}
-        <div className="pointer-events-none absolute inset-y-0 right-5 flex w-[42%] max-w-[440px] items-center justify-center max-md:right-[-10px] max-md:w-[48%]">
-          <img
-            src={adminTransactionHero}
-            alt="Transactions illustration"
-            className="h-full max-h-[155px] w-full object-contain object-right"
-          />
-        </div>
-      </section>
+      <PageHeader
+        title="Transactions"
+        subtitle="Loyalty stamps, adjustments, and redemptions across all shops."
+      />
 
       {/* Transactions */}
       {query.data?.items?.length ? (

@@ -8,14 +8,12 @@ import {
   Store,
   UserRound,
   MapPin,
-  Check,
-  X,
   Ban,
 } from "lucide-react";
 import { SearchField } from "../../components/ui";
 
-import shopAdminHero from "../../assets/shopadmin-hero.png";
 import { api, apiError } from "../../services/api";
+import { PageHeader } from "../../components/ui";
 
 function useList(
   key: string,
@@ -41,23 +39,15 @@ export function AdminShops() {
 
   const client = useQueryClient();
 
-  async function act(
-    id: string,
-    action: "approve" | "reject" | "delete"
-  ) {
+  async function setShopActive(id: string, active: boolean) {
     try {
-      if (action === "delete") {
-        await api.delete(`/admin/shops/${id}`);
+      if (active) {
+        await api.post(`/admin/shops/${id}/approve`);
       } else {
-        await api.post(
-          `/admin/shops/${id}/${action}`,
-          action === "reject"
-            ? { reason: "Rejected by administrator" }
-            : {}
-        );
+        await api.delete(`/admin/shops/${id}`);
       }
 
-      toast.success("Shop updated");
+      toast.success(active ? "Shop activated" : "Shop deactivated");
 
       client.invalidateQueries({
         queryKey: ["admin-shops"],
@@ -68,31 +58,12 @@ export function AdminShops() {
   }
 
   return (
-    <div className="min-h-full space-y-5 pb-8">
+    <div className="min-h-full space-y-5 pb-2">
 
-      {/* Page Hero */}
-      <section className="relative isolate flex min-h-[150px] items-center overflow-hidden rounded-[22px] border border-purple-100 bg-gradient-to-r from-[#fff4fc] via-[#f9e9ff] to-[#f3dcff] px-7 py-6 shadow-[0_8px_25px_rgba(126,34,206,0.07)] sm:px-9">
-
-        <div className="relative z-10 max-w-[58%]">
-          <p className="mb-2 text-xs font-extrabold uppercase tracking-[0.12em] text-[#c02691]">
-            Loyalty Rewards
-          </p>
-
-          <h1 className="text-[28px] font-extrabold leading-tight tracking-tight text-[#291044] sm:text-[32px]">
-            Shops
-          </h1>
-
-          <p className="mt-2 text-sm font-medium text-[#5d496d] sm:text-base">
-            Approve, edit, and deactivate shops.
-          </p>
-        </div>
-
-        <img
-          src={shopAdminHero}
-          alt="Shop illustration"
-          className="pointer-events-none absolute bottom-0 right-5 z-0 h-[135px] w-[39%] object-contain object-bottom sm:right-10 sm:h-[150px]"
-        />
-      </section>
+      <PageHeader
+        title="Shops"
+        subtitle="Manage, edit, and deactivate shops."
+      />
 
       {/* Search and Filters */}
       <section className="flex flex-wrap items-center gap-3 rounded-[20px] border border-white bg-white/85 p-3.5 shadow-[0_7px_20px_rgba(126,34,206,0.08)]">
@@ -121,7 +92,7 @@ export function AdminShops() {
 
         <Link
           to="/admin/shops/add"
-          className="ml-auto inline-flex h-[48px] shrink-0 items-center justify-center gap-2 rounded-[15px] bg-gradient-to-r from-[#8420a0] to-[#65117f] px-6 text-sm font-bold text-white shadow-[0_5px_12px_rgba(126,34,206,0.2)] transition hover:-translate-y-0.5 hover:shadow-lg"
+          className="ml-0 inline-flex h-[48px] shrink-0 items-center justify-center gap-2 rounded-[15px] bg-gradient-to-r from-[#8420a0] to-[#65117f] px-6 text-sm font-bold text-white shadow-[0_5px_12px_rgba(126,34,206,0.2)] transition hover:-translate-y-0.5 hover:shadow-lg sm:ml-auto"
         >
           <Plus size={21} />
           Add shop
@@ -233,32 +204,25 @@ export function AdminShops() {
                       <td className="px-5 py-5">
                         <div className="flex items-center gap-2.5">
 
-                          <button
-                            type="button"
-                            onClick={() => act(shop._id, "approve")}
-                            className="inline-flex h-10 items-center gap-2 rounded-[13px] border border-[#eadcf0] bg-white px-4 text-xs font-bold text-[#75168d] shadow-[0_3px_5px_rgba(70,30,90,0.12)] transition hover:bg-purple-50"
-                          >
-                            <Check size={17} />
-                            Approve
-                          </button>
-
-                          <button
-                            type="button"
-                            onClick={() => act(shop._id, "reject")}
-                            className="inline-flex h-10 items-center gap-2 rounded-[13px] border border-[#eadcf0] bg-white px-4 text-xs font-bold text-[#a21caf] shadow-[0_3px_5px_rgba(70,30,90,0.12)] transition hover:bg-rose-50"
-                          >
-                            <X size={18} />
-                            Reject
-                          </button>
-
-                          <button
-                            type="button"
-                            onClick={() => act(shop._id, "delete")}
-                            className="inline-flex h-10 items-center gap-2 rounded-[13px] bg-gradient-to-r from-[#f41470] to-[#dc0757] px-4 text-xs font-bold text-white shadow-[0_4px_9px_rgba(225,0,85,0.18)] transition hover:-translate-y-0.5 hover:shadow-md"
-                          >
-                            <Ban size={17} />
-                            Deactivate
-                          </button>
+                          {shop.status === "active" ? (
+                            <button
+                              type="button"
+                              onClick={() => setShopActive(shop._id, false)}
+                              className="inline-flex h-10 items-center gap-2 rounded-[13px] bg-gradient-to-r from-[#f41470] to-[#dc0757] px-4 text-xs font-bold text-white shadow-[0_4px_9px_rgba(225,0,85,0.18)] transition hover:-translate-y-0.5 hover:shadow-md"
+                            >
+                              <Ban size={17} />
+                              Deactivate
+                            </button>
+                          ) : (
+                            <button
+                              type="button"
+                              onClick={() => setShopActive(shop._id, true)}
+                              className="inline-flex h-10 items-center gap-2 rounded-[13px] bg-gradient-to-r from-[#159447] to-[#08763a] px-4 text-xs font-bold text-white shadow-[0_4px_9px_rgba(10,120,60,0.18)] transition hover:-translate-y-0.5 hover:shadow-md"
+                            >
+                              <Store size={17} />
+                              Activate
+                            </button>
+                          )}
 
                         </div>
                       </td>

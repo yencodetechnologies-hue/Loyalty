@@ -23,6 +23,7 @@ import CustomerLayout from "../../pages/customer/CustomerLayout";
 import { OfferExpiryCountdown } from "../../components/OfferExpiryCountdown";
 import { CustomerQRScanner } from "./CustomerQRScanner";
 import { api, apiError } from "../../services/api";
+import { PageHeader } from "../../components/ui";
 
 type ShopSummary = {
   _id?: string;
@@ -201,28 +202,18 @@ export function CustomerDashboard() {
   return (
     <CustomerLayout>
       <div className="text-[#32183f]">
-        <section className="relative overflow-hidden rounded-[28px] bg-gradient-to-r from-[#f8dff3] via-[#f2e2fb] to-[#e9e2ff] p-7 sm:p-10">
-          <div className="relative z-10 max-w-[620px]">
-            <p className="flex items-center gap-2 text-sm font-semibold text-[#963ca5]">
-              <Sparkles size={17} /> YOUR REWARDS SPACE
-            </p>
-            <h2 className="mt-4 text-3xl font-bold leading-tight text-[#51245f] sm:text-4xl">
-              Hello, {data.greetingName || "Welcome Back"}!
-            </h2>
-            <p className="mt-3 max-w-[470px] text-sm leading-6 text-[#765b80] sm:text-base">
-              Keep shopping at your favourite places, collect stamps, and unlock exciting rewards.
-            </p>
+        <PageHeader
+          title={`Hello, ${data.greetingName || "Welcome Back"}!`}
+          subtitle="Keep shopping at your favourite places, collect stamps, and unlock exciting rewards."
+          action={(
             <Link
               to="/customer/explore"
-              className="mt-6 inline-flex items-center gap-2 rounded-full bg-gradient-to-r from-[#c04db5] to-[#9139b2] px-6 py-3 text-sm font-bold text-white shadow-md transition hover:-translate-y-0.5"
+              className="inline-flex items-center gap-2 rounded-[5px] bg-gradient-to-r from-[#c04db5] to-[#9139b2] px-5 py-3 text-sm font-bold text-white shadow-md transition hover:-translate-y-0.5"
             >
               Explore Shops <ArrowRight size={17} />
             </Link>
-          </div>
-          <div className="absolute -right-8 -top-12 hidden h-64 w-64 rounded-full border-[35px] border-white/20 sm:block" />
-          <div className="absolute bottom-[-70px] right-24 hidden h-48 w-48 rounded-full bg-white/20 sm:block" />
-          <Gift className="absolute bottom-8 right-12 hidden text-[#a66bb5]/30 sm:block" size={110} />
-        </section>
+          )}
+        />
 
         <section className="mt-8 grid grid-cols-1 gap-4 sm:grid-cols-2 xl:grid-cols-4">
           {stats.map((stat) => {

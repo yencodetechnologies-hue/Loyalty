@@ -19,7 +19,6 @@ import {
 } from "lucide-react";
 import { toast } from "sonner";
 
-import settingsHero from "../../assets/settingshero.png";
 import { api, apiError } from "../../services/api";
 import {
   Button,
@@ -27,6 +26,7 @@ import {
   ErrorState,
   Field,
   Input,
+  PageHeader,
   Select,
   Skeleton,
 } from "../../components/ui";
@@ -303,31 +303,10 @@ export function ShopSettings() {
   return (
     <div className="mx-auto w-full max-w-[1400px] space-y-5 text-[#392044]">
 
-      {/* SETTINGS HERO */}
-      <div className="relative min-h-[145px] overflow-hidden rounded-3xl border border-[#f0dff3] bg-gradient-to-r from-[#f4dcfa] via-[#faeafa] to-[#fff0f5] px-6 py-6 sm:px-8">
-        <div className="relative z-10 flex min-h-[95px] items-center">
-          <div className="flex items-center gap-4">
-            <div className="flex h-16 w-16 shrink-0 items-center justify-center rounded-2xl border border-white/80 bg-white/75 text-[#8d20a5] shadow-sm">
-              <SettingsIcon size={32} />
-            </div>
-
-            <div>
-              <h1 className="text-2xl font-extrabold tracking-tight text-[#392044] sm:text-3xl">
-                Settings
-              </h1>
-              <p className="mt-1 max-w-xl text-sm text-[#795d83]">
-                Manage your shop operations, team, notifications and loyalty preferences.
-              </p>
-            </div>
-          </div>
-        </div>
-
-        <img
-          src={settingsHero}
-          alt=""
-          className="pointer-events-none absolute bottom-0 right-0 hidden h-full max-w-[42%] object-contain object-right-bottom sm:block"
-        />
-      </div>
+      <PageHeader
+        title="Settings"
+        subtitle="Manage your shop operations, team, notifications and loyalty preferences."
+      />
 
       {/* SETTINGS TABS */}
       <div className="flex flex-wrap gap-3">

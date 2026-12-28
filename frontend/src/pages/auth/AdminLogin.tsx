@@ -7,7 +7,7 @@ import { apiError } from "../../services/api";
 import { APP_NAME } from "../../utils/cn";
 import { Button, Card, Field, Input, PasswordInput } from "../../components/ui";
 import { toast } from "sonner";
-import AdminLoginLeft from "../../assets/AdminLoginLeft.png";
+import AdminLoginLeft from "../../assets/optimized/AdminLoginLeft.jpg";
 
 export function AdminLogin() {
   const { loginAdmin } = useAuth();
@@ -82,9 +82,9 @@ export function AdminLogin() {
             <div className="pointer-events-none absolute -right-16 -top-16 h-44 w-44 rounded-full bg-purple-200/40 blur-3xl" />
 
             <div className="relative z-10">
-              <p className="text-sm font-bold text-purple-700">{APP_NAME}</p>
+              <p className="text-sm font-bold uppercase tracking-widest text-[#a044b0]">Platform Admin</p>
 
-              <h1 className="mt-3 text-3xl font-extrabold tracking-tight text-[#351044] sm:text-4xl">
+              <h1 className="mt-2 text-3xl font-bold text-[#32183f] sm:text-4xl">
                 Super Admin Login
               </h1>
 

@@ -1,7 +1,6 @@
 
 import { Link } from "react-router-dom";
 import { useQuery } from "@tanstack/react-query";
-import shopHero from "../../assets/shopadmin-hero.png";
 
 import {
   CreditCard,
@@ -18,6 +17,7 @@ import { QRCodeImage } from "../../components/QRCodeImage";
 import {
   Button,
   ErrorState,
+  PageHeader,
   Skeleton,
 } from "../../components/ui";
 
@@ -94,45 +94,18 @@ export function ShopDashboard() {
   return (
     <div className="space-y-7 text-[#392044]">
 
-      {/* WELCOME SECTION */}
-      <div className="relative overflow-hidden rounded-3xl bg-gradient-to-r from-[#f4dcfa] via-[#f9e8f8] to-[#fce9f1] p-6 sm:p-8">
-
-        <div className="relative z-10 max-w-xl sm:max-w-[58%]">
-          <span className="inline-flex rounded-full bg-white/70 px-4 py-1.5 text-xs font-bold uppercase tracking-wider text-[#9852a9]">
-            Shop Overview
-          </span>
-
-          <h1 className="mt-4 text-2xl font-extrabold tracking-tight text-[#392044] sm:text-3xl">
-            Welcome to your dashboard!
-          </h1>
-
-          <p className="mt-2 max-w-md text-sm leading-6 text-[#795d83]">
-            Here's what's happening with your shop and loyalty
-            programme. Keep your customers coming back for more.
-          </p>
-
+      <PageHeader
+        title="Shop Overview"
+        subtitle="Here's what's happening with your shop and loyalty programme. Keep your customers coming back for more."
+        action={(
           <Link to="/shop/scan">
-            <Button className="mt-5 !bg-gradient-to-r !from-purple-600 !to-fuchsia-600 !text-white hover:!from-purple-700 hover:!to-fuchsia-700 shadow-md shadow-purple-200">
+            <Button className="!bg-gradient-to-r !from-purple-600 !to-fuchsia-600 !text-white hover:!from-purple-700 hover:!to-fuchsia-700 shadow-md shadow-purple-200">
               <QrCode size={17} />
               Scan Customer QR
             </Button>
           </Link>
-        </div>
-
-        {/* DECORATIVE BACKGROUND EFFECTS */}
-        <div className="pointer-events-none absolute -right-10 -top-16 h-64 w-64 rounded-full bg-white/30 blur-2xl" />
-
-        <div className="pointer-events-none absolute -bottom-24 right-24 h-56 w-56 rounded-full bg-[#d9b2e8]/30 blur-2xl" />
-
-        {/* SHOP ILLUSTRATION */}
-        <div className="pointer-events-none absolute right-3 top-1/2 hidden -translate-y-1/2 sm:block">
-          <img
-            src={shopHero}
-            alt="Pastel shop with loyalty rewards"
-            className="h-56 w-56 object-contain lg:h-72 lg:w-72"
-          />
-        </div>
-      </div>
+        )}
+      />
 
       <section className="flex flex-col items-center gap-5 rounded-2xl border border-[#f0e1f3] bg-white p-5 shadow-[0_4px_18px_rgba(120,70,140,0.05)] sm:flex-row sm:p-6">
         <div className="flex h-[188px] w-[188px] shrink-0 items-center justify-center rounded-2xl border border-[#ead9ed] bg-white p-2">

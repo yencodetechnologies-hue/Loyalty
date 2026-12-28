@@ -196,14 +196,14 @@ export function PageHeader({
   return (
     <div className="mb-6 flex flex-wrap items-end justify-between gap-3">
       <div>
-        <p className="mb-1 text-xs font-semibold uppercase tracking-[0.16em] text-purple-700">
+        <p className="mb-1 text-sm font-bold uppercase tracking-widest text-[#a044b0]">
           Loyalty Rewards
         </p>
-        <h1 className="text-2xl font-bold tracking-tight text-slate-900 md:text-[1.7rem]">
+        <h1 className="mt-2 text-3xl font-bold text-[#32183f] sm:text-4xl">
           {title}
         </h1>
         {subtitle ? (
-          <p className="mt-1 max-w-2xl text-sm leading-6 text-slate-500">
+          <p className="mt-3 max-w-2xl text-sm leading-6 text-[#897b8e] sm:text-base">
             {subtitle}
           </p>
         ) : null}

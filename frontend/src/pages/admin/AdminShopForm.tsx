@@ -3,6 +3,7 @@ import { useState, type FormEvent } from "react";
 import { useNavigate } from "react-router-dom";
 import { toast } from "sonner";
 import { ArrowLeft } from "lucide-react";
+import { ShopLocationPicker, type ShopLocation } from "../../components/ShopLocationPicker";
 
 import { api, apiError } from "../../services/api";
 import {
@@ -10,6 +11,7 @@ import {
   Card,
   Field,
   Input,
+  PageHeader,
   Select,
   Textarea,
 } from "../../components/ui";
@@ -25,6 +27,7 @@ const emptyShop = {
   city: "",
   state: "",
   country: "India",
+  location: null as ShopLocation | null,
   description: "",
   status: "active",
 };
@@ -50,6 +53,7 @@ export function AdminShopForm() {
       const payload = {
         ...form,
         password: form.password || undefined,
+        location: form.location ?? undefined,
       };
 
       const res = await api.post("/admin/shops", payload);
@@ -82,22 +86,10 @@ export function AdminShopForm() {
         <ArrowLeft size={17} />
       </button>
 
-      {/* Page heading */}
-      <section className="relative flex min-h-[130px] w-full items-center overflow-hidden rounded-2xl border border-purple-100 bg-gradient-to-r from-[#f9e8fc] via-[#f5e3fa] to-[#efd5fa] px-6 py-5 shadow-[0_8px_24px_rgba(105,55,120,0.07)]">
-        <div className="relative z-10">
-          <p className="mb-1 text-[10px] font-extrabold uppercase tracking-[0.14em] text-[#bd299d]">
-            Loyalty Rewards
-          </p>
-
-          <h1 className="text-[25px] font-bold leading-tight tracking-tight text-[#321044]">
-            Add shop
-          </h1>
-
-          <p className="mt-1.5 text-[13px] text-[#74647b]">
-            Create a shop and its owner account. Leave the password blank to issue an invitation.
-          </p>
-        </div>
-      </section>
+      <PageHeader
+        title="Add shop"
+        subtitle="Create a shop and its owner account. Leave the password blank to issue an invitation."
+      />
 
       {/* Shop form */}
       <Card>
@@ -189,6 +181,11 @@ export function AdminShopForm() {
               required
             />
           </Field>
+
+          <ShopLocationPicker
+            value={form.location}
+            onChange={(location) => setForm((current) => ({ ...current, location }))}
+          />
 
           <Field label="Status">
             <Select

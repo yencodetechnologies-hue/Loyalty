@@ -14,6 +14,7 @@ import {
 } from "lucide-react";
 import CustomerLayout from "../../pages/customer/CustomerLayout";
 import { api } from "../../services/api";
+import { PageHeader } from "../../components/ui";
 
 interface ProfileData {
   name: string;
@@ -150,21 +151,10 @@ export function CustomerProfile() {
       <div className="min-h-screen bg-[#fcf8ff] p-4 sm:p-6 lg:p-8">
         <div className="mx-auto max-w-5xl">
 
-          {/* Page heading */}
-          <div className="mb-8">
-            <div className="mb-2 flex items-center gap-2 text-sm font-semibold text-[#a34bb5]">
-              <UserRound size={17} />
-              CUSTOMER ACCOUNT
-            </div>
-
-            <h1 className="text-3xl font-bold text-[#392044]">
-              My Profile
-            </h1>
-
-            <p className="mt-2 text-sm text-[#887b91]">
-              Manage your personal information and account details.
-            </p>
-          </div>
+          <PageHeader
+            title="My Profile"
+            subtitle="Manage your personal information and account details."
+          />
 
           {/* Profile banner */}
           <div className="relative mb-6 overflow-hidden rounded-3xl bg-gradient-to-r from-[#e9c5f2] via-[#f6d9ef] to-[#e5d7ff] p-6 sm:p-8">

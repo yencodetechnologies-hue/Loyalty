@@ -254,7 +254,7 @@ export function DashboardLayout({
 
   return (
     <div
-      className={`min-h-screen w-full max-w-none lg:grid ${
+      className={`min-h-0 w-full max-w-none lg:min-h-screen lg:grid ${
         "lg:grid-cols-[200px_minmax(0,1fr)]"
       } ${colors.main}`}
     >
@@ -350,7 +350,7 @@ export function DashboardLayout({
       </aside>
 
       {/* MAIN CONTENT */}
-      <div className="flex min-h-screen min-w-0 w-full flex-col">
+      <div className="flex min-h-0 min-w-0 w-full flex-col lg:min-h-screen">
         {/* TOP HEADER */}
         <AppHeader className="px-3 sm:px-4">
           <button
@@ -386,7 +386,7 @@ export function DashboardLayout({
                     <HeaderDropdownPanel
                       closeLabel="Close notifications"
                       onClose={() => setNotificationOpen(false)}
-                      className="w-[min(360px,calc(100vw-24px))]"
+                      className="w-[min(360px,calc(100vw-24px))] max-lg:fixed max-lg:left-3 max-lg:right-3 max-lg:top-[84px] max-lg:w-auto"
                     >
                       <div className="flex items-center justify-between border-b border-purple-100 px-4 py-3">
                         <div>
@@ -570,7 +570,7 @@ export function DashboardLayout({
 
         {/* PAGE CONTENT */}
         <main
-          className={`min-h-[calc(100vh-82px)] w-full min-w-0 flex-1 ${
+          className={`min-h-0 w-full min-w-0 flex-1 lg:min-h-[calc(100vh-82px)] ${
             isShopTheme
               ? "px-3 py-4 md:px-4 md:py-5 xl:px-5"
               : "px-3 py-4 md:px-4 md:py-5 xl:px-5"

@@ -19,13 +19,12 @@ import {
   Users,
 } from "lucide-react";
 
-import adminSettingsImage from "../../assets/adminsettings.png";
-
 import { api, apiError } from "../../services/api";
 import {
   EmptyState,
   Field,
   Input,
+  PageHeader,
   Skeleton,
 } from "../../components/ui";
 import { DataTable } from "../../components/DataTable";
@@ -129,30 +128,10 @@ export function AdminSettings() {
 
   return (
     <div className="mx-auto w-full max-w-[1500px] space-y-4 pb-6">
-      {/* Settings hero */}
-      <section className="panel-3d relative flex min-h-[125px] items-center justify-between overflow-hidden rounded-2xl border border-purple-100 bg-gradient-to-r from-[#f9e5ff] via-[#f5ddfc] to-[#edc5fa] px-5 py-4 shadow-[0_5px_15px_rgba(126,50,150,0.08)] sm:min-h-[125px] sm:px-6">
-        <div className="relative z-10 max-w-[65%]">
-          <p className="mb-1 text-[10px] font-extrabold tracking-wider text-fuchsia-700 sm:text-[11px]">
-            LOYALTY REWARDS
-          </p>
-
-          <h1 className="text-2xl font-extrabold tracking-tight text-[#321044] md:text-3xl">
-            Settings
-          </h1>
-
-          <p className="mt-1 text-xs font-medium text-purple-900 md:text-sm">
-            Platform identity, QR lifetime, and future subscription plans.
-          </p>
-        </div>
-
-        <div className="absolute bottom-0 right-3 flex h-full w-[35%] items-center justify-center sm:right-8 sm:w-[30%]">
-          <img
-            src={adminSettingsImage}
-            alt="Settings illustration"
-            className="relative z-10 h-full max-h-[120px] w-full object-contain object-right"
-          />
-        </div>
-      </section>
+      <PageHeader
+        title="Settings"
+        subtitle="Platform identity, QR lifetime, and future subscription plans."
+      />
 
       {/* Platform identity */}
       <section className="rounded-2xl border border-purple-100 bg-white/90 p-4 shadow-[0_5px_15px_rgba(126,50,150,0.08)] md:p-5">

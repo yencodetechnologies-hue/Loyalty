@@ -43,6 +43,10 @@ export interface IShop {
   city: string;
   state: string;
   country: string;
+  location?: {
+    latitude: number;
+    longitude: number;
+  };
   logo?: string;
   description: string;
   status: ShopStatus;
@@ -152,6 +156,10 @@ const shopSchema = new Schema<IShop>(
       required: true,
       trim: true,
       default: "India",
+    },
+    location: {
+      latitude: { type: Number, min: -90, max: 90 },
+      longitude: { type: Number, min: -180, max: 180 },
     },
     logo: String,
     description: {

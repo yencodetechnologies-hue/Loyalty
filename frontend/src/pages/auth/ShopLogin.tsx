@@ -7,13 +7,14 @@ import { api, apiError } from "../../services/api";
 import { APP_NAME } from "../../utils/cn";
 import { Field, Input, PasswordInput } from "../../components/ui";
 import { toast } from "sonner";
-import LoginLeft from "../../assets/LoginLeft.png";
+import LoginLeft from "../../assets/optimized/LoginLeft.jpg";
+import { LoginTypeToggle } from "../../components/LoginTypeToggle";
 
 export function ShopLogin() {
   const { loginShop } = useAuth();
   const navigate = useNavigate();
 
-  const [identifier, setIdentifier] = useState("owner@freshjuice.local");
+  const [identifier, setIdentifier] = useState("");
   const [password, setPassword] = useState("");
   const [invite, setInvite] = useState("");
   const [invitePassword, setInvitePassword] = useState("");
@@ -95,10 +96,11 @@ export function ShopLogin() {
       <section className="flex min-h-screen items-center justify-center bg-[#fff8fd] px-6 py-8 lg:px-12">
         <div className="w-full max-w-[560px] space-y-5">
           <div className="relative rounded-[30px] border border-[#f1e1f2] bg-white/90 px-8 py-7 shadow-[0_12px_35px_rgba(105,55,120,0.10)]">
+            <LoginTypeToggle active="shop" />
             <div className="relative z-10">
-              <p className="text-sm font-semibold text-[#963ca5]">{APP_NAME}</p>
+              <p className="text-sm font-bold uppercase tracking-widest text-[#a044b0]">Shop Workspace</p>
 
-              <h1 className="mt-2 text-[30px] font-bold tracking-tight text-[#32183f]">
+              <h1 className="mt-2 text-3xl font-bold text-[#32183f] sm:text-4xl">
                 Shop Login
               </h1>
 
@@ -139,12 +141,6 @@ export function ShopLogin() {
                 </Link>
               </p>
 
-              <p className="mt-5 text-sm text-[#65566d]">
-                Administrator?{" "}
-                <Link className="font-bold text-[#8735a5] hover:underline" to="/admin/login">
-                  Open admin login
-                </Link>
-              </p>
             </div>
           </div>
 

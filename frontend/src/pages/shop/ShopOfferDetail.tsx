@@ -165,6 +165,8 @@ export function ShopOfferDetail() {
             src={offer.image}
             alt=""
             className="mb-4 h-28 rounded-2xl object-cover shadow-[0_12px_24px_rgba(126,34,206,0.14)]"
+            loading="lazy"
+            decoding="async"
           />
         ) : null}
 

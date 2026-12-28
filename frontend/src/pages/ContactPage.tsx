@@ -14,6 +14,7 @@ import {
   ChevronDown,
   Send,
   PenLine,
+  MessageCircle,
 } from "lucide-react";
 import {
   FaInstagram,
@@ -26,6 +27,14 @@ import { api } from "../services/api";
 import "./ContactPage.css";
 
 export function ContactPage() {
+  const [delivery, setDelivery] = useState<{
+    supportEmail: string;
+    supportPhone: string;
+    emailStatus: "sent" | "ready" | "failed" | "unavailable";
+    whatsappStatus: "sent" | "ready" | "failed" | "unavailable";
+    emailUrl: string | null;
+    whatsappUrl: string | null;
+  } | null>(null);
   const [formData, setFormData] = useState({
     name: "",
     email: "",
@@ -54,7 +63,8 @@ export function ContactPage() {
     setErrorMsg("");
     setSubmitting(true);
     try {
-      await api.post("/contact", formData);
+      const response = await api.post("/contact", formData);
+      setDelivery(response.data.data);
       setSubmitted(true);
       setFormData({
         name: "",
@@ -121,6 +131,8 @@ export function ContactPage() {
             src={contactHero}
             alt="Loyalty Rewards customer support illustration"
             className="contact-hero-image"
+            fetchPriority="high"
+            decoding="async"
           />
         </div>
       </section>
@@ -258,9 +270,25 @@ export function ContactPage() {
               <ShieldCheck />
               <h3>Thank You!</h3>
               <p>
-                Your message has been prepared successfully.
-                Our team will be happy to assist you.
+                {delivery?.emailStatus === "sent" || delivery?.whatsappStatus === "sent"
+                  ? "Your message was sent to our support team."
+                  : "Choose a channel below to send your message to our support team."}
               </p>
+              <div className="contact-delivery-actions">
+                {delivery?.emailStatus === "sent" ? (
+                  <span><Mail size={17} /> Email sent to {delivery.supportEmail}</span>
+                ) : delivery?.emailUrl ? (
+                  <a href={delivery.emailUrl}><Mail size={17} /> Send email to {delivery.supportEmail}</a>
+                ) : null}
+                {delivery?.whatsappStatus === "sent" ? (
+                  <span><MessageCircle size={17} /> WhatsApp message sent</span>
+                ) : delivery?.whatsappUrl ? (
+                  <a href={delivery.whatsappUrl} target="_blank" rel="noreferrer"><MessageCircle size={17} /> Send WhatsApp message</a>
+                ) : null}
+                {delivery?.emailStatus === "failed" || delivery?.whatsappStatus === "failed" ? (
+                  <small>A delivery service could not send automatically. Use the channel buttons to retry.</small>
+                ) : null}
+              </div>
               <button onClick={() => setSubmitted(false)}>
                 Send Another Message
               </button>

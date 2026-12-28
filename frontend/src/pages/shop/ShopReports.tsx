@@ -62,26 +62,10 @@ export function ShopReports() {
   return (
     <div className="space-y-6 text-[#392044]">
 
-      {/* PAGE HEADER */}
-      <div className="relative overflow-hidden rounded-3xl border border-[#f0e1f3] bg-gradient-to-r from-[#f4dcfa] via-[#f9e8f8] to-[#fce9f1] px-6 py-7 sm:px-8">
-        <div className="relative z-10">
-          <div className="flex h-14 w-14 items-center justify-center rounded-2xl border border-white/70 bg-white/70 text-[#8b35a4] shadow-sm">
-            <FileSpreadsheet size={28} />
-          </div>
-
-          <h1 className="mt-4 text-2xl font-extrabold text-[#392044] sm:text-3xl">
-            Reports
-          </h1>
-
-          <p className="mt-2 max-w-xl text-sm text-[#795d83]">
-            View customer activity, track reward redemptions
-            and export your shop reports.
-          </p>
-        </div>
-
-        <div className="pointer-events-none absolute -right-8 -top-16 h-56 w-56 rounded-full bg-white/30 blur-2xl" />
-        <div className="pointer-events-none absolute -bottom-20 right-32 h-48 w-48 rounded-full bg-[#d9b2e8]/30 blur-2xl" />
-      </div>
+      <PageHeader
+        title="Reports"
+        subtitle="View customer activity, track reward redemptions and export your shop reports."
+      />
 
       {/* REPORT SELECTION */}
       {!selectedReport && (

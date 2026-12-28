@@ -13,6 +13,7 @@ import {
 } from "lucide-react";
 import CustomerLayout from "../../pages/customer/CustomerLayout";
 import { api } from "../../services/api";
+import { PageHeader } from "../../components/ui";
 
 type NotificationType = "reward" | "offer" | "expiry" | "activity";
 type FilterType = "all" | "unread" | "read";
@@ -248,38 +249,20 @@ const Notifications = () => {
       <div className="min-h-screen bg-gradient-to-br from-pink-50 via-white to-purple-50 p-4 md:p-8">
         <div className="max-w-5xl mx-auto">
 
-          {/* Header */}
-          <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4 mb-8">
-            <div>
-              <div className="flex items-center gap-3">
-                <div className="p-3 rounded-2xl bg-gradient-to-br from-pink-500 to-purple-600 text-white shadow-lg">
-                  <Bell className="w-6 h-6" />
-                </div>
-
-                <div>
-                  <h1 className="text-2xl md:text-3xl font-bold text-gray-800">
-                    Notifications
-                  </h1>
-                  <p className="text-gray-500 text-sm mt-1">
-                    Stay updated with your rewards and offers
-                  </p>
-                </div>
-              </div>
-            </div>
-
-            {unreadCount > 0 && (
+          <PageHeader
+            title="Notifications"
+            subtitle="Stay updated with your rewards and offers."
+            action={unreadCount > 0 ? (
               <button
                 onClick={markAllAsRead}
                 disabled={actionLoading === "read-all"}
-                className="flex items-center justify-center gap-2 px-5 py-3 rounded-xl bg-white border border-pink-200 text-pink-600 font-medium hover:bg-pink-50 transition disabled:opacity-50"
+                className="flex items-center justify-center gap-2 rounded-[5px] border border-pink-200 bg-white px-5 py-3 font-medium text-pink-600 transition hover:bg-pink-50 disabled:opacity-50"
               >
-                <CheckCheck className="w-4 h-4" />
-                {actionLoading === "read-all"
-                  ? "Updating..."
-                  : "Mark all as read"}
+                <CheckCheck className="h-4 w-4" />
+                {actionLoading === "read-all" ? "Updating..." : "Mark all as read"}
               </button>
-            )}
-          </div>
+            ) : undefined}
+          />
 
           {/* Statistics */}
           <div className="grid grid-cols-1 sm:grid-cols-3 gap-4 mb-8">

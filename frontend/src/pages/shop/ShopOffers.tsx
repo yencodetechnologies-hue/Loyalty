@@ -2,8 +2,7 @@ import { useState } from "react";
 import { Link } from "react-router-dom";
 import { api } from "../../services/api";
 import { useQuery } from "@tanstack/react-query";
-import offersHero from "../../assets/offershero.png";
-import { SearchField } from "../../components/ui";
+import { PageHeader, SearchField } from "../../components/ui";
 
 type ShopOffer = {
   _id: string;
@@ -84,33 +83,7 @@ export function ShopOffers() {
 
   return (
     <div className="min-w-0 space-y-6 pb-8">
-      {/* Offers hero */}
-      <section className="relative isolate flex min-h-[164px] items-center overflow-hidden rounded-[22px] border border-fuchsia-100 bg-gradient-to-r from-[#fff5ff] via-[#fce8ff] to-[#f9e6ff] px-7 py-6 shadow-[0_8px_24px_rgba(126,34,150,0.07)] sm:px-9">
-        <div className="relative z-10 flex items-center gap-5">
-          <div className="flex h-[112px] w-[112px] shrink-0 items-center justify-center rounded-[26px] bg-gradient-to-br from-[#f7dafa] to-[#f2c9f5] text-[#690b86]">
-            <TicketIcon className="h-[58px] w-[58px]" />
-          </div>
-          <div>
-            <p className="mb-1 text-sm font-extrabold tracking-[0.12em] text-[#c01891]">
-              LOYALTY REWARDS
-            </p>
-            <h1 className="text-[38px] font-extrabold leading-tight tracking-tight text-[#210b43] sm:text-[44px]">
-              Offers
-            </h1>
-            <p className="mt-1 text-lg font-medium text-[#514268]">
-              Loyalty offers for this shop.
-            </p>
-          </div>
-        </div>
-
-        {/* Save the supplied image as frontend/public/offershero.png */}
-        <img
-          src={offersHero}
-          alt=""
-          aria-hidden="true"
-          className="pointer-events-none absolute bottom-0 right-5 z-0 hidden h-[150px] w-[390px] object-contain object-bottom sm:block lg:right-10 lg:h-[160px] lg:w-[440px]"
-        />
-      </section>
+      <PageHeader title="Offers" subtitle="Loyalty offers for this shop." />
 
       {/* Search and create action */}
       <section className="flex flex-col gap-4 rounded-[22px] border border-[#f2d9f5] bg-white/90 p-5 shadow-[0_10px_26px_rgba(104,32,128,0.10)] sm:flex-row sm:items-center sm:justify-between sm:px-8 sm:py-6">

@@ -1,9 +1,8 @@
 
 import { useState, type FormEvent } from "react";
 import { Link, useLocation, useNavigate } from "react-router-dom";
-import { ShieldCheck, Sparkles } from "lucide-react";
+import { ShieldCheck } from "lucide-react";
 import { toast } from "sonner";
-import { APP_NAME } from "../../utils/cn";
 import { Field, Input } from "../../components/ui";
 import { api, apiError } from "../../services/api";
 import { useAuth } from "../../context/AuthContext";
@@ -81,12 +80,11 @@ export function CustomerVerifyOtp() {
           <ShieldCheck size={27} />
         </div>
 
-        <p className="flex items-center gap-2 text-sm font-semibold text-[#963ca5]">
-          <Sparkles size={16} />
-          {APP_NAME}
+        <p className="text-sm font-bold uppercase tracking-widest text-[#a044b0]">
+          Discover &amp; Earn
         </p>
 
-        <h1 className="mt-3 text-[30px] font-bold tracking-tight text-[#32183f]">
+        <h1 className="mt-2 text-3xl font-bold text-[#32183f] sm:text-4xl">
           Verify your mobile
         </h1>
 

@@ -18,6 +18,7 @@ import * as customer from "../controllers/customerController";
 import * as loyalty from "../controllers/loyaltyController";
 import * as schemas from "../validators/schemas";
 import { env } from "../config/env";
+import { AdminSettings } from "../models/AdminSettings";
 
 const router = Router();
 
@@ -555,6 +556,76 @@ router.post(
   validate(contactSchema),
   asyncHandler(async (req, res) => {
     const { name, email, business, subject, message } = req.body;
+    const settings = await AdminSettings.findOne({ key: "platform" }).lean();
+    const supportEmail = settings?.supportEmail?.trim() ?? "";
+    const supportPhone = settings?.supportPhone?.trim() ?? "";
+    const inquiryText = [
+      `Contact inquiry: ${subject}`,
+      `Name: ${name}`,
+      `Email: ${email}`,
+      business ? `Business: ${business}` : "",
+      "",
+      message,
+    ].filter(Boolean).join("\n");
+
+    let emailStatus: "sent" | "ready" | "failed" | "unavailable" = "unavailable";
+    if (supportEmail && env.resendApiKey && env.contactEmailFrom) {
+      try {
+        const response = await fetch("https://api.resend.com/emails", {
+          method: "POST",
+          headers: {
+            Authorization: `Bearer ${env.resendApiKey}`,
+            "Content-Type": "application/json",
+          },
+          body: JSON.stringify({
+            from: env.contactEmailFrom,
+            to: [supportEmail],
+            reply_to: email,
+            subject: `[Contact] ${subject}`,
+            text: inquiryText,
+          }),
+        });
+        emailStatus = response.ok ? "sent" : "failed";
+      } catch {
+        emailStatus = "failed";
+      }
+    } else if (supportEmail) {
+      emailStatus = "ready";
+    }
+
+    let whatsappStatus: "sent" | "ready" | "failed" | "unavailable" = "unavailable";
+    if (supportPhone && env.twilioAccountSid && env.twilioAuthToken && env.twilioWhatsappFrom) {
+      try {
+        const normalizeWhatsAppAddress = (number: string) => {
+          const digits = number.replace(/\D/g, "");
+          return `whatsapp:+${digits}`;
+        };
+        const body = new URLSearchParams({
+          From: normalizeWhatsAppAddress(env.twilioWhatsappFrom),
+          To: normalizeWhatsAppAddress(supportPhone),
+          Body: inquiryText,
+        });
+        const authHeader = Buffer.from(
+          `${env.twilioAccountSid}:${env.twilioAuthToken}`,
+        ).toString("base64");
+        const response = await fetch(
+          `https://api.twilio.com/2010-04-01/Accounts/${env.twilioAccountSid}/Messages.json`,
+          {
+            method: "POST",
+            headers: {
+              Authorization: `Basic ${authHeader}`,
+              "Content-Type": "application/x-www-form-urlencoded",
+            },
+            body,
+          },
+        );
+        whatsappStatus = response.ok ? "sent" : "failed";
+      } catch {
+        whatsappStatus = "failed";
+      }
+    } else if (supportPhone) {
+      whatsappStatus = "ready";
+    }
 
     console.info("[contact] New inquiry received", {
       name,
@@ -569,6 +640,16 @@ router.post(
       data: {
         message:
           "Thank you for reaching out! Our team will get back to you within 24 hours.",
+        supportEmail,
+        supportPhone,
+        emailStatus,
+        whatsappStatus,
+        emailUrl: supportEmail
+          ? `mailto:${encodeURIComponent(supportEmail)}?subject=${encodeURIComponent(`[Contact] ${subject}`)}&body=${encodeURIComponent(inquiryText)}`
+          : null,
+        whatsappUrl: supportPhone
+          ? `https://wa.me/${supportPhone.replace(/\D/g, "")}?text=${encodeURIComponent(inquiryText)}`
+          : null,
       },
     });
   })

@@ -293,26 +293,15 @@ export function ShopScan() {
 
   return (
     <div className="space-y-6 text-[#392044]">
-      {/* Heading */}
-      <div className="flex flex-col justify-between gap-4 sm:flex-row sm:items-center">
-        <div>
-          <div className="mb-2 inline-flex items-center gap-2 rounded-full bg-[#f7eafa] px-3 py-1.5 text-xs font-bold uppercase tracking-wide text-[#a04db3]">
-            <QrCode size={14} />
-            Shop owner workspace
-          </div>
-
-          <PageHeader
-            title="Scan Customer QR"
-            subtitle="Verify customer purchases, update loyalty progress and redeem rewards."
-          />
-        </div>
-
-        {scan && (
+      <PageHeader
+        title="Scan Customer QR"
+        subtitle="Verify customer purchases, update loyalty progress and redeem rewards."
+        action={scan ? (
           <Button variant="secondary" onClick={resetScan}>
             New scan
           </Button>
-        )}
-      </div>
+        ) : undefined}
+      />
 
       {/* Workflow steps */}
       <div className="grid gap-3 sm:grid-cols-3">

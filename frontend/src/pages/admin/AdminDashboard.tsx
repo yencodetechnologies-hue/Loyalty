@@ -20,11 +20,11 @@ import {
   ChartColumnIncreasing,
 } from "lucide-react";
 
-import adminHero from "../../assets/adminhero.png";
 import { api, apiError } from "../../services/api";
 import {
   Card,
   ErrorState,
+  PageHeader,
   Select,
   Skeleton,
 } from "../../components/ui";
@@ -70,29 +70,10 @@ export function AdminDashboard() {
   return (
     <div className="space-y-3 pb-2">
 
-      {/* HERO */}
-      <section className="relative isolate flex min-h-[100px] items-center overflow-hidden rounded-[14px] border border-[#f8e1fa] bg-gradient-to-r from-[#fff0fb] via-[#fce9fb] to-[#f8e7ff] px-4 py-3 shadow-sm sm:min-h-[112px]">
-
-        <div className="relative z-10 max-w-[65%]">
-          <p className="mb-1 text-[8px] font-extrabold uppercase tracking-[0.13em] text-[#d31c91]">
-            Loyalty Rewards
-          </p>
-
-          <h1 className="text-lg font-extrabold leading-tight tracking-tight text-[#291047] sm:text-xl">
-            Platform overview
-          </h1>
-
-          <p className="mt-1 text-[10px] leading-relaxed text-[#514267] sm:text-[11px]">
-            Shops, customers, and loyalty activity across the network.
-          </p>
-        </div>
-
-        <img
-          src={adminHero}
-          alt="Loyalty Rewards shop illustration"
-          className="pointer-events-none absolute bottom-0 right-2 z-0 h-[85px] w-[36%] object-contain object-bottom sm:right-4 sm:h-[100px]"
-        />
-      </section>
+      <PageHeader
+        title="Platform overview"
+        subtitle="Shops, customers, and loyalty activity across the network."
+      />
 
       {/* STATISTICS */}
       <section className="grid grid-cols-2 gap-2.5 sm:grid-cols-3 xl:grid-cols-6">

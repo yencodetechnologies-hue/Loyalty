@@ -182,6 +182,8 @@ export function SolutionsPage() {
           <img
             src={heroImage}
             alt="Loyalty Rewards business dashboard and customer mobile app"
+            fetchPriority="high"
+            decoding="async"
           />
         </div>
 

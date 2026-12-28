@@ -1,5 +1,6 @@
 
-import { Navigate, Route, Routes } from "react-router-dom";
+import { useEffect } from "react";
+import { Navigate, Route, Routes, useLocation } from "react-router-dom";
 
 import { ProtectedRoute } from "./routes/ProtectedRoute";
 import { DashboardLayout } from "./layouts/DashboardLayout";
@@ -78,6 +79,24 @@ const shopItems = [
 ];
 
 export function App() {
+  const { pathname } = useLocation();
+  const isLoginPage = [
+    "/admin/login",
+    "/shop/login",
+    "/customer/login",
+  ].includes(pathname);
+  const isAccountCreationPage = [
+    "/shop/register",
+    "/customer/register",
+  ].includes(pathname);
+  const isWorkspacePage = ["/admin/", "/shop/", "/customer/"].some(
+    (prefix) => pathname.startsWith(prefix),
+  );
+
+  useEffect(() => {
+    window.scrollTo(0, 0);
+  }, [pathname]);
+
   return (
     <div className="flex min-h-screen flex-col">
       <Routes>
@@ -287,7 +306,7 @@ export function App() {
         element={<Navigate to="/admin/login" replace />}
       />
       </Routes>
-      <AppFooter />
+      {!isLoginPage && !isAccountCreationPage && !isWorkspacePage && <AppFooter />}
     </div>
   );
 }

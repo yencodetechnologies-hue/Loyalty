@@ -19,8 +19,8 @@ import {
 import { MarketingNavbar } from "../components/MarketingNavbar";
 
 import HowItWorksHero from "../assets/HowItWorksHero.png";
-import HowItWorksBusiness from "../assets/HowItWorksBusiness.png";
-import HowItWorksCustomer from "../assets/HowItWorksCustomer.png";
+import HowItWorksBusiness from "../assets/optimized/HowItWorksBusiness.jpg";
+import HowItWorksCustomer from "../assets/optimized/HowItWorksCustomer.jpg";
 import GetStartedHowItWorks from "../assets/GetStartedHowItWorks.png";
 
 import "./HowItWorksPage.css";
@@ -141,6 +141,8 @@ function HowItWorksPage() {
               src={HowItWorksHero}
               alt="Loyalty rewards gift, QR code and coffee cup"
               className="how-hero-image"
+              fetchPriority="high"
+              decoding="async"
             />
           </div>
         </div>
@@ -205,6 +207,8 @@ function HowItWorksPage() {
                 src={HowItWorksBusiness}
                 alt="Loyalty Rewards business dashboard displayed on a laptop"
                 className="workflow-image"
+                loading="lazy"
+                decoding="async"
               />
             </div>
           </div>
@@ -253,6 +257,8 @@ function HowItWorksPage() {
                 src={HowItWorksCustomer}
                 alt="Customer loyalty offer displayed on a phone with QR code"
                 className="workflow-image"
+                loading="lazy"
+                decoding="async"
               />
             </div>
           </div>
@@ -314,6 +320,8 @@ function HowItWorksPage() {
               src={GetStartedHowItWorks}
               alt="Pink and purple loyalty reward gift boxes"
               className="cta-gifts-image"
+              loading="lazy"
+              decoding="async"
             />
           </div>
 

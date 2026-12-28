@@ -6,7 +6,7 @@ import { APP_NAME } from "../../utils/cn";
 import { Field, Input, PasswordInput } from "../../components/ui";
 import { toast } from "sonner";
 import { api, apiError } from "../../services/api";
-import CreateAccountLeft from "../../assets/CreateAccountLeft.png";
+import CreateAccountLeft from "../../assets/optimized/CreateAccountLeft.jpg";
 
 export function CustomerRegister() {
   const navigate = useNavigate();
@@ -108,9 +108,9 @@ export function CustomerRegister() {
               <Sparkles size={24} />
             </div>
 
-            <p className="text-sm font-semibold text-[#963ca5]">{APP_NAME}</p>
+            <p className="text-sm font-bold uppercase tracking-widest text-[#a044b0]">Discover &amp; Earn</p>
 
-            <h1 className="mt-2 text-[30px] font-bold tracking-tight text-[#32183f]">
+            <h1 className="mt-2 text-3xl font-bold text-[#32183f] sm:text-4xl">
               Create your account
             </h1>
 

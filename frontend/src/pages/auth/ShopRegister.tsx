@@ -5,8 +5,9 @@ import { Store } from "lucide-react";
 import { api, apiError } from "../../services/api";
 import { APP_NAME } from "../../utils/cn";
 import { Field, Input } from "../../components/ui";
+import { ShopLocationPicker, type ShopLocation } from "../../components/ShopLocationPicker";
 import { toast } from "sonner";
-import CreateAccountLeft from "../../assets/CreateAccountLeft.png";
+import CreateAccountLeft from "../../assets/optimized/CreateAccountLeft.jpg";
 
 export function ShopRegister() {
   const navigate = useNavigate();
@@ -23,6 +24,7 @@ export function ShopRegister() {
     city: "",
     state: "",
     country: "India",
+    location: null as ShopLocation | null,
   });
 
   const [loading, setLoading] = useState(false);
@@ -54,7 +56,10 @@ export function ShopRegister() {
         ...registrationData
       } = form;
 
-      await api.post("/auth/shop/register", registrationData);
+      await api.post("/auth/shop/register", {
+        ...registrationData,
+        location: registrationData.location ?? undefined,
+      });
 
       toast.success(
         "Registration submitted! Awaiting admin approval."
@@ -119,11 +124,11 @@ export function ShopRegister() {
 
           <div className="rounded-[30px] border border-[#f1e1f2] bg-white/90 px-7 py-8 shadow-[0_12px_35px_rgba(105,55,120,0.10)] sm:px-10">
 
-            <p className="text-sm font-semibold text-[#963ca5]">
-              {APP_NAME}
+            <p className="text-sm font-bold uppercase tracking-widest text-[#a044b0]">
+              Shop Workspace
             </p>
 
-            <h1 className="mt-2 text-[30px] font-bold tracking-tight text-[#32183f]">
+            <h1 className="mt-2 text-3xl font-bold text-[#32183f] sm:text-4xl">
               Create your shop account
             </h1>
 
@@ -218,6 +223,11 @@ export function ShopRegister() {
                   />
                 </Field>
               </div>
+
+              <ShopLocationPicker
+                value={form.location}
+                onChange={(location) => setForm((current) => ({ ...current, location }))}
+              />
 
               <Field label="Password">
                 <Input

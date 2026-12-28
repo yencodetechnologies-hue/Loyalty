@@ -16,6 +16,7 @@ import {
   Store,
 } from "lucide-react";
 import CustomerLayout from "../../pages/customer/CustomerLayout";
+import { PageHeader } from "../../components/ui";
 import { api, apiError } from "../../services/api";
 
 type PopulatedShop = {
@@ -184,17 +185,10 @@ export function MyRewards() {
     <CustomerLayout>
       <div className="min-h-screen bg-[#fff8fd] p-5 sm:p-8">
         <div className="mx-auto max-w-[1300px]">
-          <p className="text-sm font-bold uppercase tracking-widest text-[#a044b0]">
-            Your Benefits
-          </p>
-
-          <h1 className="mt-2 text-3xl font-bold text-[#32183f]">
-            My Rewards
-          </h1>
-
-          <p className="mt-2 text-sm text-[#897b8e]">
-            Your unlocked rewards, ready to enjoy.
-          </p>
+          <PageHeader
+            title="My Rewards"
+            subtitle="Your unlocked rewards, ready to enjoy."
+          />
 
           {/* STATISTICS */}
           <div className="mt-7 grid gap-4 sm:grid-cols-3">

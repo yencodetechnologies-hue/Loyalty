@@ -5,9 +5,10 @@ import { Gift, QrCode, Sparkles } from "lucide-react";
 import { toast } from "sonner";
 import { APP_NAME } from "../../utils/cn";
 import { Field, Input, PasswordInput } from "../../components/ui";
-import CustomerLoginLeft from "../../assets/CustomerLoginLeft.png";
+import CustomerLoginLeft from "../../assets/optimized/CustomerLoginLeft.jpg";
 import { useAuth } from "../../context/AuthContext";
 import { apiError } from "../../services/api";
+import { LoginTypeToggle } from "../../components/LoginTypeToggle";
 
 export function CustomerLogin() {
   const navigate = useNavigate();
@@ -84,14 +85,15 @@ export function CustomerLogin() {
       <section className="flex min-h-screen items-center justify-center bg-[#fff8fd] px-6 py-8 lg:px-12">
         <div className="w-full max-w-[560px]">
           <div className="relative rounded-[30px] border border-[#f1e1f2] bg-white/90 px-8 py-9 shadow-[0_12px_35px_rgba(105,55,120,0.10)]">
+            <LoginTypeToggle active="customer" />
             <div className="relative z-10">
               <div className="mb-5 flex h-12 w-12 items-center justify-center rounded-2xl bg-[#f9e7fa] text-[#a33c9e]">
                 <Sparkles size={24} />
               </div>
 
-              <p className="text-sm font-semibold text-[#963ca5]">{APP_NAME}</p>
+              <p className="text-sm font-bold uppercase tracking-widest text-[#a044b0]">Discover &amp; Earn</p>
 
-              <h1 className="mt-2 text-[30px] font-bold tracking-tight text-[#32183f]">
+              <h1 className="mt-2 text-3xl font-bold text-[#32183f] sm:text-4xl">
                 Welcome Back!
               </h1>
 
@@ -134,18 +136,6 @@ export function CustomerLogin() {
                 </Link>
               </p>
 
-              <div className="my-6 flex items-center gap-3">
-                <div className="h-px flex-1 bg-[#f0e3f1]" />
-                <span className="text-xs text-[#a99baa]">OR</span>
-                <div className="h-px flex-1 bg-[#f0e3f1]" />
-              </div>
-
-              <p className="text-center text-sm text-[#65566d]">
-                Are you a shop owner?{" "}
-                <Link to="/shop/login" className="font-bold text-[#8735a5] hover:underline">
-                  Shop Login
-                </Link>
-              </p>
             </div>
           </div>
 

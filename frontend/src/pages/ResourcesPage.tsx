@@ -142,6 +142,8 @@ export function ResourcesPage() {
             src={resourcesHero}
             alt="Books, lightbulb and checklist representing business resources"
             className="resources-hero-image"
+            fetchPriority="high"
+            decoding="async"
           />
         </div>
       </section>
@@ -183,6 +185,8 @@ export function ResourcesPage() {
                     src={image}
                     alt={title}
                     className="resource-card-image"
+                    loading="lazy"
+                    decoding="async"
                   />
                 </div>
 
@@ -218,6 +222,8 @@ export function ResourcesPage() {
             src={resourcesFooter}
             alt="Pink envelope with a heart"
             className="newsletter-image"
+            loading="lazy"
+            decoding="async"
           />
         </div>
 

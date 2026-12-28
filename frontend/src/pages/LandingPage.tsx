@@ -30,8 +30,8 @@ import { Link } from "react-router-dom";
 import { MarketingNavbar } from "../components/MarketingNavbar";
 
 import heroImage from "../assets/landingpage-hero.png";
-import businessImage from "../assets/for-business.png";
-import customerImage from "../assets/for-customer.png";
+import businessImage from "../assets/optimized/for-business.jpg";
+import customerImage from "../assets/optimized/for-customer.jpg";
 
 import "./LandingPage.css";
 
@@ -180,6 +180,8 @@ export function LandingPage() {
           <img
             src={heroImage}
             alt="Loyalty Rewards app showing customer offers and rewards"
+            fetchPriority="high"
+            decoding="async"
           />
         </div>
       </section>
@@ -252,6 +254,8 @@ export function LandingPage() {
               className="how-illustration business-illustration"
               src={businessImage}
               alt="Loyalty Rewards business dashboard on a laptop"
+              loading="lazy"
+              decoding="async"
             />
 
             <ol>
@@ -271,6 +275,8 @@ export function LandingPage() {
               className="how-illustration customer-illustration"
               src={customerImage}
               alt="Customer loyalty offer and QR code on a smartphone"
+              loading="lazy"
+              decoding="async"
             />
 
             <ol>

@@ -1,5 +1,5 @@
 import { useState } from "react";
-import { ChevronDown, Gift, Menu, X } from "lucide-react";
+import { Gift, Menu, X } from "lucide-react";
 import { Link, useLocation } from "react-router-dom";
 
 export function MarketingNavbar({ ctaTo }: { ctaTo: string }) {
@@ -53,14 +53,14 @@ export function MarketingNavbar({ ctaTo }: { ctaTo: string }) {
           className={linkClass("/solutions")}
           onClick={closeMenu}
         >
-          Solutions <ChevronDown size={14} />
+          Solutions
         </Link>
         <Link
           to="/resources"
           className={linkClass("/resources")}
           onClick={closeMenu}
         >
-          Resources <ChevronDown size={14} />
+          Resources
         </Link>
         <Link
           to="/contact"

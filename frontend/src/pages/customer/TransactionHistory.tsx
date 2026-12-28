@@ -13,6 +13,7 @@ import {
 import CustomerLayout from "../../pages/customer/CustomerLayout";
 import { api, apiError } from "../../services/api";
 import { SearchField } from "../../components/ui";
+import { PageHeader } from "../../components/ui";
 
 type Transaction = {
   _id: string;
@@ -195,17 +196,10 @@ export function TransactionHistory() {
     <CustomerLayout>
       <div className="min-h-screen bg-[#fff8fd] p-5 sm:p-8">
         <div className="mx-auto max-w-[1350px]">
-          <p className="text-sm font-bold uppercase tracking-widest text-[#a044b0]">
-            Your Activity
-          </p>
-
-          <h1 className="mt-2 text-3xl font-bold text-[#32183f]">
-            Transaction History
-          </h1>
-
-          <p className="mt-2 text-sm text-[#897b8e]">
-            Review your loyalty stamps, rewards and shop activity.
-          </p>
+          <PageHeader
+            title="Transaction History"
+            subtitle="Review your loyalty stamps, rewards and shop activity."
+          />
 
           {/* STATISTICS */}
           <div className="mt-7 grid gap-4 sm:grid-cols-3">

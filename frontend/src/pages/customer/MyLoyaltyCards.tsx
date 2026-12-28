@@ -16,6 +16,7 @@ import {
   X,
 } from "lucide-react";
 import CustomerLayout from "../../pages/customer/CustomerLayout";
+import { PageHeader } from "../../components/ui";
 import { QRCodeImage } from "../../components/QRCodeImage";
 import { OfferExpiryCountdown } from "../../components/OfferExpiryCountdown";
 import { api, apiError } from "../../services/api";
@@ -188,17 +189,10 @@ export function MyLoyaltyCards() {
     <CustomerLayout>
       <div className="min-h-screen bg-[#fff8fd] p-5 sm:p-8">
         <div className="mx-auto max-w-[1400px]">
-          <p className="text-sm font-bold uppercase tracking-widest text-[#a044b0]">
-            Your Collection
-          </p>
-
-          <h1 className="mt-2 text-3xl font-bold text-[#32183f]">
-            My Loyalty Cards
-          </h1>
-
-          <p className="mt-2 text-sm text-[#897b8e]">
-            Keep track of your stamps and rewards from every shop.
-          </p>
+          <PageHeader
+            title="My Loyalty Cards"
+            subtitle="Keep track of your stamps and rewards from every shop."
+          />
 
           {/* STATISTICS */}
           <div className="mt-7 grid gap-4 sm:grid-cols-3">

@@ -41,6 +41,9 @@ Copy `backend/.env.example` to `backend/.env`.
 | `TWILIO_ACCOUNT_SID` | Twilio account SID |
 | `TWILIO_AUTH_TOKEN` | Twilio auth token |
 | `TWILIO_FROM_NUMBER` | Twilio sender number |
+| `TWILIO_WHATSAPP_FROM` | Twilio WhatsApp-enabled sender number, with country code |
+| `RESEND_API_KEY` | Resend API key for automatic contact email delivery |
+| `CONTACT_EMAIL_FROM` | Verified sender address for contact emails |
 | `UPLOAD_DIR` | Local upload directory |
 | `MAX_UPLOAD_BYTES` | Maximum image upload size |
 | `STAMP_DUPLICATE_WINDOW_SECONDS` | Minimum gap between stamps for the same card |

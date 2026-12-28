@@ -10,6 +10,7 @@ import {
   ErrorState,
   Field,
   Input,
+  PageHeader,
   Select,
   Skeleton,
   Textarea,
@@ -181,34 +182,10 @@ export function ShopProfile() {
 
   return (
     <div className="mx-auto w-full max-w-[1500px] space-y-5 pb-6 text-[#32113f]">
-      {/* Page heading */}
-      <div className="relative isolate overflow-hidden rounded-[26px] border border-[#f0d7f7] bg-gradient-to-r from-[#f8e8fc] via-[#fceefa] to-[#fff0f6] px-6 py-5 sm:px-8">
-        <div className="pointer-events-none absolute -right-2 -top-12 h-44 w-[390px] rounded-full bg-[#efd0fa]/70 blur-2xl" />
-        <div className="pointer-events-none absolute right-28 top-12 h-24 w-48 rounded-full bg-[#e9c4f5]/60 blur-xl" />
-        <div className="relative z-10 max-w-3xl">
-          <p className="text-[11px] font-extrabold uppercase tracking-[0.16em] text-[#c026a5]">
-            Loyalty Rewards
-          </p>
-          <h1 className="mt-1 text-2xl font-extrabold tracking-tight text-[#32113f] sm:text-[30px]">
-            Shop Profile
-          </h1>
-          <p className="mt-1 text-sm font-medium text-[#765184]">
-            Manage your shop details, contact information and operating hours.
-          </p>
-        </div>
-        <div className="pointer-events-none absolute bottom-0 right-7 hidden items-end gap-2 opacity-90 sm:flex">
-          <div className="h-14 w-20 rounded-t-[40px] bg-[#e9c4f5]" />
-          <div className="relative h-[74px] w-[88px] rounded-t-xl bg-[#a51bb7] shadow-lg">
-            <div className="absolute -top-3 left-0 flex h-5 w-full overflow-hidden rounded-t-xl">
-              <span className="w-1/3 bg-[#ec4cae]" />
-              <span className="w-1/3 bg-white" />
-              <span className="w-1/3 bg-[#ec4cae]" />
-            </div>
-            <div className="absolute bottom-0 left-8 h-9 w-4 rounded-t-md bg-[#f5d8fb]" />
-          </div>
-          <div className="mb-1 h-16 w-3 rotate-[-28deg] rounded-full bg-[#e34aab]" />
-        </div>
-      </div>
+      <PageHeader
+        title="Shop Profile"
+        subtitle="Manage your shop details, contact information and operating hours."
+      />
 
       {/* Shop details */}
       <Card className="!rounded-[24px] !border !border-[#f0d9f5] !bg-white/95 !p-4 shadow-[0_8px_24px_rgba(117,55,139,0.08)] sm:!p-5">
@@ -218,6 +195,8 @@ export function ShopProfile() {
               src={shop.logo}
               alt="Shop logo"
               className="h-12 w-12 shrink-0 rounded-xl object-cover shadow-sm ring-2 ring-white"
+              loading="lazy"
+              decoding="async"
             />
           ) : (
             <span className="flex h-12 w-12 shrink-0 items-center justify-center rounded-xl bg-gradient-to-br from-[#f0d5fa] to-[#fce4f2] text-[#9415ad] shadow-sm">

@@ -102,6 +102,7 @@ export async function shopRegister(req: Request, res: Response) {
       city: req.body.city,
       state: req.body.state,
       country: req.body.country || "India",
+      location: req.body.location,
       description: req.body.description || "",
       status: "active",
     });

@@ -247,18 +247,17 @@ export default function CustomerLayout({
       </aside>
 
       {/* Mobile Header */}
-      <div className="sticky top-0 z-30 flex h-[64px] items-center justify-between gap-2 border-b border-purple-100 bg-white px-3 sm:h-[70px] sm:px-5 lg:hidden">
-        <Link to="/customer/dashboard" className="flex min-w-0 items-center gap-2">
-          <div className="flex h-8 w-8 shrink-0 items-center justify-center rounded-xl bg-gradient-to-br from-pink-400 to-purple-500 text-white sm:h-9 sm:w-9">
-            <Gift size={18} />
-          </div>
+      <div className="sticky top-0 z-30 flex h-[64px] items-center gap-2 border-b border-purple-100 bg-white px-3 sm:h-[70px] sm:px-5 lg:hidden">
+        <button
+          type="button"
+          onClick={() => setMobileMenuOpen((open) => !open)}
+          className={cn(headerIconActionClass, "h-10 w-10 shrink-0")}
+          aria-label={mobileMenuOpen ? "Close menu" : "Open menu"}
+        >
+          {mobileMenuOpen ? <X size={21} /> : <Menu size={21} />}
+        </button>
 
-            <span className="truncate text-sm font-extrabold text-gray-800 sm:text-base">
-            Loyalty Rewards
-          </span>
-        </Link>
-
-        <div className="flex shrink-0 items-center gap-1 sm:gap-2">
+        <div className="ml-auto flex min-w-0 items-center gap-2">
           <div className="relative">
             <button
               type="button"
@@ -278,7 +277,7 @@ export default function CustomerLayout({
               <HeaderDropdownPanel
                 closeLabel="Close notifications"
                 onClose={() => setNotificationOpen(false)}
-                className="w-[min(360px,calc(100vw-24px))]"
+                className="w-[min(360px,calc(100vw-24px))] max-lg:fixed max-lg:left-3 max-lg:right-3 max-lg:top-[68px] max-lg:w-auto"
               >
                 <div className="flex items-center justify-between border-b border-purple-100 px-4 py-3">
                   <div>
@@ -343,14 +342,48 @@ export default function CustomerLayout({
             )}
           </div>
 
-          <button
-            type="button"
-            onClick={() => setMobileMenuOpen((open) => !open)}
-            className="rounded-xl p-2 text-gray-600 hover:bg-purple-50"
-            aria-label={mobileMenuOpen ? "Close menu" : "Open menu"}
-          >
-            {mobileMenuOpen ? <X size={23} /> : <Menu size={23} />}
-          </button>
+          <div className="relative">
+            <HeaderProfileButton
+              initial={(user?.name ?? "U").slice(0, 1).toUpperCase()}
+              name={user?.name ?? "Customer"}
+              detail="Customer"
+              expanded={profileMenuOpen}
+              onClick={() => {
+                setProfileMenuOpen((open) => !open);
+                setNotificationOpen(false);
+              }}
+            />
+
+            {profileMenuOpen && (
+              <HeaderDropdownPanel
+                closeLabel="Close profile menu"
+                onClose={() => setProfileMenuOpen(false)}
+                className="w-48 py-2"
+              >
+                <Link
+                  to="/customer/profile"
+                  role="menuitem"
+                  onClick={() => setProfileMenuOpen(false)}
+                  className="flex items-center gap-3 px-4 py-3 text-sm font-medium text-gray-700 transition hover:bg-purple-50 hover:text-purple-700"
+                >
+                  <UserRound size={17} />
+                  My Profile
+                </Link>
+
+                <div className="mx-3 border-t border-gray-100" />
+
+                <button
+                  type="button"
+                  role="menuitem"
+                  onClick={handleLogout}
+                  className="flex w-full items-center gap-3 px-4 py-3 text-left text-sm font-semibold text-red-500 transition hover:bg-red-50"
+                >
+                  <LogOut size={17} />
+                  Logout
+                </button>
+              </HeaderDropdownPanel>
+            )}
+          </div>
         </div>
       </div>
 
@@ -463,7 +496,7 @@ export default function CustomerLayout({
                 <HeaderDropdownPanel
                   closeLabel="Close notifications"
                   onClose={() => setNotificationOpen(false)}
-                  className="w-[min(360px,calc(100vw-24px))]"
+                  className="w-[min(360px,calc(100vw-24px))] max-lg:fixed max-lg:left-3 max-lg:right-3 max-lg:top-[68px] max-lg:w-auto"
                 >
                   <div className="flex items-center justify-between border-b border-purple-100 px-4 py-3">
                     <div>

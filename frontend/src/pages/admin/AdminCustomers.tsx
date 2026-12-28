@@ -18,9 +18,9 @@ import {
 } from "lucide-react";
 
 import { api, apiError } from "../../services/api";
-import adminCustomerImage from "../../assets/admincustomer.png";
 import {
   EmptyState,
+  PageHeader,
   SearchField,
   Skeleton,
   StatusBadge,
@@ -214,31 +214,10 @@ export function AdminCustomers() {
   return (
     <div className="w-full min-w-0 space-y-5">
 
-      {/* PAGE HERO */}
-      <section className="relative flex min-h-[145px] items-center justify-between overflow-hidden rounded-[20px] border border-[#f0d9fa] bg-gradient-to-r from-[#fbeaff] via-[#f7e3fc] to-[#f1d5fa] px-6 py-6 shadow-[0_8px_24px_rgba(105,55,120,0.07)] sm:px-10">
-
-        <div className="relative z-10 max-w-[75%]">
-          <p className="mb-2 text-[12px] font-extrabold uppercase tracking-[1.4px] text-[#b91c91]">
-            Loyalty Rewards
-          </p>
-
-          <h1 className="text-[30px] font-extrabold leading-tight tracking-tight text-[#321044] sm:text-[38px]">
-            Customers
-          </h1>
-
-          <p className="mt-1.5 text-[13px] font-medium leading-relaxed text-[#70577d] sm:text-[15px]">
-            Manage all registered customers, view their shop association and account status.
-          </p>
-        </div>
-
-        <div className="absolute right-4 top-1/2 flex h-[125px] w-[190px] -translate-y-1/2 items-center justify-center sm:right-10 sm:h-[145px] sm:w-[250px]">
-          <img
-            src={adminCustomerImage}
-            alt="Customers illustration"
-            className="h-full w-full object-contain"
-          />
-        </div>
-      </section>
+      <PageHeader
+        title="Customers"
+        subtitle="Manage all registered customers, view their shop association and account status."
+      />
 
       {/* SUMMARY CARDS */}
       <section className="grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-3 2xl:grid-cols-5">
@@ -470,26 +449,17 @@ export function AdminCustomers() {
 
                             <button
                               type="button"
-                              disabled={isActive}
                               onClick={() =>
-                                setStatus(item._id, "active")
+                                setStatus(item._id, isActive ? "inactive" : "active")
                               }
-                              className="inline-flex h-[38px] items-center justify-center gap-2 rounded-[11px] border border-[#d9b7e5] bg-white px-4 text-[12px] font-bold text-[#781c98] shadow-sm transition hover:bg-[#fbf0ff] disabled:cursor-not-allowed disabled:border-[#eee4f0] disabled:bg-[#f8f2f9] disabled:text-[#b6a5bc]"
+                              className={`inline-flex h-[38px] items-center justify-center gap-2 rounded-[11px] px-4 text-[12px] font-bold text-white shadow-sm transition hover:brightness-95 ${
+                                isActive
+                                  ? "bg-gradient-to-r from-[#e50065] to-[#c90079]"
+                                  : "bg-gradient-to-r from-[#159447] to-[#08763a]"
+                              }`}
                             >
-                              <Check size={16} />
-                              Activate
-                            </button>
-
-                            <button
-                              type="button"
-                              disabled={item.status === "inactive"}
-                              onClick={() =>
-                                setStatus(item._id, "inactive")
-                              }
-                              className="inline-flex h-[38px] items-center justify-center gap-2 rounded-[11px] bg-gradient-to-r from-[#e50065] to-[#c90079] px-4 text-[12px] font-bold text-white shadow-sm transition hover:brightness-95 disabled:cursor-not-allowed disabled:bg-none disabled:bg-[#f6eff7] disabled:text-[#b9a9be] disabled:shadow-none"
-                            >
-                              <Ban size={16} />
-                              Deactivate
+                              {isActive ? <Ban size={16} /> : <Check size={16} />}
+                              {isActive ? "Deactivate" : "Activate"}
                             </button>
 
                           </div>

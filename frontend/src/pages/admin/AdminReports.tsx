@@ -17,9 +17,8 @@ import {
   QrCode,
 } from "lucide-react";
 
-import { Button, SearchField } from "../../components/ui";
+import { Button, PageHeader, SearchField } from "../../components/ui";
 import { api, downloadExport } from "../../services/api";
-import adminReports from "../../assets/adminreports.png";
 
 type ReportRow = Record<string, unknown>;
 
@@ -290,31 +289,10 @@ export function AdminReports() {
   return (
     <div className="w-full min-w-0 space-y-4 pb-6">
 
-      {/* Reports Hero */}
-      <section className="relative flex min-h-[178px] items-center overflow-hidden rounded-[22px] border border-fuchsia-200/70 bg-gradient-to-r from-[#fceaff] via-[#f5ddfb] to-[#edccfa] px-7 py-6 shadow-[0_7px_20px_rgba(145,50,150,0.10)] sm:px-8">
-        <div className="relative z-10 max-w-[65%]">
-          <p className="mb-1.5 text-[13px] font-extrabold tracking-[0.12em] text-[#b51b91]">
-            LOYALTY REWARDS
-          </p>
-
-          <h1 className="text-[38px] font-extrabold leading-tight tracking-tight text-[#321044] sm:text-[46px]">
-            Reports
-          </h1>
-
-          <p className="mt-1.5 text-[16px] font-medium text-[#705c7b] sm:text-[18px]">
-            Export platform activity to CSV or Excel.
-          </p>
-        </div>
-
-        {/* Reports illustration */}
-        <div className="pointer-events-none absolute right-4 top-1/2 flex h-[95%] w-[34%] -translate-y-1/2 items-center justify-center sm:right-8 sm:w-[32%]">
-          <img
-            src={adminReports}
-            alt="Reports analytics illustration"
-            className="h-full w-full object-contain object-center"
-          />
-        </div>
-      </section>
+      <PageHeader
+        title="Reports"
+        subtitle="Export platform activity to CSV or Excel."
+      />
 
       {/* Summary Cards */}
       <section className="grid grid-cols-1 gap-3 sm:grid-cols-2 xl:grid-cols-5">
@@ -485,7 +463,7 @@ export function AdminReports() {
           </div>
         ) : (
           <>
-            <div className="overflow-x-auto">
+            <div className="mx-3 mb-3 overflow-x-auto rounded-[5px] sm:mx-4">
               <table className="w-full min-w-[1050px] border-collapse text-left">
                 <thead>
                   <tr className="bg-[#f2d8fa] text-[12px] font-extrabold uppercase text-[#641078]">
