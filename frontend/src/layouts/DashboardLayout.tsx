@@ -587,7 +587,7 @@ export function DashboardLayout({
               : "px-3 py-4 md:px-4 md:py-5 xl:px-5"
           } ${colors.main}`}
         >
-          <div className="w-full min-w-0 max-w-none">
+          <div className="mx-auto w-full min-w-0 max-w-[1020px]">
             <Outlet />
           </div>
         </main>

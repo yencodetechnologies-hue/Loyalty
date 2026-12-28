@@ -209,25 +209,28 @@ h6 {
     0 6px 12px rgba(163, 60, 158, 0.12);
 }
 
-/* Full-width page content: no centered narrow container */
 .page-container {
-  display: block;
   width: 100%;
-  max-width: none;
-  margin: 0;
-  padding: 0;
+  max-width: 1100px;
+  margin: 0 auto;
+  padding: 0 16px;
   box-sizing: border-box;
+}
+
+#root :is(h1, h2, h3) svg {
+  width: 1.1rem !important;
+  height: 1.1rem !important;
 }
 
 @media (max-width: 900px) {
   .page-container {
-    padding: 0;
+    padding: 0 12px;
   }
 }
 
 @media (max-width: 650px) {
   .page-container {
-    padding: 0;
+    padding: 0 10px;
   }
 }
 

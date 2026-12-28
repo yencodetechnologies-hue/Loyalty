@@ -664,7 +664,7 @@ export default function CustomerLayout({
           </div>
         </AppHeader>
 
-        <div className="mx-auto max-w-[1450px] p-5 sm:p-8">
+        <div className="mx-auto max-w-[1020px] p-4 sm:p-6">
           {children}
         </div>
       </main>

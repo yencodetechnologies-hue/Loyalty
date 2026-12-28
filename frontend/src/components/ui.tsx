@@ -194,16 +194,16 @@ export function PageHeader({
   action?: ReactNode;
 }) {
   return (
-    <div className="mb-6 flex flex-wrap items-end justify-between gap-3">
+    <div className="mb-4 flex flex-wrap items-end justify-between gap-3">
       <div>
-        <p className="mb-1 text-sm font-bold uppercase tracking-widest text-[#a044b0]">
+        <p className="mb-1 text-xs font-semibold uppercase tracking-widest text-[#a044b0]">
           Loyalty Rewards
         </p>
-        <h1 className="mt-2 text-3xl font-bold text-[#32183f] sm:text-4xl">
+        <h1 className="mt-1 text-2xl font-semibold text-[#32183f] sm:text-3xl">
           {title}
         </h1>
         {subtitle ? (
-          <p className="mt-3 max-w-2xl text-sm leading-6 text-[#897b8e] sm:text-base">
+          <p className="mt-2 max-w-xl text-xs leading-5 text-[#897b8e] sm:text-sm">
             {subtitle}
           </p>
         ) : null}

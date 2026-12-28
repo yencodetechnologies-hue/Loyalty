@@ -115,7 +115,7 @@
 ======================================== */
 
 .solutions-hero {
-  max-width: 1440px;
+  max-width: 1100px;
   min-height: 330px;
   margin: 0 auto;
   padding: 38px 6% 20px;
@@ -286,7 +286,7 @@
 ======================================== */
 
 .solutions-overview {
-  max-width: 1440px;
+  max-width: 1100px;
   margin: 0 auto;
   padding: 10px 6% 28px;
 }
@@ -356,7 +356,7 @@
 ======================================== */
 
 .solutions-feature-panel {
-  max-width: 1440px;
+  max-width: 1100px;
   margin: 0 6% 15px;
   padding: 20px 4%;
   border-radius: 25px;
@@ -512,7 +512,7 @@
 ======================================== */
 
 .solutions-industries {
-  max-width: 1440px;
+  max-width: 1100px;
   margin: 0 auto;
   padding: 8px 6% 28px;
 }
@@ -562,7 +562,7 @@
 ======================================== */
 
 .solutions-final-cta {
-  max-width: 1440px;
+  max-width: 1100px;
   min-height: 155px;
   margin: 0 6% 25px;
   padding: 20px 5%;
