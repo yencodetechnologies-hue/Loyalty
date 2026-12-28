@@ -44,6 +44,9 @@ Copy `backend/.env.example` to `backend/.env`.
 | `TWILIO_WHATSAPP_FROM` | Twilio WhatsApp-enabled sender number, with country code |
 | `RESEND_API_KEY` | Resend API key for automatic contact email delivery |
 | `CONTACT_EMAIL_FROM` | Verified sender address for contact emails |
+| `RAZORPAY_KEY_ID` | Razorpay public checkout key ID |
+| `RAZORPAY_KEY_SECRET` | Server-only Razorpay API and checkout signature secret |
+| `RAZORPAY_WEBHOOK_SECRET` | Server-only secret configured on the Razorpay webhook |
 | `UPLOAD_DIR` | Local upload directory |
 | `MAX_UPLOAD_BYTES` | Maximum image upload size |
 | `STAMP_DUPLICATE_WINDOW_SECONDS` | Minimum gap between stamps for the same card |
@@ -71,4 +74,10 @@ Push delivery is optional. Without Firebase credentials, notifications are store
 
 ## Seed
 
-`npm run seed` creates the super admin, default settings, and subscription plans. Demo shop data is created when `SEED_DEMO=true`.
+`npm run seed` creates the super admin and default platform settings, and removes only the exact legacy seeded Starter/Growth/Scale plans. Create real plans from Admin → Settings. Demo shop data is created when `SEED_DEMO=true`.
+
+## Subscriptions and payments
+
+Configure Razorpay test keys in the backend environment first. Paid plans create a Razorpay monthly billing plan; the API key secret never goes to the browser. Set the Razorpay webhook URL to `https://your-api-domain/api/payments/razorpay/webhook`, add the same webhook secret as `RAZORPAY_WEBHOOK_SECRET`, and subscribe to `subscription.authenticated`, `subscription.activated`, `subscription.charged`, `subscription.pending`, `subscription.halted`, `subscription.cancelled`, `subscription.completed`, `subscription.expired`, and `subscription.resumed`. Test a full checkout and cancellation before switching the server-side keys to live mode.
+
+Google Pay can appear through Razorpay UPI AutoPay when UPI AutoPay is enabled and approved for the merchant account. The payment options shown by Checkout depend on the merchant’s Razorpay account configuration.

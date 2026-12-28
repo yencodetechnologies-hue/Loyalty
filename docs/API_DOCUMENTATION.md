@@ -47,8 +47,10 @@ All admin routes require the `super_admin` role.
 | GET | `/admin/settings` | Settings and plans |
 | PUT | `/admin/settings` | Update settings |
 | GET | `/admin/plans` | Subscription plans |
-| POST | `/admin/plans` | Create a plan |
-| PUT | `/admin/plans/:id` | Update a plan |
+| POST | `/admin/plans` | Create a dynamic plan and its Razorpay billing plan when paid |
+| PUT | `/admin/plans/:id` | Update a plan; existing subscriptions keep their original gateway plan |
+| DELETE | `/admin/plans/:id` | Archive a plan from new shop checkouts |
+| GET | `/admin/subscriptions` | Shop subscription records and payment counts |
 | GET | `/admin/audit-logs` | Audit history |
 
 ## Shop
@@ -59,6 +61,11 @@ Shop routes require `shop_owner` or `shop_staff` and always use the authenticate
 | --- | --- | --- |
 | GET | `/shop/dashboard` | Shop statistics |
 | GET | `/shop/profile` | Shop profile |
+| GET | `/shop/subscription` | Published plans, current subscription and billing history |
+| POST | `/shop/subscription/checkout` | Start free activation or create a Razorpay recurring checkout |
+| POST | `/shop/subscription/verify` | Verify the Razorpay checkout signature and subscription |
+| POST | `/shop/subscription/cancel` | Cancel automatic renewal at the billing-period end |
+| POST | `/payments/razorpay/webhook` | Public Razorpay webhook; validates the raw body signature |
 | PUT | `/shop/profile` | Update profile and hours |
 | POST | `/shop/logo` | Upload a logo |
 | GET | `/shop/offers` | List offers |

@@ -1,6 +1,6 @@
 
 import { useState, type FormEvent } from "react";
-import { Link, useNavigate } from "react-router-dom";
+import { useNavigate } from "react-router-dom";
 import { Gift, ShieldCheck } from "lucide-react";
 import { useAuth } from "../../context/AuthContext";
 import { apiError } from "../../services/api";
@@ -135,17 +135,6 @@ export function AdminLogin() {
                 Forgot password?
               </button>
 
-              <div className="mt-7 border-t border-purple-100 pt-6">
-                <p className="text-sm text-slate-500">
-                  Shop owner?{" "}
-                  <Link
-                    className="font-bold text-purple-700 transition-colors hover:text-pink-600"
-                    to="/shop/login"
-                  >
-                    Open shop login
-                  </Link>
-                </p>
-              </div>
               </>}
             </div>
           </Card>

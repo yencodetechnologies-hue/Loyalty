@@ -37,6 +37,7 @@ Set production values:
 - `MONGODB_URI` for the replica set
 - `CORS_ORIGINS` set to the dashboard origin
 - `SMS_PROVIDER=msg91` or `SMS_PROVIDER=twilio`, plus the matching credentials
+- `RAZORPAY_KEY_ID`, `RAZORPAY_KEY_SECRET`, and a separate `RAZORPAY_WEBHOOK_SECRET`
 - `OTP_DEV_ECHO=false`
 - `SEED_DEMO=false`
 - A unique `ADMIN_PASSWORD`
@@ -57,6 +58,8 @@ Uploaded images are stored in `backend/uploads`. Keep that directory writable by
 If the dashboard and API use different domains, set `VITE_API_URL` to the backend origin (for example `https://api.example.com`) before building. The client adds `/api` automatically; a URL that already ends in `/api` is also accepted. If both use the same domain, configure the frontend host or reverse proxy to send `/api` and `/uploads` to the backend.
 
 Set the backend `CORS_ORIGINS` to the exact dashboard origin, including `https://` and any custom port. Customer registration and password recovery send verification codes, so production must use a working `SMS_PROVIDER` and valid provider credentials. Keep `OTP_DEV_ECHO=false` in production.
+
+For subscriptions, configure the Razorpay webhook at `https://loyalty-backend.yencode.in/api/payments/razorpay/webhook` (or your API domain), use the same webhook secret in `RAZORPAY_WEBHOOK_SECRET`, and enable the subscription events listed in the setup guide. Use Razorpay test keys for initial verification, then switch to live keys. Google Pay is offered through UPI AutoPay only when Razorpay has enabled it for the merchant account.
 
 ```bash
 cd /var/www/loyalty/frontend

@@ -45,6 +45,7 @@ const icons: Record<string, ReactNode> = {
   Offers: <Ticket size={15} />,
   "Scan QR": <QrCode size={15} />,
   "Loyalty cards": <CreditCard size={15} />,
+  Subscription: <CreditCard size={15} />,
   Redemptions: <Gift size={15} />,
 };
 
@@ -69,6 +70,7 @@ export function DashboardLayout({
   theme = "admin",
 }: DashboardLayoutProps) {
   const { user, logout } = useAuth();
+  const visibleItems = items.filter((item) => item.to !== "/shop/subscription" || user?.role === "shop_owner");
   const navigate = useNavigate();
 
   const [open, setOpen] = useState(false);
@@ -307,7 +309,7 @@ export function DashboardLayout({
 
         {/* NAVIGATION */}
         <nav className="flex-1 space-y-1 overflow-y-auto px-2 pb-3">
-          {items.map((item) => (
+          {visibleItems.map((item) => (
             <NavLink
               key={item.to}
               to={item.to}

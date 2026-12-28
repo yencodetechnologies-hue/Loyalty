@@ -16,6 +16,7 @@ import {
   Store,
   Ticket,
   Users,
+  CreditCard,
 } from "lucide-react";
 import { toast } from "sonner";
 
@@ -30,6 +31,7 @@ import {
   Select,
   Skeleton,
 } from "../../components/ui";
+import { ShopSubscription } from "./ShopSubscription";
 
 type SettingsTab =
   | "general"
@@ -37,6 +39,7 @@ type SettingsTab =
   | "notifications"
   | "security"
   | "loyalty"
+  | "subscription"
   | "reports";
 
 type ShopSettingsState = {
@@ -86,6 +89,7 @@ const settingsTabs: {
   { id: "staff", label: "Staff & Permissions", icon: <Users size={19} /> },
   { id: "notifications", label: "Notifications", icon: <Bell size={19} /> },
   { id: "loyalty", label: "Loyalty & QR", icon: <QrCode size={19} /> },
+  { id: "subscription", label: "Subscription Plans", icon: <CreditCard size={19} /> },
 ];
 
 type StaffMember = {
@@ -821,9 +825,12 @@ export function ShopSettings() {
         </div>
       )}
 
+      {activeTab === "subscription" && <ShopSubscription showHeader={false} />}
+
       {/* SAVE SETTINGS */}
       {activeTab !== "staff" &&
         activeTab !== "security" &&
+        activeTab !== "subscription" &&
         activeTab !== "reports" && (
           <div className="flex flex-col justify-between gap-4 rounded-2xl border border-[#f0e1f3] bg-white p-5 shadow-[0_5px_20px_rgba(120,70,140,0.05)] sm:flex-row sm:items-center">
             <div>

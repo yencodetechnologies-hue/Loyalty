@@ -54,6 +54,7 @@ import { ShopCards } from "./pages/shop/ShopLoyaltyCards";
 import { ShopRedemptions } from "./pages/shop/ShopRedemptions";
 import { ShopReports } from "./pages/shop/ShopReports";
 import { ShopSettings } from "./pages/shop/ShopSettings";
+import { ShopSubscription } from "./pages/shop/ShopSubscription";
 
 // ADMIN NAVIGATION
 const adminItems = [
@@ -77,6 +78,7 @@ const shopItems = [
   { to: "/shop/redemptions", label: "Redemptions" },
   { to: "/shop/reports", label: "Reports" },
   { to: "/shop/settings", label: "Settings" },
+  { to: "/shop/subscription", label: "Subscription" },
 ];
 
 export function App() {
@@ -298,6 +300,11 @@ export function App() {
           <Route
             path="/shop/settings"
             element={<ShopSettings />}
+          />
+
+          <Route
+            path="/shop/subscription"
+            element={<ShopSubscription />}
           />
         </Route>
       </Route>

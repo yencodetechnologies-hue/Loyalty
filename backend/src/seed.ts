@@ -8,6 +8,14 @@ import { AdminSettings } from "./models/AdminSettings";
 import { SubscriptionPlan } from "./models/SubscriptionPlan";
 
 export async function seed() {
+  await SubscriptionPlan.deleteMany({
+    $or: [
+      { name: "Starter", description: "Single location loyalty", priceMonthly: 0, features: ["1 shop", "QR stamps", "Basic reports"] },
+      { name: "Growth", description: "Growing shops", priceMonthly: 999, features: ["Staff accounts", "Exports", "Offer images"] },
+      { name: "Scale", description: "Multi-location operators", priceMonthly: 2499, features: ["Priority support", "Advanced reports"] },
+    ],
+  });
+
   await AdminSettings.updateOne(
     { key: "platform" },
     {
@@ -20,15 +28,6 @@ export async function seed() {
     },
     { upsert: true }
   );
-
-  const plans = [
-    { name: "Starter", description: "Single location loyalty", priceMonthly: 0, features: ["1 shop", "QR stamps", "Basic reports"] },
-    { name: "Growth", description: "Growing shops", priceMonthly: 999, features: ["Staff accounts", "Exports", "Offer images"] },
-    { name: "Scale", description: "Multi-location operators", priceMonthly: 2499, features: ["Priority support", "Advanced reports"] },
-  ];
-  for (const plan of plans) {
-    await SubscriptionPlan.updateOne({ name: plan.name }, { $setOnInsert: plan }, { upsert: true });
-  }
 
   const existingAdmin = await User.findOne({ role: "super_admin", email: env.adminEmail.toLowerCase() });
   if (!existingAdmin) {

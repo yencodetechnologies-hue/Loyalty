@@ -16,6 +16,7 @@ import * as admin from "../controllers/adminController";
 import * as shop from "../controllers/shopController";
 import * as customer from "../controllers/customerController";
 import * as loyalty from "../controllers/loyaltyController";
+import * as subscription from "../controllers/subscriptionController";
 import * as schemas from "../validators/schemas";
 import { env } from "../config/env";
 import { AdminSettings } from "../models/AdminSettings";
@@ -200,6 +201,7 @@ adminRouter.put(
 );
 
 adminRouter.get("/plans", asyncHandler(admin.listPlans));
+adminRouter.get("/subscriptions", asyncHandler(admin.listSubscriptions));
 
 adminRouter.post(
   "/plans",
@@ -212,6 +214,7 @@ adminRouter.put(
   validate(schemas.planSchema.partial()),
   asyncHandler(admin.updatePlan)
 );
+adminRouter.delete("/plans/:id", asyncHandler(admin.deletePlan));
 
 adminRouter.get("/audit-logs", asyncHandler(admin.auditLogs));
 
@@ -400,6 +403,38 @@ shopRouter.put(
   authorize("shop_owner"),
   validate(schemas.shopSettingsSchema),
   asyncHandler(shop.updateSettings)
+);
+
+// ==========================================
+// SHOP SUBSCRIPTIONS
+// ==========================================
+
+shopRouter.get(
+  "/subscription",
+  authorize("shop_owner"),
+  asyncHandler(subscription.getShopSubscription),
+);
+shopRouter.post(
+  "/subscription/checkout",
+  authorize("shop_owner"),
+  validate(schemas.subscriptionCheckoutSchema),
+  asyncHandler(subscription.createCheckout),
+);
+shopRouter.post(
+  "/subscription/verify",
+  authorize("shop_owner"),
+  validate(schemas.subscriptionVerifySchema),
+  asyncHandler(subscription.verifyCheckout),
+);
+shopRouter.post(
+  "/subscription/cancel",
+  authorize("shop_owner"),
+  asyncHandler(subscription.cancelSubscription),
+);
+
+router.post(
+  "/payments/razorpay/webhook",
+  asyncHandler(subscription.razorpayWebhook),
 );
 
 router.use("/shop", shopRouter);

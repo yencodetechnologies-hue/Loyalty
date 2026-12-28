@@ -58,7 +58,11 @@ Authentication, shop changes, QR verification, stamps, redemptions, and adjustme
 
 ## subscriptionPlans
 
-Future-ready plan catalog. Billing is not connected.
+Admin-managed plan catalog with monthly price, currency, description, features, availability and the immutable Razorpay plan ID used for paid subscriptions.
+
+## shopSubscriptions
+
+Shop owner’s selected plan, gateway subscription and payment IDs, subscription status, billing period, renewal cancellation state, verified charge history and processed webhook IDs.
 
 ## otpChallenges
 

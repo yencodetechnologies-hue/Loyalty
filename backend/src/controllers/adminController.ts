@@ -10,6 +10,8 @@ import { RewardRedemption } from "../models/RewardRedemption";
 import { QrSession } from "../models/QrSession";
 import { AdminSettings } from "../models/AdminSettings";
 import { SubscriptionPlan } from "../models/SubscriptionPlan";
+import { ShopSubscription } from "../models/ShopSubscription";
+import { createRazorpayPlan } from "../services/razorpay";
 import { AuditLog } from "../models/AuditLog";
 import { LoyaltyCard } from "../models/LoyaltyCard";
 import { Notification } from "../models/Notification";
@@ -697,8 +699,34 @@ export async function listPlans(_req: Request, res: Response) {
   });
 }
 
+export async function listSubscriptions(req: Request, res: Response) {
+  const { page, limit, skip } = pageParams(req);
+  const [items, total] = await Promise.all([
+    ShopSubscription.find()
+      .populate("shopId", "name email")
+      .populate("ownerId", "name email")
+      .populate("planId", "name")
+      .sort({ createdAt: -1 })
+      .skip(skip)
+      .limit(limit),
+    ShopSubscription.countDocuments(),
+  ]);
+  res.json({ success: true, data: pageResult(items, total, page, limit) });
+}
+
 export async function createPlan(req: Request, res: Response) {
   const plan = await SubscriptionPlan.create(req.body);
+  try {
+    if (plan.priceMonthly > 0) {
+      plan.razorpayPlanId = await createRazorpayPlan(plan, String(plan._id));
+      await plan.save();
+    }
+  } catch (error) {
+    await plan.deleteOne();
+    throw error;
+  }
+
+  await writeAudit(req, "admin.plan.create", "SubscriptionPlan", String(plan._id));
 
   res.status(201).json({
     success: true,
@@ -707,14 +735,44 @@ export async function createPlan(req: Request, res: Response) {
 }
 
 export async function updatePlan(req: Request, res: Response) {
-  const plan = await SubscriptionPlan.findByIdAndUpdate(
-    req.params.id,
-    req.body,
-    { new: true }
-  );
-
+  const plan = await SubscriptionPlan.findById(req.params.id);
   if (!plan) throw notFound("Plan not found");
 
+  const next = { ...plan.toObject(), ...req.body };
+  const paymentDefinitionChanged =
+    next.name !== plan.name ||
+    next.description !== plan.description ||
+    next.priceMonthly !== plan.priceMonthly ||
+    next.currency !== plan.currency;
+  let gatewayPlanId = plan.razorpayPlanId;
+  if (next.priceMonthly > 0 && paymentDefinitionChanged) {
+    gatewayPlanId = await createRazorpayPlan(next, String(plan._id));
+  } else if (next.priceMonthly <= 0) {
+    gatewayPlanId = undefined;
+  }
+
+  plan.name = next.name;
+  plan.description = next.description;
+  plan.priceMonthly = next.priceMonthly;
+  plan.currency = next.currency;
+  plan.features = next.features;
+  plan.active = next.active;
+  plan.razorpayPlanId = gatewayPlanId;
+  await plan.save();
+
+  await writeAudit(req, "admin.plan.update", "SubscriptionPlan", String(plan._id));
+
+  res.json({ success: true, data: plan });
+}
+
+export async function deletePlan(req: Request, res: Response) {
+  const plan = await SubscriptionPlan.findByIdAndUpdate(
+    req.params.id,
+    { $set: { active: false } },
+    { new: true },
+  );
+  if (!plan) throw notFound("Plan not found");
+  await writeAudit(req, "admin.plan.archive", "SubscriptionPlan", String(plan._id));
   res.json({ success: true, data: plan });
 }
 

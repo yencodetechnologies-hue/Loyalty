@@ -248,7 +248,18 @@ export const planSchema = z.object({
   priceMonthly: z.coerce.number().min(0).default(0),
   currency: z.string().default("INR"),
   features: z.array(z.string()).default([]),
+  entitlements: z.array(z.enum(["staff_management", "report_exports", "offer_images"])).default([]),
   active: z.boolean().default(true),
+});
+
+export const subscriptionCheckoutSchema = z.object({
+  planId: objectId,
+});
+
+export const subscriptionVerifySchema = z.object({
+  paymentId: z.string().min(5),
+  subscriptionId: z.string().min(5),
+  signature: z.string().min(20),
 });
 
 export const customerUpdateSchema = z.object({

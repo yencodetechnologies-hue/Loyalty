@@ -11,4 +11,5 @@ export { Notification } from "./Notification";
 export { AdminSettings } from "./AdminSettings";
 export { AuditLog } from "./AuditLog";
 export { SubscriptionPlan } from "./SubscriptionPlan";
+export { ShopSubscription } from "./ShopSubscription";
 export { OtpChallenge } from "./OtpChallenge";
