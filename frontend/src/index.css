@@ -17,7 +17,28 @@
 }
 
 html {
-  font-size: 90%;
+  font-size: 87.5%;
+}
+
+/* Keep the shared UI compact and reduce the default emphasis across pages. */
+#root :is(h1, h2, h3, h4, h5, h6) {
+  font-weight: 700;
+}
+
+#root :is(button, strong, b) {
+  font-weight: 600;
+}
+
+#root .font-semibold {
+  font-weight: 500;
+}
+
+#root .font-bold {
+  font-weight: 600;
+}
+
+#root :is(.font-extrabold, .font-black) {
+  font-weight: 700;
 }
 
 #root :is(div, section, article, aside, header, footer, nav, main, form, fieldset, button, input, select, textarea, a, [class*="rounded"]) {
