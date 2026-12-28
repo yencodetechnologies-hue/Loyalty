@@ -756,6 +756,7 @@ export async function updatePlan(req: Request, res: Response) {
   plan.priceMonthly = next.priceMonthly;
   plan.currency = next.currency;
   plan.features = next.features;
+  plan.entitlements = next.entitlements;
   plan.active = next.active;
   plan.razorpayPlanId = gatewayPlanId;
   await plan.save();

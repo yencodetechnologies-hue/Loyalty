@@ -14,7 +14,7 @@ export function AdminLogin() {
   const { loginAdmin } = useAuth();
   const navigate = useNavigate();
 
-  const [email, setEmail] = useState("admin@loyalty.local");
+  const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
   const [loading, setLoading] = useState(false);
   const [showForgotPassword, setShowForgotPassword] = useState(false);

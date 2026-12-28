@@ -14,6 +14,7 @@ type Plan = {
   priceMonthly: number;
   currency: string;
   features: string[];
+  entitlements: string[];
 };
 
 type CurrentSubscription = {
@@ -234,6 +235,7 @@ export function ShopSubscription({ showHeader = true }: { showHeader?: boolean }
                     <p className="mt-4 text-2xl font-extrabold text-purple-800">₹{plan.priceMonthly.toLocaleString("en-IN")}<span className="ml-1 text-sm font-semibold text-slate-500">/month</span></p>
                   </div>
                   {plan.features.length > 0 && <ul className="mt-4 space-y-2 text-sm text-slate-700">{plan.features.map((feature) => <li key={feature} className="flex items-start gap-2"><ShieldCheck size={16} className="mt-0.5 shrink-0 text-emerald-600" />{feature}</li>)}</ul>}
+                  {plan.entitlements?.length > 0 && <p className="mt-3 text-xs font-semibold text-purple-700">Includes: {plan.entitlements.map((id) => ({ staff_management: "Staff management", report_exports: "Report exports", offer_images: "Offer images" }[id] ?? id)).join(" · ")}</p>}
                   <button type="button" onClick={() => void choosePlan(plan)} disabled={!canManage || busyPlanId !== "" || blocksPlanChange} className="mt-auto flex min-h-11 items-center justify-center gap-2 rounded-lg bg-gradient-to-r from-fuchsia-700 to-purple-800 px-4 py-2 text-sm font-bold text-white hover:brightness-105 disabled:cursor-not-allowed disabled:opacity-50">
                     {busyPlanId === plan._id ? <><Loader2 size={16} className="animate-spin" /> Starting checkout…</> : isCurrent && current?.status === "created" ? "Retry checkout" : isCurrent ? "Current plan" : plan.priceMonthly === 0 ? "Choose free plan" : "Subscribe"}
                   </button>

@@ -20,6 +20,7 @@ import * as subscription from "../controllers/subscriptionController";
 import * as schemas from "../validators/schemas";
 import { env } from "../config/env";
 import { AdminSettings } from "../models/AdminSettings";
+import { requireShopEntitlement } from "../middleware/shopEntitlement";
 
 const router = Router();
 
@@ -284,6 +285,7 @@ shopRouter.post(
   "/offers",
   requireStaffPermission("manage_offers"),
   upload.single("image"),
+  requireShopEntitlement("offer_images", true),
   validate(schemas.offerSchema),
   asyncHandler(shop.createOffer)
 );
@@ -298,6 +300,7 @@ shopRouter.put(
   "/offers/:id",
   requireStaffPermission("manage_offers"),
   upload.single("image"),
+  requireShopEntitlement("offer_images", true),
   validate(schemas.offerUpdateSchema),
   asyncHandler(shop.updateOffer)
 );
@@ -312,6 +315,7 @@ shopRouter.post(
   "/offers/:id/image",
   requireStaffPermission("manage_offers"),
   upload.single("image"),
+  requireShopEntitlement("offer_images", true),
   asyncHandler(shop.uploadOfferImage)
 );
 
@@ -365,6 +369,7 @@ shopRouter.get(
 shopRouter.get(
   "/reports/export",
   requireStaffPermission("view_reports"),
+  requireShopEntitlement("report_exports"),
   asyncHandler(shop.exportReports)
 );
 
@@ -373,12 +378,14 @@ shopRouter.get(
 shopRouter.get(
   "/staff",
   authorize("shop_owner"),
+  requireShopEntitlement("staff_management"),
   asyncHandler(shop.listStaff)
 );
 
 shopRouter.post(
   "/staff",
   authorize("shop_owner"),
+  requireShopEntitlement("staff_management"),
   validate(schemas.staffSchema),
   asyncHandler(shop.createStaff)
 );
@@ -386,6 +393,7 @@ shopRouter.post(
 shopRouter.put(
   "/staff/:id",
   authorize("shop_owner"),
+  requireShopEntitlement("staff_management"),
   validate(schemas.staffUpdateSchema),
   asyncHandler(shop.updateStaff)
 );

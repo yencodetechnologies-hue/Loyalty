@@ -1,0 +1,17 @@
+import { Request, Response, NextFunction } from "express";
+import { ShopSubscription } from "../models/ShopSubscription";
+import { forbidden } from "../utils/errors";
+
+export function requireShopEntitlement(entitlement: string, onlyWhenFile = false) {
+  return async (req: Request, _res: Response, next: NextFunction) => {
+    if (onlyWhenFile && !req.file) return next();
+    const shopId = req.auth?.shopId;
+    const subscription = shopId
+      ? await ShopSubscription.findOne({ shopId, status: { $in: ["authenticated", "active"] } }).sort({ createdAt: -1 })
+      : null;
+    if (!subscription?.entitlements.includes(entitlement)) {
+      return next(forbidden("This feature is not included in your active plan. Choose a plan that includes it to continue."));
+    }
+    return next();
+  };
+}
