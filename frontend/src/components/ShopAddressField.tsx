@@ -117,13 +117,6 @@ export function ShopAddressField({ value, location, onAddressChange, onLocationC
         </button>
       </div>
 
-      <div className="flex flex-wrap items-center justify-between gap-x-3 gap-y-1">
-        <p className="text-[11px] text-[#74647b]">
-          Search the shop’s address or pin its exact location. You can do this from anywhere.
-        </p>
-        {location && <span className="inline-flex items-center gap-1 text-[11px] font-semibold text-emerald-700"><MapPin size={12} /> Location selected</span>}
-      </div>
-
       {searching && <p className="text-xs text-[#74647b]">Searching addresses…</p>}
       {error && <p role="status" className="text-xs text-rose-600">{error}</p>}
       {results.length > 0 && (
