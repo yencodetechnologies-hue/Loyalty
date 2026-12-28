@@ -27,21 +27,28 @@ export async function adminLogin(req: Request, res: Response) {
     email === env.adminEmail.trim().toLowerCase() && password === env.adminPassword;
 
   if (!databasePasswordMatches && configuredAdminMatches) {
-    user = await User.findOneAndUpdate(
-      { email, role: "super_admin" },
-      {
-        $set: {
-          name: env.adminName,
-          mobile: env.adminMobile,
-          status: "active",
-          passwordHash: await bcrypt.hash(password, 10),
-          mobileVerified: true,
-        },
-        $setOnInsert: { email, role: "super_admin" },
-        $unset: { refreshTokenHashes: "" },
-      },
-      { upsert: true, new: true, setDefaultsOnInsert: true },
-    );
+    if (!user) {
+      user = await User.findOne({ role: "super_admin", mobile: env.adminMobile });
+    }
+    if (user) {
+      user.name = env.adminName;
+      user.email = email;
+      user.status = "active";
+      user.passwordHash = await bcrypt.hash(password, 10);
+      user.mobileVerified = true;
+      user.refreshTokenHashes = [];
+      await user.save();
+    } else {
+      user = await User.create({
+        name: env.adminName,
+        email,
+        mobile: env.adminMobile,
+        role: "super_admin",
+        status: "active",
+        passwordHash: await bcrypt.hash(password, 10),
+        mobileVerified: true,
+      });
+    }
   }
 
   if (!user?.passwordHash || (!databasePasswordMatches && !configuredAdminMatches)) {

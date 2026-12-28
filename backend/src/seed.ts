@@ -30,24 +30,31 @@ export async function seed() {
   );
 
   const passwordHash = await bcrypt.hash(env.adminPassword, 10);
-  await User.findOneAndUpdate(
-    { role: "super_admin", email: env.adminEmail.toLowerCase() },
-    {
-      $set: {
-        name: env.adminName,
-        mobile: env.adminMobile,
-        status: "active",
-        passwordHash,
-        mobileVerified: true,
-      },
-      $setOnInsert: {
-        email: env.adminEmail.toLowerCase(),
-        role: "super_admin",
-      },
-      $unset: { refreshTokenHashes: "" },
-    },
-    { upsert: true, new: true, setDefaultsOnInsert: true }
-  );
+  const adminEmail = env.adminEmail.trim().toLowerCase();
+  let admin = await User.findOne({ role: "super_admin", email: adminEmail });
+  if (!admin) {
+    admin = await User.findOne({ role: "super_admin", mobile: env.adminMobile });
+  }
+
+  if (admin) {
+    admin.name = env.adminName;
+    admin.email = adminEmail;
+    admin.status = "active";
+    admin.passwordHash = passwordHash;
+    admin.mobileVerified = true;
+    admin.refreshTokenHashes = [];
+    await admin.save();
+  } else {
+    await User.create({
+      name: env.adminName,
+      email: adminEmail,
+      mobile: env.adminMobile,
+      role: "super_admin",
+      status: "active",
+      passwordHash,
+      mobileVerified: true,
+    });
+  }
   console.log(`Seeded super admin ${env.adminEmail}`);
 
   if (env.seedDemo) {
