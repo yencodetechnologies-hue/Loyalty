@@ -5,7 +5,6 @@ import { useQuery } from "@tanstack/react-query";
 import {
   CreditCard,
   Gift,
-  QrCode,
   Stamp,
   Store,
   Ticket,
@@ -13,7 +12,6 @@ import {
 } from "lucide-react";
 
 import { api, apiError } from "../../services/api";
-import { QRCodeImage } from "../../components/QRCodeImage";
 import {
   Button,
   ErrorState,
@@ -27,10 +25,6 @@ export function ShopDashboard() {
     queryFn: async () =>
       (await api.get("/shop/dashboard")).data.data,
   });
-  const profileQuery = useQuery({
-    queryKey: ["shop-profile"],
-    queryFn: async () => (await api.get("/shop/profile")).data.data,
-  });
 
   if (query.isLoading) {
     return <Skeleton className="h-48" />;
@@ -41,11 +35,6 @@ export function ShopDashboard() {
   }
 
   const data = query.data;
-  const shopId = profileQuery.data?._id;
-  const shopQrValue = shopId
-    ? `${window.location.origin}/customer/explore?shopId=${encodeURIComponent(shopId)}`
-    : "";
-
   const stats = [
     {
       label: "Total Customers",
@@ -98,35 +87,14 @@ export function ShopDashboard() {
         title="Shop Overview"
         subtitle="Here's what's happening with your shop and loyalty programme. Keep your customers coming back for more."
         action={(
-          <Link to="/shop/scan">
+          <Link to="/shop/qr">
             <Button className="!bg-gradient-to-r !from-purple-600 !to-fuchsia-600 !text-white hover:!from-purple-700 hover:!to-fuchsia-700 shadow-md shadow-purple-200">
-              <QrCode size={17} />
-              Scan Customer QR
+              <Store size={17} />
+              Scan Shop QR
             </Button>
           </Link>
         )}
       />
-
-      <section className="flex flex-col items-center gap-5 rounded-2xl border border-[#f0e1f3] bg-white p-5 shadow-[0_4px_18px_rgba(120,70,140,0.05)] sm:flex-row sm:p-6">
-        <div className="flex h-[188px] w-[188px] shrink-0 items-center justify-center rounded-2xl border border-[#ead9ed] bg-white p-2">
-          {shopQrValue ? (
-            <QRCodeImage value={shopQrValue} size={168} alt="QR code for this shop's offers" className="h-[168px] w-[168px]" />
-          ) : (
-            <div className="h-[168px] w-[168px] animate-pulse rounded-xl bg-purple-100" />
-          )}
-        </div>
-        <div className="max-w-xl text-center sm:text-left">
-          <p className="text-xs font-bold uppercase tracking-widest text-[#a044b0]">Your shop QR</p>
-          <h2 className="mt-2 text-xl font-extrabold text-[#392044]">Let customers find your offers</h2>
-          <p className="mt-2 text-sm leading-6 text-[#795d83]">
-            Display this QR at your counter. Customers can scan it to open your shop and view current offers.
-          </p>
-          {profileQuery.data?.shopCode && <p className="mt-3 text-sm font-semibold text-[#8735a5]">Shop code: <span className="font-mono text-lg tracking-[0.2em]">{profileQuery.data.shopCode}</span></p>}
-          {profileQuery.isError && (
-            <p className="mt-2 text-xs text-red-600">Could not load your shop QR. Refresh the page to try again.</p>
-          )}
-        </div>
-      </section>
 
       {/* STATISTICS HEADING */}
       <div>
