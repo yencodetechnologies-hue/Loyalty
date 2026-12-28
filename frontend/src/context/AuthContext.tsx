@@ -9,6 +9,7 @@ import {
 import {
   api,
   clearSession,
+  getAccessToken,
   getStoredUser,
   setSession,
 } from "../services/api";
@@ -74,13 +75,25 @@ export function AuthProvider({ children }: { children: ReactNode }) {
       },
 
       async logout() {
-        try {
-          await api.post("/auth/logout", {
-            refreshToken: sessionStorage.getItem("lr_refresh"),
-          });
-        } finally {
-          clearSession();
-          setUser(null);
+        const refreshToken = sessionStorage.getItem("lr_refresh");
+        const accessToken = getAccessToken();
+
+        clearSession();
+        setUser(null);
+
+        if (refreshToken) {
+          void api
+            .post(
+              "/auth/logout",
+              { refreshToken },
+              {
+                headers: accessToken
+                  ? { Authorization: `Bearer ${accessToken}` }
+                  : undefined,
+                timeout: 3000,
+              },
+            )
+            .catch(() => undefined);
         }
       },
     }),

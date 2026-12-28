@@ -390,7 +390,13 @@ export default function CustomerLayout({
       {/* Mobile Navigation */}
       {mobileMenuOpen && (
         <div className="fixed inset-0 z-40 bg-black/30 lg:hidden">
-          <div className="absolute inset-y-0 left-0 flex w-[200px] flex-col overflow-y-auto bg-[linear-gradient(180deg,#81118f_0%,#86149b_48%,#711080_100%)] px-2 pb-3 text-white shadow-xl">
+          <button
+            type="button"
+            onClick={() => setMobileMenuOpen(false)}
+            className="absolute inset-0 cursor-default"
+            aria-label="Close navigation"
+          />
+          <div className="absolute inset-y-0 left-0 z-10 flex w-[200px] flex-col overflow-y-auto bg-[linear-gradient(180deg,#81118f_0%,#86149b_48%,#711080_100%)] px-2 pb-[calc(12px+env(safe-area-inset-bottom))] text-white shadow-xl">
 
             <div className="flex shrink-0 items-center justify-between px-1 py-3">
               <div className="flex min-w-0 items-center gap-2">
@@ -439,19 +445,13 @@ export default function CustomerLayout({
             <button
               type="button"
               onClick={handleLogout}
-              className="mt-3 flex w-full shrink-0 items-center gap-2.5 rounded-lg px-2.5 py-2 text-[12px] font-semibold text-red-200 transition hover:bg-white/10"
+              className="mt-3 flex min-h-11 w-full shrink-0 items-center gap-2.5 rounded-lg px-2.5 py-2 text-left text-[12px] font-semibold text-red-200 transition hover:bg-white/10"
             >
               <LogOut size={15} />
               Logout
             </button>
           </div>
 
-          <button
-            type="button"
-            onClick={() => setMobileMenuOpen(false)}
-            className="absolute inset-0 -z-10 cursor-default"
-            aria-label="Close navigation"
-          />
         </div>
       )}
 

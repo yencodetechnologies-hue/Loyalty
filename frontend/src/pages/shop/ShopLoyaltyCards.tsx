@@ -54,7 +54,7 @@ export function ShopCards() {
 
       {query.data?.items?.length ? (
         <DataTable
-          columns={["Customer", "Offer", "Stamps", "Cycle", ""]}
+          columns={["Customer", "Offer", "Stamps", "Cycle", "Actions"]}
           rows={query.data.items.map(
             (item: {
               _id: string;

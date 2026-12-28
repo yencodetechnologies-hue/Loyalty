@@ -108,17 +108,17 @@
 ===================================== */
 
 .resource-categories {
-  max-width: 1240px;
+  max-width: 1080px;
   margin: 0 auto;
-  padding: 5px 5% 22px;
+  padding: 5px 3% 20px;
   display: grid;
   grid-template-columns: repeat(7, 1fr);
-  gap: 8px;
+  gap: 7px;
 }
 
 .resource-category-card {
-  min-height: 98px;
-  padding: 10px 6px;
+  min-height: 82px;
+  padding: 8px 5px;
   border: 1px solid #f0dced;
   border-radius: 20px;
   background: linear-gradient(145deg, #fff5fd, #f9effd);
@@ -137,11 +137,11 @@
 }
 
 .resource-category-card svg {
-  width: 36px;
-  height: 36px;
+  width: 30px;
+  height: 30px;
   color: #d946a0;
   stroke-width: 1.8;
-  margin-bottom: 7px;
+  margin-bottom: 5px;
 }
 
 .resource-category-card:nth-child(even) svg {
@@ -149,7 +149,7 @@
 }
 
 .resource-category-card h3 {
-  font-size: 13px;
+  font-size: 12px;
   font-weight: 800;
   margin: 0;
 }
@@ -522,12 +522,12 @@
   }
 
   .resource-category-card {
-    min-height: 94px;
+    min-height: 80px;
   }
 
   .resource-category-card svg {
-    width: 34px;
-    height: 34px;
+    width: 30px;
+    height: 30px;
   }
 
   .resource-category-card h3 {
