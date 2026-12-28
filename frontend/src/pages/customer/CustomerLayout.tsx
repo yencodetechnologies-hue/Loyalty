@@ -46,7 +46,6 @@ const navigation = [
   { label: "My Rewards", path: "/customer/rewards", icon: Sparkles },
   { label: "History", path: "/customer/history", icon: History },
   { label: "Notifications", path: "/customer/notifications", icon: Bell },
-  { label: "My Profile", path: "/customer/profile", icon: UserRound },
 ];
 
 const pageTitles: Record<string, string> = {
@@ -367,7 +366,7 @@ export default function CustomerLayout({
                   className="flex items-center gap-3 px-4 py-3 text-sm font-medium text-gray-700 transition hover:bg-purple-50 hover:text-purple-700"
                 >
                   <UserRound size={17} />
-                  My Profile
+                  Profile
                 </Link>
 
                 <div className="mx-3 border-t border-gray-100" />
@@ -641,7 +640,7 @@ export default function CustomerLayout({
                     className="flex items-center gap-3 px-4 py-3 text-sm font-medium text-gray-700 transition hover:bg-purple-50 hover:text-purple-700"
                   >
                     <UserRound size={17} />
-                    My Profile
+                    Profile
                   </Link>
 
                   <div className="mx-3 border-t border-gray-100" />

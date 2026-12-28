@@ -1,5 +1,5 @@
 
-import { NavLink, Outlet, useNavigate } from "react-router-dom";
+import { Link, NavLink, Outlet, useNavigate } from "react-router-dom";
 import { useState, type ReactNode } from "react";
 import {
   BarChart3,
@@ -555,6 +555,15 @@ export function DashboardLayout({
                         </p>
                       </div>
                     </div>
+
+                    <Link
+                      to={isShopTheme ? "/shop/profile" : "/admin/profile"}
+                      onClick={() => setProfileOpen(false)}
+                      className={`flex w-full items-center gap-2.5 px-3 py-2 text-xs font-semibold transition ${colors.dropdownHover}`}
+                    >
+                      <UserRound size={14} />
+                      Profile
+                    </Link>
 
                     <button
                       type="button"
