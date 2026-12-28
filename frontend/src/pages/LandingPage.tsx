@@ -112,6 +112,10 @@ export function LandingPage() {
   const [testimonial, setTestimonial] = useState(0);
 
   useEffect(() => {
+    if (!window.location.hash) window.scrollTo(0, 0);
+  }, []);
+
+  useEffect(() => {
     const timer = window.setInterval(() => {
       setTestimonial((current) => (current + 1) % quotes.length);
     }, 2000);

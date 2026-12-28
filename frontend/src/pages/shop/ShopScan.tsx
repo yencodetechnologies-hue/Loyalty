@@ -392,7 +392,7 @@ export function ShopScan() {
                 onChange={(event) => setManualCode(event.target.value.toUpperCase())}
               />
             </Field>
-            <Button className="w-full !bg-gradient-to-r !from-purple-600 !to-fuchsia-600 !text-white font-semibold shadow-md shadow-purple-200 hover:!from-purple-700 hover:!to-fuchsia-700 transition-all" disabled={verifying || manualCode.trim().length !== 10} onClick={() => verify(manualCode)}>
+            <Button className="mt-3 w-full !bg-gradient-to-r !from-purple-600 !to-fuchsia-600 !text-white font-semibold shadow-md shadow-purple-200 hover:!from-purple-700 hover:!to-fuchsia-700 transition-all" disabled={verifying || manualCode.trim().length !== 10} onClick={() => verify(manualCode)}>
               {verifying ? "Verifying..." : "Verify access code"}
             </Button>
           </div>

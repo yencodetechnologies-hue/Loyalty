@@ -1,33 +1,57 @@
-import { ArrowUp, Gift } from "lucide-react";
+import { ArrowUp, Gift, House, Layers3, Phone, Store, Users } from "lucide-react";
 import { Link } from "react-router-dom";
 import { APP_NAME } from "../utils/cn";
+import "./AppFooter.css";
+
+const leftLinks = [
+  { to: "/", label: "Home", icon: House },
+  { to: "/contact", label: "Contact", icon: Phone },
+  { to: "/customer/login", label: "Customer Login", icon: Users },
+];
+
+const rightLinks = [
+  { to: "/how-it-works", label: "How it Works", icon: Layers3 },
+  { to: "/shop/login", label: "Shop Login", icon: Store },
+];
 
 export function AppFooter() {
   return (
-    <footer className="mt-auto border-t border-purple-100 bg-white px-4 py-5 text-[#74647b] sm:px-6 lg:px-8">
-      <div className="mx-auto flex w-full max-w-[1500px] flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
-        <Link to="/" className="flex items-center gap-2 font-bold text-[#51245f]" aria-label={`${APP_NAME} home`}>
-          <span className="flex h-8 w-8 items-center justify-center rounded-md bg-gradient-to-br from-pink-200 to-purple-200 text-[#8735a5]">
-            <Gift size={16} />
-          </span>
-          <span>{APP_NAME}</span>
-        </Link>
+    <footer className="app-footer">
+      <div className="app-footer__inner">
+        <div className="app-footer__main">
+          <Link to="/" className="app-footer__brand" aria-label={`${APP_NAME} home`}>
+            <span className="app-footer__brand-icon"><Gift size={44} strokeWidth={1.8} /></span>
+            <span className="app-footer__brand-copy">
+              <strong>{APP_NAME}</strong>
+              <span>A smarter loyalty platform for<br className="app-footer__desktop-break" /> shops and customers.</span>
+            </span>
+          </Link>
 
-        <nav aria-label="Footer navigation" className="flex flex-wrap items-center gap-x-4 gap-y-2 text-xs font-semibold">
-          <Link className="transition hover:text-[#8735a5]" to="/">Home</Link>
-          <Link className="transition hover:text-[#8735a5]" to="/how-it-works">How it works</Link>
-          <Link className="transition hover:text-[#8735a5]" to="/contact">Contact</Link>
-          <Link className="transition hover:text-[#8735a5]" to="/shop/login">Shop login</Link>
-          <Link className="transition hover:text-[#8735a5]" to="/customer/login">Customer login</Link>
-        </nav>
+          <div className="app-footer__divider" />
 
-        <div className="flex items-center justify-between gap-4 text-xs sm:justify-end">
-          <span>© {new Date().getFullYear()} {APP_NAME}</span>
-          <button type="button" onClick={() => window.scrollTo({ top: 0, behavior: "smooth" })} className="inline-flex items-center gap-1 font-semibold text-[#8735a5] transition hover:text-[#51245f]">
-            Top <ArrowUp size={14} />
+          <nav className="app-footer__links" aria-label="Footer navigation">
+            {[leftLinks, rightLinks].map((column, index) => (
+              <div className="app-footer__link-column" key={index}>
+                {column.map(({ to, label, icon: Icon }) => (
+                  <Link key={to} to={to}>
+                    <Icon size={34} strokeWidth={1.9} />
+                    <span>{label}</span>
+                  </Link>
+                ))}
+              </div>
+            ))}
+          </nav>
+        </div>
+
+        <div className="app-footer__bottom">
+          <span>© {new Date().getFullYear()} {APP_NAME}. All rights reserved.</span>
+          <button type="button" onClick={() => window.scrollTo({ top: 0, behavior: "smooth" })}>
+            <span>Back to Top</span>
+            <span className="app-footer__top-icon"><ArrowUp size={26} strokeWidth={2.2} /></span>
           </button>
         </div>
       </div>
+
     </footer>
   );
 }

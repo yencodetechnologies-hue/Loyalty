@@ -703,8 +703,16 @@
   }
 
   .solutions-hero-image img {
+    width: 100%;
+    max-width: 100%;
     height: auto;
     max-height: 270px;
+    transform: none;
+  }
+
+  .solutions-hero-image {
+    width: 100%;
+    justify-content: center;
   }
 
   .solutions-hero-actions {

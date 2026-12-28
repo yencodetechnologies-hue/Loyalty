@@ -19,8 +19,14 @@ html {
   font-size: 90%;
 }
 
-#root :is(div, section, article, aside, header, footer, nav, main, button, input, select, textarea, a, [class*="rounded"]) {
+#root :is(div, section, article, aside, header, footer, nav, main, form, fieldset, button, input, select, textarea, a, [class*="rounded"]) {
   border-radius: 5px !important;
+}
+
+@layer utilities {
+  #root :is(div, section, article, aside, header, footer, nav, main, form, fieldset, button, input, select, textarea, a, [class*="rounded"]) {
+    border-radius: 5px !important;
+  }
 }
 
 html,
