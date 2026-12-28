@@ -41,6 +41,65 @@ html {
   font-weight: 700;
 }
 
+#root .text-base {
+  font-size: 0.9rem;
+  line-height: 1.3rem;
+}
+
+#root .text-lg {
+  font-size: 1rem;
+  line-height: 1.45rem;
+}
+
+#root .text-xl {
+  font-size: 1.125rem;
+  line-height: 1.55rem;
+}
+
+#root .text-2xl {
+  font-size: 1.375rem;
+  line-height: 1.8rem;
+}
+
+#root .text-3xl {
+  font-size: 1.625rem;
+  line-height: 2rem;
+}
+
+#root .text-4xl {
+  font-size: 2rem;
+  line-height: 2.35rem;
+}
+
+#root :is(a, button)[class*="h-[50px]"],
+#root :is(a, button)[class*="h-[52px]"],
+#root :is(a, button)[class*="h-[54px]"] {
+  height: 42px !important;
+}
+
+#root :is(a, button)[class*="h-[56px]"],
+#root :is(a, button)[class*="h-[58px]"],
+#root :is(a, button)[class*="h-[60px]"] {
+  height: 46px !important;
+}
+
+#root :is(a, button)[class*="w-[50px]"] {
+  width: 42px !important;
+}
+
+#root :is(a, button)[class*="px-7"],
+#root :is(a, button)[class*="px-6"] {
+  padding-inline: 1rem !important;
+}
+
+#root :is(a, button)[class*="px-5"] {
+  padding-inline: 0.75rem !important;
+}
+
+#root input[class*="h-[60px]"] {
+  height: 46px !important;
+}
+
 #root :is(div, section, article, aside, header, footer, nav, main, form, fieldset, button, input, select, textarea, a, [class*="rounded"]) {
   border-radius: 5px !important;
 }
