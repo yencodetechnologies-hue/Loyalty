@@ -46,7 +46,6 @@ import { AdminProfile } from "./pages/admin/AdminProfile";
 
 // SHOP OWNER PAGES
 import { ShopDashboard } from "./pages/shop/ShopDashboard";
-import { ShopQrPoster } from "./pages/shop/ShopQrPoster";
 import { ShopProfile } from "./pages/shop/ShopProfile";
 import { ShopOffers } from "./pages/shop/ShopOffers";
 import { ShopOfferCreate } from "./pages/shop/ShopOfferCreate";
@@ -257,11 +256,6 @@ export function App() {
           <Route
             path="/shop/dashboard"
             element={<ShopDashboard />}
-          />
-
-          <Route
-            path="/shop/qr"
-            element={<ShopQrPoster />}
           />
 
           <Route

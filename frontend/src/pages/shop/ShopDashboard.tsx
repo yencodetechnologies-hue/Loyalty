@@ -1,5 +1,5 @@
 
-import { Link } from "react-router-dom";
+import { useState } from "react";
 import { useQuery } from "@tanstack/react-query";
 
 import {
@@ -12,6 +12,7 @@ import {
 } from "lucide-react";
 
 import { api, apiError } from "../../services/api";
+import { ShopQrPoster } from "./ShopQrPoster";
 import {
   Button,
   ErrorState,
@@ -20,6 +21,7 @@ import {
 } from "../../components/ui";
 
 export function ShopDashboard() {
+  const [showShopQr, setShowShopQr] = useState(false);
   const query = useQuery({
     queryKey: ["shop-dashboard"],
     queryFn: async () =>
@@ -87,12 +89,10 @@ export function ShopDashboard() {
         title="Shop Overview"
         subtitle="Here's what's happening with your shop and loyalty programme. Keep your customers coming back for more."
         action={(
-          <Link to="/shop/qr">
-            <Button className="!bg-gradient-to-r !from-purple-600 !to-fuchsia-600 !text-white hover:!from-purple-700 hover:!to-fuchsia-700 shadow-md shadow-purple-200">
-              <Store size={17} />
-              Scan Shop QR
-            </Button>
-          </Link>
+          <Button onClick={() => setShowShopQr(true)} className="!bg-gradient-to-r !from-purple-600 !to-fuchsia-600 !text-white hover:!from-purple-700 hover:!to-fuchsia-700 shadow-md shadow-purple-200">
+            <Store size={17} />
+            Scan Shop QR
+          </Button>
         )}
       />
 
@@ -137,6 +137,7 @@ export function ShopDashboard() {
         })}
       </div>
 
+      {showShopQr && <ShopQrPoster onClose={() => setShowShopQr(false)} />}
     </div>
   );
 }
