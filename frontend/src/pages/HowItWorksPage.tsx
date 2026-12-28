@@ -331,25 +331,6 @@ function HowItWorksPage() {
           </a>
         </div>
       </section>
-
-      {/* FOOTER */}
-      <footer className="how-footer">
-        <a href="/" className="how-logo">
-          <span className="how-logo-icon">
-            <Gift size={21} />
-          </span>
-          <span>
-            Loyalty
-            <strong>Rewards</strong>
-          </span>
-        </a>
-
-        <p>Making every purchase more rewarding. ♡</p>
-
-        <span>
-          © {new Date().getFullYear()} Loyalty Rewards. All rights reserved.
-        </span>
-      </footer>
     </div>
   );
 }

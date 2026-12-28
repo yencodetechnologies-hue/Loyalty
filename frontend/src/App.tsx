@@ -3,6 +3,7 @@ import { Navigate, Route, Routes } from "react-router-dom";
 
 import { ProtectedRoute } from "./routes/ProtectedRoute";
 import { DashboardLayout } from "./layouts/DashboardLayout";
+import { AppFooter } from "./components/AppFooter";
 
 // AUTH PAGES
 import { AdminLogin } from "./pages/auth/AdminLogin";
@@ -78,7 +79,8 @@ const shopItems = [
 
 export function App() {
   return (
-    <Routes>
+    <div className="flex min-h-screen flex-col">
+      <Routes>
       {/* PUBLIC WEBSITE */}
       <Route path="/" element={<LandingPage />} />
       <Route path="/how-it-works" element={<HowItWorksPage />} />
@@ -284,6 +286,8 @@ export function App() {
         path="*"
         element={<Navigate to="/admin/login" replace />}
       />
-    </Routes>
+      </Routes>
+      <AppFooter />
+    </div>
   );
 }

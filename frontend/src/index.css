@@ -15,6 +15,14 @@
     0 22px 40px rgba(105, 55, 120, 0.10);
 }
 
+html {
+  font-size: 90%;
+}
+
+#root :is(div, section, article, aside, header, footer, nav, main, button, input, select, textarea, a, [class*="rounded"]) {
+  border-radius: 5px !important;
+}
+
 html,
 body,
 #root {

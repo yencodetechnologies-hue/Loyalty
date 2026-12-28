@@ -192,32 +192,23 @@ export default function CustomerLayout({
     <div className="min-h-screen bg-[#faf8ff]">
 
       {/* Desktop Sidebar */}
-      <aside className="fixed inset-y-0 left-0 z-40 hidden w-[200px] flex-col overflow-y-auto border-r border-white/15 bg-[linear-gradient(180deg,#81118f_0%,#86149b_48%,#711080_100%)] text-white shadow-[6px_0_20px_rgba(91,15,111,0.16)] lg:flex">
+      <aside className="fixed inset-y-0 left-0 z-40 hidden w-[200px] flex-col overflow-y-auto bg-[linear-gradient(180deg,#81118f_0%,#86149b_48%,#711080_100%)] text-white shadow-[6px_0_20px_rgba(91,15,111,0.16)] lg:flex">
 
         {/* Logo */}
         <Link
           to="/customer/dashboard"
-          className="flex h-[82px] shrink-0 items-center gap-3 border-b border-white/15 px-6"
+          className="flex shrink-0 items-center gap-2 px-3 py-3"
         >
-          <div className="flex h-10 w-10 items-center justify-center rounded-xl bg-gradient-to-br from-pink-400 to-purple-500 text-white">
-            <Gift size={22} />
-          </div>
+          <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-gradient-to-b from-white/40 to-purple-300/30 text-xs font-extrabold text-white">LR</span>
 
-          <div>
-            <p className="text-lg font-extrabold text-white">LR</p>
-            <p className="text-xs font-medium text-purple-100/80">
-              Loyalty Rewards
-            </p>
+          <div className="min-w-0">
+            <p className="truncate text-[12px] font-extrabold tracking-tight">Loyalty Rewards</p>
+            <p className="text-[10px] text-purple-100/80">Customer workspace</p>
           </div>
         </Link>
 
         {/* Navigation */}
-          <div className="flex-1 px-4 py-7">
-          <p className="mb-4 px-3 text-[10px] font-bold uppercase tracking-[0.18em] text-purple-100/80">
-            Customer Menu
-          </p>
-
-          <nav className="space-y-2">
+        <nav className="flex-1 space-y-1 overflow-y-auto px-2 pb-3">
             {navigation.map((item) => {
               const Icon = item.icon;
               const active = currentPath === item.path;
@@ -227,13 +218,13 @@ export default function CustomerLayout({
                   key={item.path}
                   to={item.path}
                   aria-current={active ? "page" : undefined}
-                  className={`flex items-center gap-3 rounded-xl px-4 py-3 text-sm font-semibold transition-all ${
+                  className={`flex min-h-[34px] items-center gap-2.5 rounded-lg px-2.5 py-2 text-[12px] font-semibold transition-all ${
                     active
                       ? "bg-white text-[#35104d] shadow-sm"
                       : "text-white/90 hover:bg-white/15 hover:text-white"
                   }`}
                 >
-                  <Icon size={19} />
+                  <Icon size={15} />
                   <span>{item.label}</span>
 
                   {active && (
@@ -242,50 +233,32 @@ export default function CustomerLayout({
                 </Link>
               );
             })}
-          </nav>
-        </div>
+        </nav>
 
-        {/* Promotional Card */}
-        <div className="mx-4 mt-2 rounded-2xl bg-gradient-to-br from-pink-100 to-purple-100 p-4">
-          <div className="mb-2 flex h-9 w-9 items-center justify-center rounded-xl bg-white text-purple-600">
-            <Sparkles size={19} />
+        <div className="shrink-0 border-t border-white/15 px-2 py-2.5">
+          <div className="flex items-center gap-2 rounded-lg bg-white/15 px-2 py-2 shadow-[inset_0_1px_0_rgba(255,255,255,0.2)]">
+            <span className="flex h-7 w-7 shrink-0 items-center justify-center rounded-full bg-gradient-to-b from-pink-200 to-purple-200 text-[11px] font-bold text-[#713b88]">{(user?.name ?? "U").slice(0, 1).toUpperCase()}</span>
+            <div className="min-w-0">
+              <p className="truncate text-[11px] font-bold">{user?.name}</p>
+              <p className="truncate text-[9px] text-purple-100/80">{user?.email || user?.mobile || "Customer"}</p>
+            </div>
           </div>
-
-          <p className="text-sm font-bold text-gray-800">
-            Every visit counts!
-          </p>
-
-          <p className="mt-1 text-xs leading-relaxed text-gray-600">
-            Keep collecting stamps and enjoy exciting rewards.
-          </p>
-        </div>
-
-        {/* Desktop Sidebar Logout */}
-        <div className="shrink-0 px-4 pb-5 pt-3">
-          <button
-            type="button"
-            onClick={handleLogout}
-            className="flex w-full items-center gap-3 rounded-xl px-4 py-3 text-sm font-semibold text-red-500 transition hover:bg-red-50"
-          >
-            <LogOut size={19} />
-            Logout
-          </button>
         </div>
       </aside>
 
       {/* Mobile Header */}
-      <div className="sticky top-0 z-30 flex h-[70px] items-center justify-between border-b border-purple-100 bg-white px-5 lg:hidden">
-        <Link to="/customer/dashboard" className="flex items-center gap-2">
-          <div className="flex h-9 w-9 items-center justify-center rounded-xl bg-gradient-to-br from-pink-400 to-purple-500 text-white">
-            <Gift size={20} />
+      <div className="sticky top-0 z-30 flex h-[64px] items-center justify-between gap-2 border-b border-purple-100 bg-white px-3 sm:h-[70px] sm:px-5 lg:hidden">
+        <Link to="/customer/dashboard" className="flex min-w-0 items-center gap-2">
+          <div className="flex h-8 w-8 shrink-0 items-center justify-center rounded-xl bg-gradient-to-br from-pink-400 to-purple-500 text-white sm:h-9 sm:w-9">
+            <Gift size={18} />
           </div>
 
-            <span className="font-extrabold text-gray-800">
+            <span className="truncate text-sm font-extrabold text-gray-800 sm:text-base">
             Loyalty Rewards
           </span>
         </Link>
 
-        <div className="flex items-center gap-2">
+        <div className="flex shrink-0 items-center gap-1 sm:gap-2">
           <div className="relative">
             <button
               type="button"
@@ -384,17 +357,15 @@ export default function CustomerLayout({
       {/* Mobile Navigation */}
       {mobileMenuOpen && (
         <div className="fixed inset-0 z-40 bg-black/30 lg:hidden">
-          <div className="absolute inset-y-0 left-0 flex w-[280px] flex-col overflow-y-auto bg-[linear-gradient(180deg,#81118f_0%,#86149b_48%,#711080_100%)] p-5 text-white shadow-xl">
+          <div className="absolute inset-y-0 left-0 flex w-[200px] flex-col overflow-y-auto bg-[linear-gradient(180deg,#81118f_0%,#86149b_48%,#711080_100%)] px-2 pb-3 text-white shadow-xl">
 
-            <div className="mb-7 flex shrink-0 items-center justify-between">
-              <div className="flex items-center gap-2">
-                <div className="flex h-9 w-9 items-center justify-center rounded-xl bg-gradient-to-br from-pink-400 to-purple-500 text-white">
-                  <Gift size={20} />
+            <div className="flex shrink-0 items-center justify-between px-1 py-3">
+              <div className="flex min-w-0 items-center gap-2">
+                <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-gradient-to-b from-white/40 to-purple-300/30 text-xs font-extrabold text-white">LR</span>
+                <div className="min-w-0">
+                  <p className="truncate text-[12px] font-extrabold tracking-tight">Loyalty Rewards</p>
+                  <p className="text-[10px] text-purple-100/80">Customer workspace</p>
                 </div>
-
-                <span className="font-extrabold text-white">
-                  Loyalty Rewards
-                </span>
               </div>
 
               <button
@@ -407,11 +378,7 @@ export default function CustomerLayout({
               </button>
             </div>
 
-            <p className="mb-4 px-3 text-[10px] font-bold uppercase tracking-[0.18em] text-purple-100/80">
-              Customer Menu
-            </p>
-
-            <nav className="space-y-2">
+            <nav className="flex-1 space-y-1 overflow-y-auto">
               {navigation.map((item) => {
                 const Icon = item.icon;
                 const active = currentPath === item.path;
@@ -422,13 +389,13 @@ export default function CustomerLayout({
                     to={item.path}
                     onClick={() => setMobileMenuOpen(false)}
                     aria-current={active ? "page" : undefined}
-                    className={`flex items-center gap-3 rounded-xl px-4 py-3 text-sm font-semibold transition-all ${
+                    className={`flex min-h-[34px] items-center gap-2.5 rounded-lg px-2.5 py-2 text-[12px] font-semibold transition-all ${
                       active
                         ? "bg-white text-[#35104d]"
                         : "text-white/90 hover:bg-white/15 hover:text-white"
                     }`}
                   >
-                    <Icon size={19} />
+                    <Icon size={15} />
                     {item.label}
                   </Link>
                 );
@@ -439,9 +406,9 @@ export default function CustomerLayout({
             <button
               type="button"
               onClick={handleLogout}
-              className="mt-5 flex w-full shrink-0 items-center gap-3 rounded-xl px-4 py-3 text-sm font-semibold text-red-500 transition hover:bg-red-50"
+              className="mt-3 flex w-full shrink-0 items-center gap-2.5 rounded-lg px-2.5 py-2 text-[12px] font-semibold text-red-200 transition hover:bg-white/10"
             >
-              <LogOut size={19} />
+              <LogOut size={15} />
               Logout
             </button>
           </div>

@@ -286,7 +286,7 @@ export function ExploreShops() {
               />
             </div>
 
-            <div className="relative flex min-w-[275px] items-center gap-2 rounded-2xl border border-[#ead9ed] bg-white p-2 shadow-sm transition hover:border-[#d9b5df]">
+            <div className="relative flex w-full min-w-0 items-center gap-2 rounded-2xl border border-[#ead9ed] bg-white p-2 shadow-sm transition hover:border-[#d9b5df] md:w-auto md:min-w-[275px]">
               <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-[#f8eafa] text-[#a044b0]"><MapPin size={19} /></div>
               <div className="relative min-w-0 flex-1">
                 <button
@@ -305,7 +305,7 @@ export function ExploreShops() {
                 {isLocationOpen && (
                   <>
                     <button type="button" aria-label="Close location dropdown" className="fixed inset-0 z-30 cursor-default" onClick={() => setIsLocationOpen(false)} />
-                    <div className="absolute left-0 top-full z-40 mt-3 w-[240px] overflow-hidden rounded-2xl border border-[#f0e1f1] bg-white p-2 shadow-[0_12px_35px_rgba(80,35,90,0.14)]">
+                    <div className="absolute left-0 top-full z-40 mt-3 w-[min(240px,calc(100vw-48px))] overflow-hidden rounded-2xl border border-[#f0e1f1] bg-white p-2 shadow-[0_12px_35px_rgba(80,35,90,0.14)]">
                       <div className="px-3 pb-2 pt-2">
                         <p className="text-[10px] font-bold uppercase tracking-widest text-[#a99baa]">Select your city</p>
                         <p className="mt-1 text-xs text-[#897b8e]">Find participating shops near you</p>

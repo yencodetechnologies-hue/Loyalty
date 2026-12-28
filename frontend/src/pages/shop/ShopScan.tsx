@@ -80,7 +80,10 @@ export function ShopScan() {
           { facingMode: "user" },
           {
             fps: 10,
-            qrbox: { width: 220, height: 220 },
+            qrbox: {
+              width: Math.min(220, Math.max(160, window.innerWidth - 120)),
+              height: Math.min(220, Math.max(160, window.innerWidth - 120)),
+            },
           },
           (decodedText) => {
             if (!active || handled) return;

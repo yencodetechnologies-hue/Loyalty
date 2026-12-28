@@ -24,3 +24,6 @@
 .lr-nav > a {
   font-weight: 700;
 }
+@keyframes testimonial-enter{from{opacity:.45;transform:translateY(5px)}to{opacity:1;transform:translateY(0)}}
+.testimonial blockquote,.testimonial .quote-person{animation:testimonial-enter 320ms ease both}
+@media(prefers-reduced-motion:reduce){.testimonial blockquote,.testimonial .quote-person{animation:none}}

@@ -26,7 +26,10 @@ export function CustomerQRScanner({
       "customer-qr-reader",
       {
         fps: 10,
-        qrbox: { width: 250, height: 250 },
+        qrbox: {
+          width: Math.min(250, Math.max(160, window.innerWidth - 112)),
+          height: Math.min(250, Math.max(160, window.innerWidth - 112)),
+        },
         aspectRatio: 1,
       },
       false

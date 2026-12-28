@@ -1,6 +1,5 @@
 
 import {
-  ArrowDown,
   ArrowRight,
   Bell,
   CakeSlice,
@@ -26,7 +25,7 @@ import {
   Users,
 } from "lucide-react";
 
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { Link } from "react-router-dom";
 import { MarketingNavbar } from "../components/MarketingNavbar";
 
@@ -94,23 +93,30 @@ const customerSteps = [
   "Get notified and redeem your reward",
 ];
 
+const quotes = [
+  {
+    quote:
+      "Our repeat customers have increased significantly after using Loyalty Rewards. It's simple, effective, and perfect for our business!",
+    name: "Nisha R.",
+    role: "Cafe Owner",
+  },
+  {
+    quote:
+      "We launched our first rewards offer in minutes. Our regulars love having something special to come back for.",
+    name: "Rahul M.",
+    role: "Retail Owner",
+  },
+];
+
 export function LandingPage() {
   const [testimonial, setTestimonial] = useState(0);
 
-  const quotes = [
-    {
-      quote:
-        "Our repeat customers have increased significantly after using Loyalty Rewards. It's simple, effective, and perfect for our business!",
-      name: "Nisha R.",
-      role: "Cafe Owner",
-    },
-    {
-      quote:
-        "We launched our first rewards offer in minutes. Our regulars love having something special to come back for.",
-      name: "Rahul M.",
-      role: "Retail Owner",
-    },
-  ];
+  useEffect(() => {
+    const timer = window.setInterval(() => {
+      setTestimonial((current) => (current + 1) % quotes.length);
+    }, 2000);
+    return () => window.clearInterval(timer);
+  }, []);
 
   const activeQuote = quotes[testimonial];
 
@@ -328,11 +334,11 @@ export function LandingPage() {
 
         <div className="quote-mark">“</div>
 
-        <blockquote>
+        <blockquote key={`quote-${testimonial}`}>
           “{activeQuote.quote}”
         </blockquote>
 
-        <div className="quote-person">
+        <div key={`person-${testimonial}`} className="quote-person">
           <div className="avatar">
             {activeQuote.name[0]}
           </div>
@@ -398,28 +404,6 @@ export function LandingPage() {
 
         <Sparkles className="cta-spark" />
       </section>
-
-      {/* FOOTER */}
-      <footer className="lr-footer">
-        <Link className="lr-brand" to="/">
-          <span className="brand-gift">🎁</span>
-          <span>
-            Loyalty
-            <br />
-            <b>Rewards</b>
-            <sup>✦</sup>
-          </span>
-        </Link>
-
-        <span>
-          Make every visit worth coming back for.
-        </span>
-
-        <a href="#home">
-          Back to top
-          <ArrowDown size={14} />
-        </a>
-      </footer>
     </main>
   );
 }
