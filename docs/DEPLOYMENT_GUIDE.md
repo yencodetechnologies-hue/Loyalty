@@ -51,6 +51,19 @@ pm2 save
 pm2 startup
 ```
 
+To reset an existing Super Admin account without creating another one, set
+`ADMIN_EMAIL` and `ADMIN_PASSWORD` in the production environment, then run this
+once from the backend directory:
+
+```bash
+npm run admin:reset -- --confirm-production-reset
+```
+
+The command requires `NODE_ENV=production`, matches the existing account by
+configured email or mobile, stores a bcrypt password hash, and clears existing
+refresh tokens. It stops without changing anything if the configured email and
+mobile identify different admin records or no existing admin is found.
+
 Uploaded images are stored in `backend/uploads`. Keep that directory writable by the PM2 process.
 
 ## Frontend
