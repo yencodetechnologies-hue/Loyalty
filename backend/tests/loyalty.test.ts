@@ -18,7 +18,7 @@ let app: import("express").Express;
 
 async function loginAdmin() {
   const res = await request(app).post("/api/auth/admin/login").send({
-    email: "admin@",
+    email: "admin@gmail.com",
     password: "Admin@123456",
   });
   expect(res.status).toBe(200);
