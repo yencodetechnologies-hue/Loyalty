@@ -40,13 +40,10 @@ export function OfferFields({
       </Field>
 
       <Field label="Reward type">
-        <Select
-          value={form.rewardType}
-          onChange={(e) => set("rewardType", e.target.value)}
-        >
-          <option value="stamps">Stamps</option>
-          <option value="spend">Spend</option>
-        </Select>
+        <Input
+          value={form.rewardType === "spend" ? "Spend" : "Stamps"}
+          readOnly
+        />
       </Field>
 
       <Field label="Required stamps">
@@ -54,14 +51,6 @@ export function OfferFields({
           type="number"
           value={form.requiredStamps}
           onChange={(e) => set("requiredStamps", e.target.value)}
-        />
-      </Field>
-
-      <Field label="Spend threshold">
-        <Input
-          type="number"
-          value={form.spendThreshold}
-          onChange={(e) => set("spendThreshold", e.target.value)}
         />
       </Field>
 
@@ -104,10 +93,13 @@ export function OfferFields({
       <Field label="Maximum redemptions">
         <Input
           type="number"
+          min="1"
+          step="1"
           value={form.maxRedemptions}
           onChange={(e) =>
             set("maxRedemptions", e.target.value)
           }
+          onWheel={(event) => event.currentTarget.blur()}
         />
       </Field>
 
@@ -127,15 +119,6 @@ export function OfferFields({
           <Textarea
             value={form.description}
             onChange={(e) => set("description", e.target.value)}
-          />
-        </Field>
-      </div>
-
-      <div className="md:col-span-2">
-        <Field label="Terms">
-          <Textarea
-            value={form.terms}
-            onChange={(e) => set("terms", e.target.value)}
           />
         </Field>
       </div>
@@ -163,7 +146,6 @@ export function offerPayload(form: OfferForm) {
     description: form.description,
     rewardType: form.rewardType,
     requiredStamps: Number(form.requiredStamps),
-    spendThreshold: Number(form.spendThreshold || 0),
     rewardDescription: form.rewardDescription,
     rewardQuantity: Number(form.rewardQuantity || 1),
     startDate: new Date(form.startDate).toISOString(),
@@ -171,7 +153,6 @@ export function offerPayload(form: OfferForm) {
     maxRedemptions: form.maxRedemptions
       ? Number(form.maxRedemptions)
       : undefined,
-    terms: form.terms,
     status: form.status,
     repeatable: form.repeatable === "true",
   };
@@ -182,13 +163,11 @@ export const blankOffer: OfferForm = {
   description: "",
   rewardType: "stamps",
   requiredStamps: "5",
-  spendThreshold: "0",
   rewardDescription: "1 Free Juice",
   rewardQuantity: "1",
   startDate: toLocalDateTime(new Date()),
   expiryDate: toLocalDateTime(new Date(Date.now() + 90 * 86400000)),
   maxRedemptions: "",
-  terms: "",
   status: "active",
   repeatable: "true",
 };

@@ -55,7 +55,7 @@ export function ShopOfferCreate() {
     <div>
       <PageHeader
         title="Create offer"
-        subtitle="Buy 5 get 1, spend rewards, or a custom loyalty offer."
+        subtitle="Set up a stamp reward offer for your customers."
       />
 
       <Card>

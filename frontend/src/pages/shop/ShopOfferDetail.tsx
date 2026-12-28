@@ -55,7 +55,6 @@ export function ShopOfferDetail() {
     description: offer.description ?? "",
     rewardType: offer.rewardType,
     requiredStamps: String(offer.requiredStamps),
-    spendThreshold: String(offer.spendThreshold ?? 0),
     rewardDescription: offer.rewardDescription,
     rewardQuantity: String(offer.rewardQuantity),
     startDate: toLocalDateTimeInput(String(offer.startDate)),
@@ -63,7 +62,6 @@ export function ShopOfferDetail() {
     maxRedemptions: offer.maxRedemptions
       ? String(offer.maxRedemptions)
       : "",
-    terms: offer.terms ?? "",
     status:
       offer.status === "expired" ? "inactive" : offer.status,
     repeatable: offer.repeatable ? "true" : "false",
