@@ -6,10 +6,12 @@ import { APP_NAME } from "../../utils/cn";
 import { Field, Input, PasswordInput } from "../../components/ui";
 import { toast } from "sonner";
 import { api, apiError } from "../../services/api";
+import { useAuth } from "../../context/AuthContext";
 import CreateAccountLeft from "../../assets/optimized/CreateAccountLeft.jpg";
 
 export function CustomerRegister() {
   const navigate = useNavigate();
+  const { loginCustomer } = useAuth();
 
   const [form, setForm] = useState({
     name: "",
@@ -49,13 +51,9 @@ export function CustomerRegister() {
         password: form.password,
       });
 
-      toast.success("Account created! Please verify your mobile number.");
-
-      navigate("/customer/verify-otp", {
-        state: {
-          mobile: form.mobile.trim(),
-        },
-      });
+      await loginCustomer(form.mobile.trim(), form.password);
+      toast.success("Account created successfully!");
+      navigate("/customer/dashboard");
     } catch (error) {
       toast.error(apiError(error));
     } finally {

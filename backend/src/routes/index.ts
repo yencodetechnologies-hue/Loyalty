@@ -100,7 +100,7 @@ router.post(
 
 router.post(
   "/auth/customer/register",
-  otpLimiter,
+  authLimiter,
   upload.single("profilePicture"),
   validate(schemas.registerCustomerSchema),
   asyncHandler(auth.customerRegister)

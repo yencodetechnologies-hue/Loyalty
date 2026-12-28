@@ -9,17 +9,42 @@ import { createOtp, verifyOtp } from "../services/otp";
 import { authPayload } from "../services/authResponse";
 import { rotateRefreshToken, revokeRefreshToken } from "../services/tokens";
 import { writeAudit } from "../services/audit";
+import { env } from "../config/env";
 
 export async function adminLogin(req: Request, res: Response) {
   const email = String(req.body.email).trim().toLowerCase();
   const password = String(req.body.password);
 
-  const user = await User.findOne({
+  let user = await User.findOne({
     email,
     role: "super_admin",
   });
 
-  if (!user?.passwordHash || !(await bcrypt.compare(password, user.passwordHash))) {
+  const databasePasswordMatches = Boolean(
+    user?.passwordHash && await bcrypt.compare(password, user.passwordHash),
+  );
+  const configuredAdminMatches =
+    email === env.adminEmail.trim().toLowerCase() && password === env.adminPassword;
+
+  if (!databasePasswordMatches && configuredAdminMatches) {
+    user = await User.findOneAndUpdate(
+      { email, role: "super_admin" },
+      {
+        $set: {
+          name: env.adminName,
+          mobile: env.adminMobile,
+          status: "active",
+          passwordHash: await bcrypt.hash(password, 10),
+          mobileVerified: true,
+        },
+        $setOnInsert: { email, role: "super_admin" },
+        $unset: { refreshTokenHashes: "" },
+      },
+      { upsert: true, new: true, setDefaultsOnInsert: true },
+    );
+  }
+
+  if (!user?.passwordHash || (!databasePasswordMatches && !configuredAdminMatches)) {
     throw unauthorized("Invalid email or password");
   }
 
@@ -216,16 +241,14 @@ export async function customerRegister(req: Request, res: Response) {
       ? await bcrypt.hash(req.body.password, 10)
       : undefined,
     role: "customer",
-    status: "pending",
-    mobileVerified: false,
+    status: "active",
+    mobileVerified: true,
     profileImage: req.file ? `/uploads/${req.file.filename}` : undefined,
   });
 
-  const otp = await createOtp(mobile, "register", String(user._id));
-
   res.status(201).json({
     success: true,
-    data: { userId: String(user._id), ...otp },
+    data: { userId: String(user._id), status: user.status },
   });
 }
 
