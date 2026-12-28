@@ -1,5 +1,5 @@
 import { useRef, useState } from "react";
-import { MapPin, MapPinned, Search, X } from "lucide-react";
+import { MapPin, MapPinned, X } from "lucide-react";
 import { Input } from "./ui";
 import { ShopLocationPicker, type ShopLocation } from "./ShopLocationPicker";
 
@@ -104,24 +104,14 @@ export function ShopAddressField({ value, location, onAddressChange, onLocationC
               }
             }}
             placeholder="Enter the shop address"
-            className="pr-24"
+            className="pr-16"
             required
           />
-          <button
-            type="button"
-            onClick={() => void searchAddress()}
-            disabled={searching}
-            aria-label="Search shop address"
-            title="Search this address"
-            className="absolute right-[4.5rem] top-1/2 grid h-8 w-8 -translate-y-1/2 place-items-center text-[#8735a5] disabled:opacity-50"
-          >
-            <Search size={17} className={searching ? "animate-pulse" : ""} />
-          </button>
         </div>
         <button
           type="button"
           onClick={() => setMapOpen(true)}
-          className="absolute right-1 top-1/2 inline-flex h-8 -translate-y-1/2 items-center gap-1 rounded-[4px] border border-purple-200 bg-white px-2 text-xs font-semibold text-[#81249c] hover:bg-purple-50"
+          className="absolute right-2 top-1/2 inline-flex h-8 -translate-y-1/2 items-center gap-1 text-xs font-semibold text-[#81249c]"
         >
           <MapPinned size={14} /> Pin
         </button>
