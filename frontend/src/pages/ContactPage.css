@@ -785,6 +785,18 @@
   }
 }
 
+/* Match the home page section-wrap: centered 1200px content with 20px gutters. */
+.contact-page .contact-hero,
+.contact-page .contact-main {
+  box-sizing: border-box;
+  width: 100%;
+  max-width: 1200px;
+  padding-left: 20px;
+  padding-right: 20px;
+  margin-left: auto;
+  margin-right: auto;
+}
+
 /* ======================================
    SMALL MOBILE
 ====================================== */
@@ -876,4 +888,85 @@
   .lr-nav .nav-cta {
     text-align: center;
   }
+}
+
+/* Keep the hero and contact content on the same centered page grid. */
+.contact-page .contact-hero,
+.contact-page .contact-main {
+  box-sizing: border-box;
+  width: 100%;
+  max-width: 1200px;
+  margin-left: auto;
+  margin-right: auto;
+  padding-left: 20px;
+  padding-right: 20px;
+}
+
+.contact-page .contact-hero {
+  grid-template-columns: minmax(0, 0.9fr) minmax(0, 1.1fr);
+}
+
+.contact-page .contact-hero-copy,
+.contact-page .contact-hero-art,
+.contact-page .contact-form-card,
+.contact-page .contact-information {
+  min-width: 0;
+}
+
+.contact-page .contact-main {
+  grid-template-columns: minmax(0, 1.25fr) minmax(0, 0.85fr);
+}
+
+@media (max-width: 900px) {
+  .contact-page .contact-hero,
+  .contact-page .contact-main {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+
+@media (min-width: 901px) {
+  .contact-page .contact-main {
+    padding-left: 0;
+    padding-right: 0;
+  }
+}
+
+#root .contact-page :is(
+  .brand-gift,
+  .nav-active,
+  .login-link,
+  .nav-cta,
+  .contact-eyebrow,
+  .contact-benefit > span,
+  .contact-form-card,
+  .contact-input-wrap,
+  .contact-submit,
+  .contact-success button,
+  .contact-delivery-actions a,
+  .contact-info-card,
+  .contact-info-icon,
+  .contact-social-links a
+) {
+  border-radius: 5px !important;
+}
+
+.contact-page .contact-benefit {
+  position: relative;
+  align-items: flex-start;
+  text-align: left;
+  padding-left: 0;
+  border-right: 0;
+}
+
+.contact-page .contact-benefit:not(:last-child)::after {
+  content: "";
+  position: absolute;
+  top: 0;
+  right: calc(50% - 35px);
+  bottom: 0;
+  border-right: 1px solid #e5c3e5;
+}
+
+.contact-page .contact-benefits {
+  column-gap: 12px;
 }

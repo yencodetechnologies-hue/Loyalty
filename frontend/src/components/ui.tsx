@@ -11,7 +11,7 @@ import { Eye, EyeOff } from "lucide-react";
 import { cn } from "../utils/cn";
 
 const fieldClass =
-  "field-3d w-full rounded-xl border border-purple-200 bg-white px-3.5 py-2.5 text-sm text-slate-800 outline-none transition placeholder:text-slate-400 focus:border-purple-400 focus:ring-4 focus:ring-purple-200/40";
+  "field-3d min-h-9 w-full rounded-lg border border-purple-200 bg-white px-3 py-2 text-sm text-slate-800 outline-none transition placeholder:text-slate-400 focus:border-purple-400 focus:ring-2 focus:ring-purple-200/50";
 
 export function Button({
   className,
@@ -22,9 +22,9 @@ export function Button({
 }) {
   const styles = {
     primary:
-      "btn-3d bg-gradient-to-b from-teal-600 to-teal-800 text-white hover:from-teal-500 hover:to-teal-700",
+      "btn-3d bg-gradient-to-b from-[#a33c9e] to-[#8735a5] text-white hover:from-[#b347ad] hover:to-[#963db4]",
     secondary:
-      "btn-3d border border-purple-100 bg-gradient-to-b from-white to-slate-50 text-slate-700 hover:to-purple-50",
+      "btn-3d border border-purple-200 bg-gradient-to-b from-white to-purple-50 text-purple-900 hover:to-purple-100",
     danger:
       "btn-3d bg-gradient-to-b from-rose-500 to-rose-700 text-white hover:from-rose-400 hover:to-rose-600",
     ghost:
@@ -34,7 +34,7 @@ export function Button({
   return (
     <button
       className={cn(
-        "inline-flex items-center justify-center gap-2 rounded-xl px-3.5 py-2 text-sm font-semibold transition disabled:cursor-not-allowed disabled:opacity-50",
+      "inline-flex min-h-9 items-center justify-center gap-2 rounded-lg px-3 py-1.5 text-sm font-semibold transition disabled:cursor-not-allowed disabled:opacity-50",
         styles,
         className
       )}
@@ -76,7 +76,7 @@ export function SearchField({
         <span
           aria-hidden="true"
           className={cn(
-            "pointer-events-none absolute left-4 top-1/2 -translate-y-1/2",
+            "pointer-events-none absolute left-3 top-1/2 -translate-y-1/2",
             iconClassName
           )}
         >
@@ -86,7 +86,7 @@ export function SearchField({
       <input
         {...props}
         type={type}
-        className={cn(icon ? "pl-11" : "", className)}
+        className={cn(fieldClass, icon ? "pl-9" : "", className)}
       />
     </div>
   );
@@ -122,7 +122,7 @@ export function Textarea(props: TextareaHTMLAttributes<HTMLTextAreaElement>) {
   return (
     <textarea
       {...props}
-      className={cn(fieldClass, "min-h-24 resize-y", props.className)}
+        className={cn(fieldClass, "min-h-20 resize-y", props.className)}
     />
   );
 }
@@ -131,14 +131,14 @@ export function Select(props: SelectHTMLAttributes<HTMLSelectElement>) {
   return (
     <select
       {...props}
-      className={cn(fieldClass, "appearance-none bg-[length:16px] pr-9", props.className)}
+        className={cn(fieldClass, "appearance-none bg-[length:14px] pr-8", props.className)}
     />
   );
 }
 
 export function Label({ children }: { children: ReactNode }) {
   return (
-    <label className="mb-1.5 block text-sm font-semibold text-slate-700">
+    <label className="mb-1 block text-xs font-semibold text-slate-700">
       {children}
     </label>
   );
@@ -152,7 +152,7 @@ export function Card({
   className?: string;
 }) {
   return (
-    <div className={cn("panel-3d rounded-2xl p-5", className)}>
+    <div className={cn("panel-3d rounded-lg p-4", className)}>
       {children}
     </div>
   );
@@ -194,12 +194,12 @@ export function PageHeader({
   action?: ReactNode;
 }) {
   return (
-    <div className="mb-4 flex flex-wrap items-end justify-between gap-3">
+    <div className="mb-4 flex flex-wrap items-end justify-between gap-2.5">
       <div>
         <p className="mb-1 text-xs font-semibold uppercase tracking-widest text-[#a044b0]">
           Loyalty Rewards
         </p>
-        <h1 className="mt-1 text-2xl font-semibold text-[#32183f] sm:text-3xl">
+        <h1 className="mt-1 text-xl font-semibold text-[#32183f] sm:text-2xl">
           {title}
         </h1>
         {subtitle ? (
@@ -264,27 +264,27 @@ export function StatCard({
   accent?: "teal" | "amber" | "sky" | "rose";
 }) {
   const accents = {
-    teal: "from-teal-50 to-teal-100 text-teal-700",
+    teal: "from-purple-50 to-purple-100 text-purple-700",
     amber: "from-amber-50 to-amber-100 text-amber-700",
-    sky: "from-sky-50 to-sky-100 text-sky-700",
+    sky: "from-pink-50 to-pink-100 text-pink-700",
     rose: "from-rose-50 to-rose-100 text-rose-700",
   };
 
   return (
     <Card className="relative overflow-hidden">
-      <div className="absolute inset-x-0 top-0 h-1.5 bg-gradient-to-r from-teal-500 via-emerald-300 to-teal-700" />
-      <div className="pointer-events-none absolute -right-6 -top-8 h-20 w-20 rounded-full bg-teal-200/30 blur-xl" />
+      <div className="absolute inset-x-0 top-0 h-1 bg-gradient-to-r from-[#a33c9e] via-pink-300 to-[#8735a5]" />
+      <div className="pointer-events-none absolute -right-6 -top-8 h-16 w-16 rounded-full bg-pink-200/25 blur-xl" />
       <div className="flex items-start justify-between gap-3">
         <div>
-          <p className="text-sm font-medium text-slate-500">{label}</p>
-          <p className="mt-2 text-3xl font-bold tracking-tight text-slate-900">
+          <p className="text-xs font-medium text-slate-500">{label}</p>
+          <p className="mt-1.5 text-2xl font-bold tracking-tight text-slate-900">
             {value}
           </p>
         </div>
         {icon ? (
           <span
             className={cn(
-              "icon-3d flex h-11 w-11 items-center justify-center rounded-2xl bg-gradient-to-b",
+              "icon-3d flex h-9 w-9 items-center justify-center rounded-lg bg-gradient-to-b",
               accents[accent]
             )}
           >

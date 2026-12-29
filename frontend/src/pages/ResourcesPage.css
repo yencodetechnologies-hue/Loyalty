@@ -95,7 +95,7 @@
 
 .resources-hero-image {
   display: block;
-  width: 115%;
+  width: 100%;
   max-width: 680px;
   height: 350px;
   object-fit: contain;
@@ -469,7 +469,7 @@
   }
 
   .resources-hero-image {
-    width: 110%;
+    width: 100%;
     height: 300px;
   }
 
@@ -613,5 +613,43 @@
   .newsletter-form button {
     padding: 11px 14px;
     font-size: 12px;
+  }
+}
+
+/* Match the home page section-wrap: centered 1200px content with 20px gutters. */
+.resources-page .resources-hero,
+.resources-page .resource-categories,
+.resources-page .featured-resources,
+.resources-page .resources-newsletter {
+  box-sizing: border-box;
+  width: 100%;
+  max-width: 1200px;
+  padding-left: 20px;
+  padding-right: 20px;
+  margin-left: auto;
+  margin-right: auto;
+}
+
+/* Align card grids with the outer edge of each centered page section. */
+@media (min-width: 651px) {
+  .resources-page .featured-resource-grid {
+    width: calc(100% + 40px);
+    margin-left: -20px;
+  }
+
+  .resources-page .resource-categories {
+    width: 100%;
+    margin-left: auto;
+    margin-right: auto;
+    padding-left: 0;
+    padding-right: 0;
+  }
+}
+
+@media (max-width: 650px) {
+  .resources-page .resource-categories,
+  .resources-page .featured-resource-grid {
+    width: 100%;
+    margin-left: 0;
   }
 }

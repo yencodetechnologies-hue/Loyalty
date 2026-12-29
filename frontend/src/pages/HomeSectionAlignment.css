@@ -1,0 +1,31 @@
+/* Align the home page's three inset section layouts with its feature panel. */
+@media (min-width: 651px) {
+  .landing .industry-grid,
+  .landing .how-grid {
+    width: calc(100% + 40px);
+    margin-left: -20px;
+  }
+
+  .landing .why-section {
+    width: 100%;
+    max-width: 1200px;
+    margin-left: auto;
+    margin-right: auto;
+    padding-left: 0;
+    padding-right: 0;
+  }
+}
+
+@media (max-width: 650px) {
+  .landing .industry-grid,
+  .landing .how-grid {
+    width: 100%;
+    margin-left: 0;
+  }
+
+  .landing .why-section {
+    width: 100%;
+    padding-left: 20px;
+    padding-right: 20px;
+  }
+}

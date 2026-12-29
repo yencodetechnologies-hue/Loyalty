@@ -16,7 +16,7 @@
 .how-page {
   width: 100%;
   min-height: 100vh;
-  overflow: hidden;
+  overflow-x: clip;
   background: var(--how-bg);
   color: var(--how-text);
   font-family: var(--font-sans);
@@ -35,8 +35,8 @@
 
 .how-page .page-container {
   width: 100%;
-  max-width: 1100px;
-  padding: 0 16px;
+  max-width: 1200px;
+  padding: 0 20px;
   margin-left: auto;
   margin-right: auto;
 }
@@ -122,19 +122,29 @@
 /* HERO IMAGE */
 
 .how-hero-inner {
-  min-height: 280px;
+  min-height: 270px;
   display: grid;
-  grid-template-columns: 1fr 0.9fr;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 0.9fr);
   align-items: center;
-  gap: 30px;
-  margin: 0 6%;
+  gap: 28px;
+  margin: 0 auto;
+}
+
+.how-hero-content,
+.workflow-intro,
+.laptop-illustration,
+.phone-illustration,
+.step-card,
+.highlight-card,
+.cta-content {
+  min-width: 0;
 }
 
 .how-hero-visual {
   width: 100%;
-  height: 280px;
-  max-width: 650px;
-  margin: -250px 0 0 auto;
+  height: 270px;
+  max-width: 520px;
+  margin: 0 0 0 auto;
   position: relative;
   display: flex;
   align-items: center;
@@ -145,11 +155,11 @@
 
 .how-hero-image {
   display: block;
-  width: 115%;
-  height: 115%;
+  width: 100%;
+  height: 100%;
   object-fit: contain;
   object-position: right center;
-  transform: translate(3%, -15px);
+  transform: none;
   mix-blend-mode: multiply;
 }
 
@@ -164,10 +174,10 @@
 .journey-cards {
   display: grid;
   grid-template-columns: 1fr 1fr;
-  gap: 25px;
-  max-width: 1150px;
-  width: 88%;
-  margin: auto;
+  gap: 16px;
+  max-width: 100%;
+  width: calc(100% + 40px);
+  margin: 0 -20px;
 }
 
 .journey-card {
@@ -228,9 +238,10 @@
 /* WORKFLOW */
 
 .workflow-section {
-  width: auto;
-  margin: 0 6% 22px;
-  padding: 22px 0 18px;
+  width: 100%;
+  max-width: 1200px;
+  margin: 0 auto 18px;
+  padding: 20px 0 16px;
   border-radius: 27px;
   overflow: hidden;
 }
@@ -245,8 +256,8 @@
 
 .workflow-top {
   display: grid;
-  grid-template-columns: 1fr 1fr;
-  min-height: 155px;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+  min-height: 145px;
   align-items: center;
   gap: 20px;
 }
@@ -305,8 +316,8 @@
 
 .steps-grid {
   display: grid;
-  grid-template-columns: repeat(4, 1fr);
-  gap: 18px;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 14px;
   margin-top: 12px;
 }
 
@@ -316,7 +327,7 @@
   flex-direction: column;
   align-items: center;
   justify-content: flex-start;
-  min-height: 145px;
+  min-height: 150px;
   background: rgba(255, 255, 255, 0.78);
   border: 1px solid #f8d8ec;
   border-radius: 21px;
@@ -398,22 +409,23 @@
 
 .how-page .highlights-section {
   width: 100%;
-  padding: 35px 0;
+  padding: 26px 0;
 }
 
 .how-page .highlights-section .page-container {
   width: 100%;
-  max-width: 1100px;
-  padding: 0 16px;
+  max-width: 1200px;
+  padding: 0 20px;
   margin-left: auto;
   margin-right: auto;
 }
 
 .highlights-grid {
-  width: 100%;
+  width: calc(100% + 40px);
+  margin-left: -20px;
   display: grid;
-  grid-template-columns: repeat(4, 1fr);
-  gap: 15px;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 14px;
 }
 
 .highlight-card {
@@ -462,16 +474,16 @@
 /* CTA */
 
 .how-cta {
-  width: auto;
-  margin: 0 6% 20px;
+  width: 100%;
+  max-width: 1200px;
+  margin: 0 auto 20px;
   border-radius: 28px;
   background: linear-gradient(105deg, #fbe0f1, #f4ddff);
 }
 
-.how-cta-inner {
-  min-height: 140px;
-  padding-top: 20px;
-  padding-bottom: 20px;
+.how-page .how-cta-inner {
+  min-height: 125px;
+  padding: 14px 20px;
   display: flex;
   align-items: center;
   justify-content: space-between;
@@ -590,18 +602,24 @@
 @media (max-width: 900px) {
   .how-page .page-container,
   .how-page .highlights-section .page-container {
-    width: 92%;
+    width: 100%;
+  }
+
+  .how-page .workflow-inner,
+  .how-page .how-cta-inner {
+    width: 100%;
   }
 
   .how-hero-inner {
     grid-template-columns: 1fr;
-    padding-top: 30px;
-    padding-bottom: 20px;
-    text-align: center;
+    gap: 10px;
+    padding-top: 22px;
+    padding-bottom: 16px;
+    text-align: left;
   }
 
   .how-hero-content {
-    margin: auto;
+    margin: 0;
   }
 
   .how-hero-content h1 {
@@ -609,13 +627,13 @@
   }
 
   .how-hero-content p {
-    margin: auto;
+    margin: 0;
     font-size: 14px;
   }
 
   .how-hero-visual {
-    height: 250px;
-    max-width: 420px;
+    height: 220px;
+    max-width: 380px;
     width: 100%;
     margin: auto;
     justify-content: center;
@@ -640,8 +658,8 @@
   }
 
   .workflow-section {
-    padding-top: 22px;
-    padding-bottom: 18px;
+    padding-top: 18px;
+    padding-bottom: 16px;
     margin-bottom: 18px;
   }
 
@@ -663,7 +681,7 @@
   }
 
   .steps-grid {
-    grid-template-columns: repeat(2, 1fr);
+    grid-template-columns: repeat(2, minmax(0, 1fr));
     gap: 12px;
   }
 
@@ -676,7 +694,7 @@
   }
 
   .highlights-grid {
-    grid-template-columns: repeat(2, 1fr);
+    grid-template-columns: repeat(2, minmax(0, 1fr));
   }
 
   .how-cta-inner {
@@ -712,13 +730,35 @@
 @media (max-width: 600px) {
   .how-page .page-container,
   .how-page .highlights-section .page-container {
-    width: 90%;
+    width: 100%;
+  }
+
+  .how-page .workflow-inner,
+  .how-page .how-cta-inner {
+    width: 100%;
+  }
+
+  .how-cta {
+    width: calc(100% - 40px);
   }
 
   .how-cta-inner {
     flex-direction: column;
     text-align: center;
+    gap: 12px;
   }
+
+  .journey-cards {
+    gap: 10px;
+    width: 100%;
+    margin: 0;
+  }
+
+  .highlights-grid {
+    width: 100%;
+    margin-left: 0;
+  }
+
 }
 
 @media (max-width: 430px) {

@@ -34,6 +34,7 @@ import businessImage from "../assets/optimized/for-business.jpg";
 import customerImage from "../assets/optimized/for-customer.jpg";
 
 import "./LandingPage.css";
+import "./HomeSectionAlignment.css";
 
 const industries = [
   { icon: Coffee, line1: "Cafés &", line2: "Restaurants" },

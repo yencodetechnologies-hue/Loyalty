@@ -191,7 +191,7 @@ export default function CustomerLayout({
     <div className="min-h-screen bg-[#faf8ff]">
 
       {/* Desktop Sidebar */}
-      <aside className="fixed inset-y-0 left-0 z-40 hidden w-[200px] flex-col overflow-y-auto bg-[linear-gradient(180deg,#81118f_0%,#86149b_48%,#711080_100%)] text-white shadow-[6px_0_20px_rgba(91,15,111,0.16)] lg:flex">
+      <aside className="fixed inset-y-0 left-0 z-40 hidden w-[var(--lr-sidebar-width)] flex-col overflow-y-auto bg-[linear-gradient(180deg,#81118f_0%,#86149b_48%,#711080_100%)] text-white shadow-[6px_0_20px_rgba(91,15,111,0.16)] lg:flex">
 
         {/* Logo */}
         <Link
@@ -246,7 +246,7 @@ export default function CustomerLayout({
       </aside>
 
       {/* Mobile Header */}
-      <div className="sticky top-0 z-30 flex h-[64px] items-center gap-2 border-b border-purple-100 bg-white px-3 sm:h-[70px] sm:px-5 lg:hidden">
+      <div className="sticky top-0 z-30 flex h-14 items-center gap-2 border-b border-purple-100 bg-white px-3 sm:h-[60px] sm:px-4 lg:hidden">
         <button
           type="button"
           onClick={() => setMobileMenuOpen((open) => !open)}
@@ -399,7 +399,7 @@ export default function CustomerLayout({
             className="absolute inset-0 cursor-default"
             aria-label="Close navigation"
           />
-          <div className="absolute inset-y-0 left-0 z-10 flex w-[200px] flex-col overflow-y-auto bg-[linear-gradient(180deg,#81118f_0%,#86149b_48%,#711080_100%)] px-2 pb-[calc(12px+env(safe-area-inset-bottom))] text-white shadow-xl">
+          <div className="absolute inset-y-0 left-0 z-10 flex w-[var(--lr-sidebar-width)] flex-col overflow-y-auto bg-[linear-gradient(180deg,#81118f_0%,#86149b_48%,#711080_100%)] px-2 pb-[calc(12px+env(safe-area-inset-bottom))] text-white shadow-xl">
 
             <div className="flex shrink-0 items-center justify-between px-1 py-3">
               <div className="flex min-w-0 items-center gap-2">
@@ -459,7 +459,7 @@ export default function CustomerLayout({
       )}
 
       {/* Main Content */}
-      <main className="min-h-screen lg:ml-[200px]">
+      <main className="min-h-screen min-w-0 lg:ml-[var(--lr-sidebar-width)]">
 
         {/* Desktop Header */}
         <AppHeader className="hidden lg:flex">
@@ -664,7 +664,7 @@ export default function CustomerLayout({
           </div>
         </AppHeader>
 
-        <div className="mx-auto max-w-[1020px] p-4 sm:p-6">
+        <div className="mx-auto w-full max-w-[var(--lr-content-width)] min-w-0 p-3 sm:p-4">
           {children}
         </div>
       </main>

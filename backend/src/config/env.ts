@@ -37,7 +37,7 @@ export const env = {
   qrTtlSeconds: Number(process.env.QR_TTL_SECONDS ?? 60),
   scanTicketTtlSeconds: Number(process.env.SCAN_TICKET_TTL_SECONDS ?? 300),
   adminEmail: process.env.ADMIN_EMAIL ?? "admin@gmail.com",
-  adminPassword: process.env.ADMIN_PASSWORD ?? "admin@123456",
+  adminPassword: process.env.ADMIN_PASSWORD ?? "123456",
   adminMobile: process.env.ADMIN_MOBILE ?? "9999999999",
   adminName: process.env.ADMIN_NAME ?? "Platform Admin",
   otpTtlSeconds: Number(process.env.OTP_TTL_SECONDS ?? 300),

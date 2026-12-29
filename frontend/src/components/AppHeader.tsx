@@ -3,7 +3,7 @@ import { ChevronDown } from "lucide-react";
 import { cn } from "../utils/cn";
 
 export const headerIconActionClass =
-  "relative inline-flex h-11 w-11 items-center justify-center rounded-xl bg-gray-50 text-gray-500 transition hover:bg-purple-50 hover:text-purple-700";
+  "relative inline-flex h-9 w-9 items-center justify-center rounded-lg bg-gray-50 text-gray-500 transition hover:bg-purple-50 hover:text-purple-700";
 
 export function AppHeader({
   children,
@@ -15,7 +15,7 @@ export function AppHeader({
   return (
     <header
       className={cn(
-        "sticky top-0 z-20 flex h-[82px] shrink-0 items-center justify-between border-b border-purple-100 bg-white/95 px-4 backdrop-blur sm:px-6 lg:px-8",
+        "sticky top-0 z-20 flex h-16 shrink-0 items-center justify-between border-b border-purple-100 bg-white/95 px-3 backdrop-blur sm:px-4 lg:px-5",
         className
       )}
     >
@@ -44,17 +44,17 @@ export function HeaderProfileButton({
       aria-expanded={expanded}
       aria-haspopup="menu"
       className={cn(
-        "flex items-center gap-3 rounded-xl border px-3 py-2 transition",
+        "flex items-center gap-2 rounded-lg border px-2 py-1.5 transition",
         expanded
           ? "border-purple-200 bg-purple-50"
           : "border-gray-100 bg-white hover:bg-purple-50"
       )}
     >
-      <span className="flex h-9 w-9 items-center justify-center rounded-full bg-gradient-to-br from-pink-200 to-purple-200 text-sm font-bold text-purple-700">
+      <span className="flex h-8 w-8 items-center justify-center rounded-full bg-gradient-to-br from-pink-200 to-purple-200 text-xs font-bold text-purple-700">
         {initial}
       </span>
       <span className="text-left">
-        <span className="block max-w-40 truncate text-sm font-bold text-gray-700">
+        <span className="block max-w-40 truncate text-xs font-bold text-gray-700">
           {name}
         </span>
         <span className="block max-w-40 truncate text-[11px] text-gray-400">

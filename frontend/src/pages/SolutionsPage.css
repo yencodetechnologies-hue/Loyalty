@@ -237,16 +237,11 @@
 
 .solutions-hero-image img {
   width: 100%;
-  max-width: 580px;
-  height: 310px;
-  object-fit: contain;
-   transform: translateX(80px);
-}.solutions-hero-image img {
-  width: 115%;
   max-width: 680px;
   height: 350px;
-  object-fit: contain;
-  transform: translateX(80px);
+  object-fit: cover;
+  object-position: center;
+  transform: none;
 }
 
 /* ========================================
@@ -707,6 +702,7 @@
     max-width: 100%;
     height: auto;
     max-height: 270px;
+    object-fit: contain;
     transform: none;
   }
 
@@ -851,6 +847,21 @@
   }
 }
 
+/* Match the home page section-wrap: centered 1200px content with 20px gutters. */
+.solutions-page .solutions-hero,
+.solutions-page .solutions-overview,
+.solutions-page .solutions-feature-panel,
+.solutions-page .solutions-industries,
+.solutions-page .solutions-final-cta {
+  box-sizing: border-box;
+  width: 100%;
+  max-width: 1200px;
+  padding-left: 20px;
+  padding-right: 20px;
+  margin-left: auto;
+  margin-right: auto;
+}
+
 @media (max-width: 900px) {
   .lr-header {
     padding: 0 4%;
@@ -915,4 +926,44 @@
   .lr-nav .nav-cta {
     text-align: center;
   }
+}
+
+/* Align the overview and industry cards with the 1200px section edges. */
+@media (min-width: 651px) {
+  .solutions-page .solutions-overview-grid,
+  .solutions-page .solutions-industry-grid {
+    width: calc(100% + 40px);
+    margin-left: -20px;
+  }
+}
+
+/* Keep the standard 20px page gutters on mobile. */
+@media (max-width: 650px) {
+  .solutions-page .solutions-overview-grid,
+  .solutions-page .solutions-industry-grid {
+    width: 100%;
+    margin-left: 0;
+  }
+}
+
+/* Apply the shared 5px radius to custom CSS components on this page. */
+#root .solutions-page :is(
+  .brand-gift,
+  .nav-active,
+  .login-link,
+  .nav-cta,
+  .solutions-eyebrow,
+  .solutions-primary-btn,
+  .solutions-outline-btn,
+  .solutions-play,
+  .solutions-overview-card,
+  .solutions-feature-panel,
+  .solutions-panel-label,
+  .solutions-panel-btn,
+  .solutions-feature-card,
+  .solutions-industry-card,
+  .solutions-final-cta,
+  .solutions-cta-button
+) {
+  border-radius: 5px !important;
 }

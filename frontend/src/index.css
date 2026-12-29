@@ -1,113 +1,49 @@
-
 @import "tailwindcss";
+
+:root {
+  color-scheme: light;
+  --lr-ink: #32183f;
+  --lr-muted: #74647b;
+  --lr-line: #f1e1f2;
+  --lr-surface: #fff8fd;
+  --lr-brand: #a33c9e;
+  --lr-brand-dark: #8735a5;
+  --lr-brand-deep: #51245f;
+  --lr-pink: #d83d96;
+  --lr-space-1: 0.25rem;
+  --lr-space-2: 0.5rem;
+  --lr-space-3: 0.75rem;
+  --lr-space-4: 1rem;
+  --lr-space-5: 1.25rem;
+  --lr-space-6: 1.5rem;
+  --lr-radius-sm: 5px;
+  --lr-radius-md: 5px;
+  --lr-radius-lg: 5px;
+  --lr-radius-xl: 5px;
+  --lr-sidebar-width: 11.25rem;
+  --lr-header-height: 4rem;
+  --lr-content-width: 68rem;
+  font-size: 87.5%;
+}
 
 @theme {
   --font-sans: "DM Sans", "Segoe UI", ui-sans-serif, system-ui, sans-serif;
   --font-heading: "Nunito", "Segoe UI", ui-sans-serif, system-ui, sans-serif;
-  --color-ink: #32183f;
-  --color-muted: #74647b;
-  --color-line: #f1e1f2;
-  --color-surface: #fff8fd;
-  --color-brand: #a33c9e;
-  --color-brand-dark: #8735a5;
-  --color-brand-deep: #51245f;
+  --color-ink: var(--lr-ink);
+  --color-muted: var(--lr-muted);
+  --color-line: var(--lr-line);
+  --color-surface: var(--lr-surface);
+  --color-brand: var(--lr-brand);
+  --color-brand-dark: var(--lr-brand-dark);
+  --color-brand-deep: var(--lr-brand-deep);
   --shadow-card: 0 1px 0 rgba(255, 255, 255, 0.9) inset,
-    0 10px 0 rgba(163, 60, 158, 0.04),
-    0 22px 40px rgba(105, 55, 120, 0.10);
+    0 8px 20px rgba(105, 55, 120, 0.08);
 }
 
-html {
-  font-size: 87.5%;
-}
-
-/* Keep the shared UI compact and reduce the default emphasis across pages. */
-#root :is(h1, h2, h3, h4, h5, h6) {
-  font-weight: 700;
-}
-
-#root :is(button, strong, b) {
-  font-weight: 600;
-}
-
-#root .font-semibold {
-  font-weight: 500;
-}
-
-#root .font-bold {
-  font-weight: 600;
-}
-
-#root :is(.font-extrabold, .font-black) {
-  font-weight: 700;
-}
-
-#root .text-base {
-  font-size: 0.9rem;
-  line-height: 1.3rem;
-}
-
-#root .text-lg {
-  font-size: 1rem;
-  line-height: 1.45rem;
-}
-
-#root .text-xl {
-  font-size: 1.125rem;
-  line-height: 1.55rem;
-}
-
-#root .text-2xl {
-  font-size: 1.375rem;
-  line-height: 1.8rem;
-}
-
-#root .text-3xl {
-  font-size: 1.625rem;
-  line-height: 2rem;
-}
-
-#root .text-4xl {
-  font-size: 2rem;
-  line-height: 2.35rem;
-}
-
-#root :is(a, button)[class*="h-[50px]"],
-#root :is(a, button)[class*="h-[52px]"],
-#root :is(a, button)[class*="h-[54px]"] {
-  height: 42px !important;
-}
-
-#root :is(a, button)[class*="h-[56px]"],
-#root :is(a, button)[class*="h-[58px]"],
-#root :is(a, button)[class*="h-[60px]"] {
-  height: 46px !important;
-}
-
-#root :is(a, button)[class*="w-[50px]"] {
-  width: 42px !important;
-}
-
-#root :is(a, button)[class*="px-7"],
-#root :is(a, button)[class*="px-6"] {
-  padding-inline: 1rem !important;
-}
-
-#root :is(a, button)[class*="px-5"] {
-  padding-inline: 0.75rem !important;
-}
-
-#root input[class*="h-[60px]"] {
-  height: 46px !important;
-}
-
-#root :is(div, section, article, aside, header, footer, nav, main, form, fieldset, button, input, select, textarea, a, [class*="rounded"]) {
-  border-radius: 5px !important;
-}
-
-@layer utilities {
-  #root :is(div, section, article, aside, header, footer, nav, main, form, fieldset, button, input, select, textarea, a, [class*="rounded"]) {
-    border-radius: 5px !important;
-  }
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
 }
 
 html,
@@ -118,8 +54,10 @@ body,
   margin: 0;
 }
 
+#root { overflow-x: clip; }
+
 body {
-  color: #32183f;
+  color: var(--lr-ink);
   font-family: var(--font-sans);
   background:
     radial-gradient(900px 420px at 100% -8%, rgba(232, 190, 245, 0.25), transparent 58%),
@@ -134,6 +72,10 @@ textarea {
   font: inherit;
 }
 
+button:not(:disabled) {
+  cursor: pointer;
+}
+
 h1,
 h2,
 h3,
@@ -141,106 +83,81 @@ h4,
 h5,
 h6 {
   font-family: var(--font-heading);
+  font-weight: 700;
 }
+
+#root .text-base { font-size: 0.9rem; line-height: 1.35rem; }
+#root .text-lg { font-size: 1rem; line-height: 1.45rem; }
+#root .text-xl { font-size: 1.125rem; line-height: 1.55rem; }
+#root .text-2xl { font-size: 1.35rem; line-height: 1.8rem; }
+#root .text-3xl { font-size: 1.6rem; line-height: 2rem; }
+#root .text-4xl { font-size: 1.9rem; line-height: 2.25rem; }
+
+/* Bring hand-sized controls and card corners into the same compact scale. */
+#root :is(button, a)[class*="h-[48px]"],
+#root :is(button, a)[class*="h-[50px]"],
+#root :is(button, a)[class*="h-[52px]"],
+#root :is(button, a)[class*="h-[54px]"] { height: 2.5rem !important; }
+#root :is(button, a)[class*="h-[56px]"],
+#root :is(button, a)[class*="h-[58px]"],
+#root :is(button, a)[class*="h-[60px]"] { height: 2.75rem !important; }
+#root input[class*="h-[60px]"] { height: 2.75rem !important; }
+#root main [class~="p-12"] { padding: 1.5rem; }
+#root main [class~="p-8"] { padding: 1.25rem; }
+#root main [class~="py-12"] { padding-block: 1.5rem; }
+#root main [class~="py-8"] { padding-block: 1.25rem; }
+#root main [class~="px-12"] { padding-inline: 1.5rem; }
+#root main [class~="p-10"] { padding: 1.5rem; }
+#root main [class~="py-10"] { padding-block: 1.5rem; }
+#root main [class~="gap-8"] { gap: 1rem; }
+#root main [class~="space-y-8"] > :not(:first-child) { margin-top: 1rem; }
+#root [class*="rounded-"] { border-radius: 5px !important; }
+#root .lr-nav > .nav-cta:hover { color: #fff !important; }
+
+/* Custom CSS page components use named classes instead of Tailwind radius utilities. */
+#root :is(.industry-card, .how-card, .why-card, .testimonial, .final-cta,
+  .features-section, .how-label, .journey-card, .workflow-section, .step-card,
+  .highlight-card, .how-cta, .lr-nav .nav-active, .login-link, .nav-cta,
+  .button-primary, .button-outline,
+  .solutions-overview-card, .solutions-feature-panel, .solutions-feature-card,
+  .solutions-industry-card, .solutions-final-cta, .solutions-primary-btn,
+  .solutions-outline-btn, .solutions-cta-button, .contact-form-card,
+  .contact-input-wrap, .contact-submit, .resource-category-card,
+  .featured-resource-card, .resource-tag, .resources-newsletter,
+  .newsletter-form, .newsletter-form button, .newsletter-success, .eyebrow,
+  .section-pill, .cta-button) { border-radius: 5px !important; }
 
 :focus-visible {
   outline: 2px solid #c04db5;
   outline-offset: 2px;
 }
 
-::selection {
-  background: #f3c9ed;
-  color: #51245f;
-}
+::selection { background: #f3c9ed; color: var(--lr-brand-deep); }
 
-.stage-3d {
-  perspective: 1200px;
-}
-
+.stage-3d { perspective: 1200px; }
 .panel-3d {
   background: linear-gradient(180deg, #ffffff 0%, #fff8fd 100%);
   border: 1px solid rgba(192, 77, 181, 0.12);
-  box-shadow:
-    inset 0 1px 0 rgba(255, 255, 255, 0.95),
-    0 1px 0 rgba(151, 55, 174, 0.05),
-    0 14px 0 -8px rgba(192, 77, 181, 0.06),
-    0 24px 40px rgba(105, 55, 120, 0.10);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.95), 0 8px 20px rgba(105, 55, 120, 0.08);
   transform: translateZ(0);
   transition: transform 180ms ease, box-shadow 180ms ease;
 }
+.panel-3d:hover { transform: translateY(-2px); box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.95), 0 12px 24px rgba(105, 55, 120, 0.11); }
+.btn-3d { box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.24), 0 3px 0 rgba(135, 53, 165, 0.16), 0 7px 12px rgba(105, 55, 120, 0.08); }
+.btn-3d:hover:not(:disabled) { transform: translateY(-1px); }
+.btn-3d:active:not(:disabled) { transform: translateY(1px); }
+.field-3d { box-shadow: inset 0 1px 3px rgba(105, 55, 120, 0.04), 0 1px 0 rgba(255, 255, 255, 0.9); }
+.icon-3d { box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.8), 0 4px 8px rgba(163, 60, 158, 0.1); }
+.page-container { width: 100%; max-width: var(--lr-content-width); margin: 0 auto; padding: 0 1rem; }
+#root :is(h1, h2, h3) svg { width: 1.1rem !important; height: 1.1rem !important; }
 
-.panel-3d:hover {
-  transform: translateY(-3px);
-  box-shadow:
-    inset 0 1px 0 rgba(255, 255, 255, 0.95),
-    0 18px 0 -10px rgba(192, 77, 181, 0.08),
-    0 28px 46px rgba(105, 55, 120, 0.14);
-}
-
-.btn-3d {
-  transform: translateY(0);
-  box-shadow:
-    inset 0 1px 0 rgba(255, 255, 255, 0.28),
-    0 4px 0 rgba(135, 53, 165, 0.20),
-    0 10px 18px rgba(105, 55, 120, 0.12);
-}
-
-.btn-3d:hover:not(:disabled) {
-  transform: translateY(-1px);
-}
-
-.btn-3d:active:not(:disabled) {
-  transform: translateY(2px);
-  box-shadow:
-    inset 0 1px 0 rgba(255, 255, 255, 0.2),
-    0 1px 0 rgba(135, 53, 165, 0.20),
-    0 4px 8px rgba(105, 55, 120, 0.10);
-}
-
-.field-3d {
-  box-shadow:
-    inset 0 2px 4px rgba(105, 55, 120, 0.04),
-    0 1px 0 rgba(255, 255, 255, 0.9);
-}
-
-.icon-3d {
-  box-shadow:
-    inset 0 1px 0 rgba(255, 255, 255, 0.8),
-    0 6px 12px rgba(163, 60, 158, 0.12);
-}
-
-.page-container {
-  width: 100%;
-  max-width: 1100px;
-  margin: 0 auto;
-  padding: 0 16px;
-  box-sizing: border-box;
-}
-
-#root :is(h1, h2, h3) svg {
-  width: 1.1rem !important;
-  height: 1.1rem !important;
-}
-
-@media (max-width: 900px) {
-  .page-container {
-    padding: 0 12px;
-  }
-}
-
+@media (max-width: 900px) { .page-container { padding-inline: 0.75rem; } }
 @media (max-width: 650px) {
-  .page-container {
-    padding: 0 10px;
-  }
+  .page-container { padding-inline: 0.625rem; }
+  #root .text-4xl { font-size: 1.65rem; line-height: 2rem; }
 }
-
+@media (max-width: 360px) { #root { overflow-x: hidden; } }
 @media (prefers-reduced-motion: reduce) {
-  .panel-3d,
-  .panel-3d:hover,
-  .btn-3d,
-  .btn-3d:hover:not(:disabled),
-  .btn-3d:active:not(:disabled) {
-    transform: none;
-    transition: none;
-  }
+  *, *::before, *::after { scroll-behavior: auto !important; animation-duration: 0.01ms !important; animation-iteration-count: 1 !important; }
+  .panel-3d, .panel-3d:hover, .btn-3d, .btn-3d:hover:not(:disabled), .btn-3d:active:not(:disabled) { transform: none; transition: none; }
 }

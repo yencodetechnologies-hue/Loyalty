@@ -314,7 +314,7 @@ function HowItWorksPage() {
 
       {/* FINAL CTA */}
       <section className="how-cta">
-        <div className="how-section-container how-cta-inner">
+        <div className="page-container how-cta-inner">
           <div className="cta-gifts">
             <img
               src={GetStartedHowItWorks}

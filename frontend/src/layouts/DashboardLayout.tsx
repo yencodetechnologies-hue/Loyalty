@@ -255,11 +255,7 @@ export function DashboardLayout({
       };
 
   return (
-    <div
-      className={`min-h-0 w-full max-w-none lg:min-h-screen lg:grid ${
-        "lg:grid-cols-[200px_minmax(0,1fr)]"
-      } ${colors.main}`}
-    >
+    <div className={`min-h-0 w-full max-w-none lg:min-h-screen lg:grid lg:grid-cols-[var(--lr-sidebar-width)_minmax(0,1fr)] ${colors.main}`}>
       {open && (
         <button
           className={`fixed inset-0 z-30 lg:hidden ${colors.overlay}`}
@@ -273,7 +269,7 @@ export function DashboardLayout({
         className={`${
           open ? "translate-x-0" : "-translate-x-full"
         } fixed inset-y-0 left-0 z-40 flex flex-col transition duration-300 lg:sticky lg:top-0 lg:h-screen lg:translate-x-0 ${
-          "w-[200px] lg:w-[200px]"
+          "w-[var(--lr-sidebar-width)]"
         } ${colors.sidebar}`}
       >
         {/* LOGO */}
@@ -581,13 +577,13 @@ export function DashboardLayout({
 
         {/* PAGE CONTENT */}
         <main
-          className={`min-h-0 w-full min-w-0 flex-1 lg:min-h-[calc(100vh-82px)] ${
+          className={`min-h-0 w-full min-w-0 flex-1 lg:min-h-[calc(100vh-var(--lr-header-height))] ${
             isShopTheme
               ? "px-3 py-4 md:px-4 md:py-5 xl:px-5"
               : "px-3 py-4 md:px-4 md:py-5 xl:px-5"
           } ${colors.main}`}
         >
-          <div className="mx-auto w-full min-w-0 max-w-[1020px]">
+          <div className="mx-auto w-full min-w-0 max-w-[var(--lr-content-width)]">
             <Outlet />
           </div>
         </main>
