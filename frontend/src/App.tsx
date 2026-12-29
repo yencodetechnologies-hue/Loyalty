@@ -322,7 +322,7 @@ export function App() {
       />
       </Routes>
       {!isLoginPage && !isAccountCreationPage && !isWorkspacePage && <AppFooter />}
-      <FloatingWhatsApp />
+      {pathname === "/" && <FloatingWhatsApp />}
     </div>
   );
 }
