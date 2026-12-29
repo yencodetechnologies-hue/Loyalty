@@ -27,6 +27,8 @@ import { SearchField } from "../../components/ui";
 import { QRCodeImage } from "../../components/QRCodeImage";
 import { OfferExpiryCountdown } from "../../components/OfferExpiryCountdown";
 import { api, apiError } from "../../services/api";
+import exploreHero from "../../assets/shopadmin-hero.png";
+import { ShopPageHero } from "../../components/ShopPageHero";
 
 type ShopOffer = {
   _id: string;
@@ -107,7 +109,7 @@ const isOfferAvailable = (offer: ShopOffer) =>
 export function ExploreShops() {
   const [search, setSearch] = useState("");
   const [category, setCategory] = useState("All");
-  const [selectedLocation, setSelectedLocation] = useState("All locations");
+  const [selectedLocation, setSelectedLocation] = useState("All Locations");
   const [locationStatus, setLocationStatus] = useState<"idle" | "loading" | "detected" | "manual" | "error">("idle");
   const [locationMessage, setLocationMessage] = useState("");
   const [isLocationOpen, setIsLocationOpen] = useState(false);
@@ -144,7 +146,7 @@ export function ExploreShops() {
   const shops = shopsQuery.data?.items ?? [];
   const categories = ["All", ...(shopsQuery.data?.categories ?? [])];
   const availableLocations = [
-    "All locations",
+    "All Locations",
     ...Array.from(new Set(shops.map((shop) => shop.city).filter((city): city is string => Boolean(city)))).sort(),
   ];
 
@@ -158,7 +160,7 @@ export function ExploreShops() {
         (shop.city ?? "").toLowerCase().includes(query);
       const matchesCategory = category === "All" || shop.category === category;
       const matchesLocation =
-        selectedLocation === "All locations" ||
+        selectedLocation === "All Locations" ||
         (shop.city ?? "").toLowerCase() === selectedLocation.toLowerCase();
       return matchesSearch && matchesCategory && matchesLocation;
     });
@@ -236,7 +238,7 @@ export function ExploreShops() {
   const handleManualLocation = (city: string) => {
     setSelectedLocation(city);
     setLocationStatus("manual");
-    setLocationMessage(city === "All locations" ? "Showing shops in all locations." : `Showing shops in ${city}.`);
+    setLocationMessage(city === "All Locations" ? "Showing shops in all locations." : `Showing shops in ${city}.`);
     setIsLocationOpen(false);
   };
 
@@ -264,17 +266,11 @@ export function ExploreShops() {
 
   return (
     <CustomerLayout>
-      <div className="min-h-screen bg-[#fff8fd] px-5 py-7 sm:px-8 lg:px-10">
-        <div className="mx-auto max-w-[1400px]">
-          <div>
-            <p className="text-sm font-bold uppercase tracking-widest text-[#a044b0]">Discover &amp; Earn</p>
-            <h1 className="mt-2 text-3xl font-bold text-[#32183f] sm:text-4xl">Explore Shops</h1>
-            <p className="mt-3 max-w-2xl text-sm leading-6 text-[#897b8e] sm:text-base">
-              Discover participating shops, explore exclusive offers, and start collecting loyalty rewards wherever you shop.
-            </p>
-          </div>
+      <div className="min-h-screen bg-[#fff8fd]">
+        <div className="mx-auto w-full max-w-[1400px]">
+          <ShopPageHero title="Explore Shops" description="Discover participating shops, explore exclusive offers, and start collecting loyalty rewards wherever you shop." image={exploreHero} imageAlt="Loyalty rewards storefront" />
 
-          <div className="mt-8 flex flex-col gap-4 md:flex-row">
+          <div className="mt-2.5 flex flex-col gap-2 md:flex-row">
             <div className="relative flex-1">
               <SearchField
                 icon={<Search size={19} />}
@@ -282,23 +278,23 @@ export function ExploreShops() {
                 value={search}
                 onChange={(event) => setSearch(event.target.value)}
                 placeholder="Search shops or categories..."
-                className="w-full rounded-2xl border border-[#ead9ed] bg-white py-4 pl-12 pr-4 text-sm outline-none transition focus:border-[#bd75c9] focus:ring-2 focus:ring-[#f5e5f7]"
+                className="w-full rounded-[9px] border border-[#ead9ed] bg-white py-2.5 pl-10 pr-3 text-sm outline-none transition focus:border-[#bd75c9] focus:ring-2 focus:ring-[#f5e5f7]"
               />
             </div>
 
-            <div className="relative flex w-full min-w-0 items-center gap-2 rounded-2xl border border-[#ead9ed] bg-white p-2 shadow-sm transition hover:border-[#d9b5df] md:w-auto md:min-w-[275px]">
-              <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-[#f8eafa] text-[#a044b0]"><MapPin size={19} /></div>
+            <div className="relative flex w-full min-w-0 items-center gap-1 rounded-[9px] border border-[#ead9ed] bg-white p-1 shadow-sm transition hover:border-[#d9b5df] md:w-auto md:min-w-[275px]">
+              <div className="flex h-8 w-8 shrink-0 items-center justify-center rounded-[7px] bg-[#f8eafa] text-[#a044b0]"><MapPin size={16} /></div>
               <div className="relative min-w-0 flex-1">
                 <button
                   type="button"
                   onClick={() => setIsLocationOpen((open) => !open)}
                   aria-expanded={isLocationOpen}
                   aria-label="Choose your city"
-                  className="flex w-full items-center justify-between gap-2 rounded-xl px-2 py-2 text-left outline-none transition hover:bg-[#fff8fd]"
+                  className="flex w-full items-center justify-between gap-2 rounded-[7px] px-1.5 py-1 text-left outline-none transition hover:bg-[#fff8fd]"
                 >
                   <span className="min-w-0">
-                    <span className="block text-[10px] font-semibold uppercase tracking-wider text-[#a99baa]">Your location</span>
-                    <span className="mt-0.5 block truncate text-sm font-bold text-[#51245f]">{selectedLocation}</span>
+                    <span className="block text-[10px] font-semibold text-[#897b8e]">Your Location</span>
+                    <span className="block truncate text-xs font-bold text-[#32104f]">{selectedLocation}</span>
                   </span>
                   <ArrowRight size={17} className={`shrink-0 text-[#a044b0] transition-transform ${isLocationOpen ? "rotate-90" : ""}`} />
                 </button>
@@ -325,7 +321,7 @@ export function ExploreShops() {
                   </>
                 )}
               </div>
-              <button type="button" onClick={detectLocation} disabled={locationStatus === "loading"} title="Use my current location" className="flex shrink-0 items-center gap-1.5 rounded-xl bg-[#f8eafa] px-3 py-3 text-xs font-bold text-[#963ca5] transition hover:bg-[#f1dcf5] disabled:cursor-not-allowed disabled:opacity-60">
+              <button type="button" onClick={detectLocation} disabled={locationStatus === "loading"} title="Use my current location" className="flex shrink-0 items-center gap-1 rounded-[7px] bg-[#f8eafa] px-2.5 py-2 text-xs font-bold text-[#963ca5] transition hover:bg-[#f1dcf5] disabled:cursor-not-allowed disabled:opacity-60">
                 {locationStatus === "loading" ? <LoaderCircle size={15} className="animate-spin" /> : <Navigation size={15} />}
                 <span>{locationStatus === "loading" ? "Locating" : "Detect"}</span>
               </button>
@@ -336,57 +332,52 @@ export function ExploreShops() {
             <div className={`mt-3 flex items-center gap-2 text-xs ${locationStatus === "error" ? "text-amber-700" : "text-[#963ca5]"}`}><MapPin size={14} />{locationMessage}</div>
           )}
 
-          <div className="mt-7">
-            <div className="mb-3 flex items-center gap-2 text-sm font-bold text-[#65566d]"><SlidersHorizontal size={17} />Filter by category</div>
-            <div className="flex flex-wrap gap-2">
+          <div className="mt-2.5">
+            <div className="flex flex-wrap items-center gap-2">
+              <div className="mr-1 flex items-center gap-2 text-xs font-bold text-[#65566d]"><SlidersHorizontal size={15} />Filter by Category</div>
               {categories.map((item) => (
-                <button key={item} onClick={() => setCategory(item)} className={`rounded-full px-5 py-2.5 text-sm font-semibold transition ${category === item ? "bg-gradient-to-r from-[#c04db5] to-[#9139b2] text-white shadow-md" : "border border-[#ead9ed] bg-white text-[#78677f] hover:bg-[#f9effa]"}`}>
+                <button key={item} onClick={() => setCategory(item)} className={`rounded-[8px] px-3.5 py-1.5 text-xs font-semibold transition ${category === item ? "bg-gradient-to-r from-[#a519b3] to-[#85009a] text-white" : "border border-[#ead9ed] bg-white text-[#78677f] hover:bg-[#f9effa]"}`}>
                   {item}
                 </button>
               ))}
             </div>
           </div>
 
-          <div className="mb-5 mt-9 flex items-center justify-between">
-            <div>
-              <h2 className="text-xl font-bold text-[#32183f]">Participating Shops</h2>
-              <p className="mt-1 text-sm text-[#897b8e]">
-                {shopsQuery.isLoading ? "Loading shops..." : `${filteredShops.length} shops found${selectedLocation === "All locations" ? "" : ` in ${selectedLocation}`}`}
-              </p>
-            </div>
+          <div className="mb-1.5 mt-2.5 flex items-center gap-2">
+              <div className="flex h-6 w-6 items-center justify-center rounded-[6px] bg-[#f8eafa] text-[#a044b0]"><Store size={15}/></div>
+            <div><h2 className="text-base font-extrabold leading-5 text-[#32104f]">Participating Shops</h2><p className="text-[11px] text-[#897b8e]">{shopsQuery.isLoading ? "Loading shops..." : `${filteredShops.length} shops found${selectedLocation === "All Locations" ? "" : ` in ${selectedLocation}`}`}</p></div>
           </div>
 
           {shopsQuery.isLoading ? (
-            <div className="grid gap-5 sm:grid-cols-2 xl:grid-cols-3">
-              {Array.from({ length: 3 }).map((_, index) => <div key={index} className="h-[360px] animate-pulse rounded-[24px] bg-purple-100" />)}
+            <div className="grid gap-2 sm:grid-cols-2 lg:grid-cols-3">
+              {Array.from({ length: 3 }).map((_, index) => <div key={index} className="h-[185px] animate-pulse rounded-[10px] bg-purple-100" />)}
             </div>
           ) : shopsQuery.isError ? (
             <div className="rounded-2xl border border-red-100 bg-white p-8 text-center text-sm text-red-600">{apiError(shopsQuery.error)}</div>
           ) : filteredShops.length ? (
-            <div className="grid gap-5 sm:grid-cols-2 xl:grid-cols-3">
+            <div className="grid gap-2 sm:grid-cols-2 lg:grid-cols-3">
               {filteredShops.map((shop) => {
                 const Icon = getShopIcon(shop);
                 const offer = shop.offers?.find(isOfferAvailable) ?? shop.offers?.[0];
                 const offerExpired = offer ? isOfferExpired(offer) : false;
                 return (
-                  <div key={shop._id} className="overflow-hidden rounded-[24px] border border-[#f0e1f1] bg-white shadow-sm transition hover:-translate-y-1 hover:shadow-lg">
-                    <div className={`relative flex h-40 items-center justify-center bg-gradient-to-br ${getShopGradient(shop.category)}`}>
-                      <Icon size={64} strokeWidth={1.5} className="text-[#963ca5]" />
-                      <span className="absolute right-4 top-4 rounded-full bg-white/90 px-3 py-1.5 text-xs font-bold text-[#8a399b]">{offer ? (isOfferAvailable(offer) ? "Active offer" : offerExpired ? "Expired offer" : "Offer unavailable") : "Shop"}</span>
+                  <div key={shop._id} className="overflow-hidden rounded-[10px] border border-[#f0d8ee] bg-white shadow-[0_3px_10px_rgba(91,20,111,.06)] transition hover:-translate-y-0.5 hover:shadow-md">
+                    <div className={`relative flex h-[58px] items-center justify-center overflow-hidden bg-gradient-to-br ${getShopGradient(shop.category)}`}>
+                      {shop.logo ? <img src={shop.logo} alt={`${shop.name} logo`} className="h-full w-full object-cover" /> : <Icon size={42} strokeWidth={1.5} className="text-[#963ca5]" />}
+                      <span className={`absolute right-1.5 top-1.5 inline-flex items-center gap-1 rounded-full bg-white/95 px-2 py-0.5 text-[8px] font-bold ${offer ? (isOfferAvailable(offer) ? "text-[#33824c]" : offerExpired ? "text-[#d52b91]" : "text-[#8a399b]") : "text-[#8a399b]"}`}><span className={`h-1.5 w-1.5 rounded-full ${offer ? (isOfferAvailable(offer) ? "bg-[#37c66b]" : offerExpired ? "bg-[#ed238f]" : "bg-[#aaa]") : "bg-[#aaa]"}`} />{offer ? (isOfferAvailable(offer) ? "Active Offer" : offerExpired ? "Expired Offer" : "Offer unavailable") : "Shop"}</span>
                     </div>
-                    <div className="p-5">
-                      <div className="flex items-start justify-between gap-3">
-                        <div><h3 className="text-lg font-bold text-[#32183f]">{shop.name}</h3><p className="mt-1 text-xs text-[#897b8e]">{shop.category}</p></div>
-                        <Store size={20} className="shrink-0 text-[#a044b0]" />
+                    <div className="p-2">
+                      <div className="flex items-center justify-between gap-2">
+                        <div className="min-w-0"><h3 className="truncate text-sm font-extrabold leading-5 text-[#32104f]">{shop.name}</h3><p className="text-[11px] leading-4 text-[#655574]">{shop.category}</p></div>
+                        <Store size={14} className="shrink-0 text-[#a044b0]" />
                       </div>
-                      <p className="mt-3 line-clamp-2 text-sm leading-5 text-[#897b8e]">{shop.description || "Explore current loyalty offers at this shop."}</p>
-                      <div className="mt-4 rounded-xl bg-[#fff3fa] p-4">
-                        <div className="flex items-center gap-2 text-xs font-bold uppercase tracking-wide text-[#a044b0]"><Gift size={16} />{offer ? (isOfferAvailable(offer) ? "Active offer" : offerExpired ? "Expired offer" : "Scheduled offer") : "Offers"}</div>
-                        <p className="mt-2 text-sm font-bold text-[#51245f]">{offer?.title ?? "See all current offers"}</p>
-                        <p className="mt-2 text-xs text-[#a18da6]">{offer ? (offerExpired ? `Expired ${formatDateTime(offer.expiryDate)}` : isOfferAvailable(offer) ? <>Valid until {formatDateTime(offer.expiryDate)}<OfferExpiryCountdown expiryDate={offer.expiryDate} /></> : offer.status === "inactive" ? "Deactivated by the shop" : `Starts ${formatDateTime(offer.startDate)}`) : "No offers listed"}</p>
+                      <div className="mt-1 rounded-[6px] bg-[#fff0fa] px-2 py-1">
+                        <div className="flex items-center gap-1 text-[9px] font-extrabold uppercase tracking-wide text-[#c00c8e]"><Gift size={12} />{offer ? (isOfferAvailable(offer) ? "Active Offer" : offerExpired ? "Expired Offer" : "Scheduled Offer") : "Offers"}</div>
+                        <p className="truncate text-[11px] font-extrabold leading-4 text-[#32104f]">{offer?.title ?? "See all current offers"}</p>
                       </div>
-                      <button type="button" onClick={() => setSelectedShop(shop._id)} className="mt-5 flex w-full items-center justify-center gap-2 rounded-full bg-gradient-to-r from-[#c04db5] to-[#9139b2] py-3 text-sm font-bold text-white transition hover:opacity-90">
-                        View Offers <ArrowRight size={16} />
+                      <p className="mt-1 flex items-center gap-1 truncate text-[10px] leading-4 text-[#655574]"><Clock size={11} className="shrink-0" />{offer ? (offerExpired ? `Expired ${formatDateTime(offer.expiryDate)}` : isOfferAvailable(offer) ? <>Valid until {formatDateTime(offer.expiryDate)}<OfferExpiryCountdown expiryDate={offer.expiryDate} /></> : offer.status === "inactive" ? "Deactivated by the shop" : `Starts ${formatDateTime(offer.startDate)}`) : "No offers listed"}</p>
+                      <button type="button" onClick={() => setSelectedShop(shop._id)} className="mt-1.5 flex w-full items-center justify-center gap-1 rounded-[6px] bg-gradient-to-r from-[#a519b3] to-[#85009a] py-1.5 text-xs font-extrabold text-white transition hover:opacity-90">
+                        View Offers <ArrowRight size={14} />
                       </button>
                     </div>
                   </div>
@@ -398,7 +389,7 @@ export function ExploreShops() {
               <Store className="mx-auto text-[#bd8ac7]" size={38} />
               <h3 className="mt-4 text-lg font-bold text-[#51245f]">No shops found</h3>
               <p className="mt-2 text-sm text-[#897b8e]">There are currently no participating shops matching these filters.</p>
-              <button onClick={() => { setSearch(""); setCategory("All"); setSelectedLocation("All locations"); }} className="mt-5 font-bold text-[#963ca5]">Clear filters</button>
+              <button onClick={() => { setSearch(""); setCategory("All"); setSelectedLocation("All Locations"); }} className="mt-5 font-bold text-[#963ca5]">Clear filters</button>
             </div>
           )}
         </div>

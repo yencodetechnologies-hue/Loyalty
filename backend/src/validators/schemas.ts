@@ -246,6 +246,7 @@ export const planSchema = z.object({
   name: z.string().min(2),
   description: z.string().optional().default(""),
   priceMonthly: z.coerce.number().min(0).default(0),
+  trialDays: z.coerce.number().int().min(0).max(365).default(0),
   currency: z.string().default("INR"),
   features: z.array(z.string()).default([]),
   entitlements: z.array(z.enum(["staff_management", "report_exports", "offer_images"])).default([]),
@@ -254,6 +255,12 @@ export const planSchema = z.object({
 
 export const subscriptionCheckoutSchema = z.object({
   planId: objectId,
+});
+
+export const subscriptionAssignSchema = z.object({
+  shopId: objectId,
+  planId: objectId,
+  durationMonths: z.coerce.number().int().min(1).max(24).default(1),
 });
 
 export const subscriptionVerifySchema = z.object({

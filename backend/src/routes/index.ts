@@ -203,6 +203,11 @@ adminRouter.put(
 
 adminRouter.get("/plans", asyncHandler(admin.listPlans));
 adminRouter.get("/subscriptions", asyncHandler(admin.listSubscriptions));
+adminRouter.post(
+  "/subscriptions/assign",
+  validate(schemas.subscriptionAssignSchema),
+  asyncHandler(admin.assignSubscription)
+);
 
 adminRouter.post(
   "/plans",

@@ -3,6 +3,7 @@ import axios from "axios";
 const ACCESS_KEY = "lr_access";
 const REFRESH_KEY = "lr_refresh";
 const USER_KEY = "lr_user";
+const SESSION_EXPIRED_EVENT = "loyalty:session-expired";
 const configuredApiUrl = import.meta.env.VITE_API_URL?.trim().replace(/\/+$/, "");
 const apiBaseUrl = configuredApiUrl
   ? /\/api$/i.test(configuredApiUrl)
@@ -42,6 +43,7 @@ export function clearSession() {
   sessionStorage.removeItem(ACCESS_KEY);
   sessionStorage.removeItem(REFRESH_KEY);
   sessionStorage.removeItem(USER_KEY);
+  window.dispatchEvent(new Event(SESSION_EXPIRED_EVENT));
 }
 
 api.interceptors.request.use((config) => {
@@ -65,8 +67,15 @@ api.interceptors.response.use(
     publishRequestCount();
     const original = error.config;
     if (error.response?.status !== 401 || original._retry) throw error;
+    if (original.url?.includes("/auth/refresh-token")) {
+      clearSession();
+      throw error;
+    }
     const refreshToken = sessionStorage.getItem(REFRESH_KEY);
-    if (!refreshToken) throw error;
+    if (!refreshToken) {
+      clearSession();
+      throw error;
+    }
     original._retry = true;
     refreshing ??= api
       .post("/auth/refresh-token", { refreshToken })

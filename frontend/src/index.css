@@ -22,7 +22,7 @@
   --lr-radius-xl: 5px;
   --lr-sidebar-width: 11.25rem;
   --lr-header-height: 4rem;
-  --lr-content-width: 68rem;
+  --lr-content-width: 1200px;
   font-size: 87.5%;
 }
 
@@ -38,6 +38,49 @@
   --color-brand-deep: var(--lr-brand-deep);
   --shadow-card: 0 1px 0 rgba(255, 255, 255, 0.9) inset,
     0 8px 20px rgba(105, 55, 120, 0.08);
+}
+
+.shop-offers-summary {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+}
+
+.shop-offers-table-head {
+  background: linear-gradient(90deg, #f4d9fa, #f3dcfb);
+}
+
+.shop-customers-summary {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+}
+
+.shop-customers-table-head {
+  background: linear-gradient(90deg, #f4d9fa, #f3dcfb);
+}
+
+.shop-customers-toolbar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.5rem;
+}
+
+@media (max-width: 650px) {
+  .shop-offers-summary {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+}
+
+@media (max-width: 460px) {
+  .shop-customers-summary {
+    grid-template-columns: 1fr;
+  }
+
+  .shop-customers-toolbar {
+    align-items: stretch;
+    flex-direction: column;
+  }
 }
 
 *,

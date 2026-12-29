@@ -1,0 +1,10 @@
+#root .shop-profile-page [class] {
+  border-radius: 5px !important;
+}
+#root .shop-profile-page [class]::before,
+#root .shop-profile-page [class]::after {
+  border-radius: 5px !important;
+}
+#root .shop-profile-page .shop-page-hero {
+  border-radius: 5px !important;
+}

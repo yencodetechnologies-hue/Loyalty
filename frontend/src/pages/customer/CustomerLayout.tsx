@@ -48,16 +48,6 @@ const navigation = [
   { label: "Notifications", path: "/customer/notifications", icon: Bell },
 ];
 
-const pageTitles: Record<string, string> = {
-  "/customer/dashboard": "Overview",
-  "/customer/explore": "Explore Shops",
-  "/customer/loyalty-cards": "My Loyalty Cards",
-  "/customer/rewards": "My Rewards",
-  "/customer/history": "Transaction History",
-  "/customer/notifications": "Notifications",
-  "/customer/profile": "My Profile",
-};
-
 export default function CustomerLayout({
   children,
 }: CustomerLayoutProps) {
@@ -76,7 +66,6 @@ export default function CustomerLayout({
   const profileMenuRef = useRef<HTMLDivElement>(null);
 
   const currentPath = location.pathname;
-  const pageTitle = pageTitles[currentPath] || "My Dashboard";
   const unreadCount = notifications.filter((item) => !item.read).length;
 
   const loadNotifications = async () => {
@@ -226,169 +215,12 @@ export default function CustomerLayout({
                   <Icon size={15} />
                   <span>{item.label}</span>
 
-                  {active && (
-                    <span className="ml-auto h-2 w-2 rounded-full bg-purple-500" />
-                  )}
                 </Link>
               );
             })}
         </nav>
 
-        <div className="shrink-0 border-t border-white/15 px-2 py-2.5">
-          <div className="flex items-center gap-2 rounded-lg bg-white/15 px-2 py-2 shadow-[inset_0_1px_0_rgba(255,255,255,0.2)]">
-            <span className="flex h-7 w-7 shrink-0 items-center justify-center rounded-full bg-gradient-to-b from-pink-200 to-purple-200 text-[11px] font-bold text-[#713b88]">{(user?.name ?? "U").slice(0, 1).toUpperCase()}</span>
-            <div className="min-w-0">
-              <p className="truncate text-[11px] font-bold">{user?.name}</p>
-              <p className="truncate text-[9px] text-purple-100/80">{user?.email || user?.mobile || "Customer"}</p>
-            </div>
-          </div>
-        </div>
       </aside>
-
-      {/* Mobile Header */}
-      <div className="sticky top-0 z-30 flex h-14 items-center gap-2 border-b border-purple-100 bg-white px-3 sm:h-[60px] sm:px-4 lg:hidden">
-        <button
-          type="button"
-          onClick={() => setMobileMenuOpen((open) => !open)}
-          className={cn(headerIconActionClass, "h-10 w-10 shrink-0")}
-          aria-label={mobileMenuOpen ? "Close menu" : "Open menu"}
-        >
-          {mobileMenuOpen ? <X size={21} /> : <Menu size={21} />}
-        </button>
-
-        <div className="ml-auto flex min-w-0 items-center gap-2">
-          <div className="relative">
-            <button
-              type="button"
-              onClick={toggleNotifications}
-              aria-label={`Notifications${unreadCount ? `, ${unreadCount} unread` : ""}`}
-              aria-expanded={notificationOpen}
-              className={cn(headerIconActionClass, "h-10 w-10", notificationOpen && "bg-purple-100 text-purple-700")}
-            >
-              <Bell size={18} />
-              {unreadCount > 0 && (
-                <span className="absolute -right-1 -top-1 flex min-h-[16px] min-w-[16px] items-center justify-center rounded-full border-2 border-white bg-pink-500 px-1 text-[9px] font-bold leading-none text-white">
-                  {unreadCount > 99 ? "99+" : unreadCount}
-                </span>
-              )}
-            </button>
-            {notificationOpen && (
-              <HeaderDropdownPanel
-                closeLabel="Close notifications"
-                onClose={() => setNotificationOpen(false)}
-                className="w-[min(360px,calc(100vw-24px))] max-lg:fixed max-lg:left-3 max-lg:right-3 max-lg:top-[68px] max-lg:w-auto"
-              >
-                <div className="flex items-center justify-between border-b border-purple-100 px-4 py-3">
-                  <div>
-                    <h3 className="text-sm font-bold text-[#35104d]">Notifications</h3>
-                    <p className="text-[10px] text-slate-500">{unreadCount} unread</p>
-                  </div>
-                  {unreadCount > 0 && (
-                    <button
-                      type="button"
-                      onClick={markAllNotificationsRead}
-                      disabled={markingAllRead}
-                      className="flex items-center gap-1 rounded-md px-2 py-1 text-[10px] font-semibold text-purple-700 transition hover:bg-purple-50 disabled:opacity-50"
-                    >
-                      {markingAllRead ? <Loader2 size={12} className="animate-spin" /> : <CheckCheck size={12} />}
-                      Mark all read
-                    </button>
-                  )}
-                </div>
-                {notificationError ? (
-                  <div className="px-4 py-3 text-xs text-red-600">
-                    {notificationError}
-                    <button type="button" onClick={loadNotifications} className="ml-2 font-semibold underline">Retry</button>
-                  </div>
-                ) : notificationLoading ? (
-                  <div className="flex items-center justify-center gap-2 px-4 py-10 text-xs text-slate-500">
-                    <Loader2 size={16} className="animate-spin" /> Loading notifications...
-                  </div>
-                ) : notifications.length === 0 ? (
-                  <p className="px-4 py-10 text-center text-xs text-slate-500">No notifications yet</p>
-                ) : (
-                  <div className="max-h-[360px] overflow-y-auto">
-                    {notifications.map((notification) => (
-                      <button
-                        key={notification._id}
-                        type="button"
-                        onClick={() => markNotificationRead(notification)}
-                        className={cn(
-                          "flex w-full gap-3 border-b border-slate-100 px-4 py-3 text-left transition hover:bg-purple-50/60",
-                          notification.read ? "bg-white" : "bg-purple-50/50"
-                        )}
-                      >
-                        <span className="mt-1 flex h-7 w-7 shrink-0 items-center justify-center rounded-full bg-purple-100 text-purple-700">
-                          {notification.read ? <Check size={14} /> : <Bell size={14} />}
-                        </span>
-                        <span className="min-w-0 flex-1">
-                          <span className="block text-xs font-bold text-[#35104d]">{notification.title}</span>
-                          <span className="mt-1 block text-[11px] leading-relaxed text-slate-600">{notification.body}</span>
-                          <span className="mt-1.5 block text-[10px] text-slate-400">{formatNotificationDate(notification.createdAt)}</span>
-                        </span>
-                      </button>
-                    ))}
-                  </div>
-                )}
-                <Link
-                  to="/customer/notifications"
-                  onClick={() => setNotificationOpen(false)}
-                  className="block border-t border-purple-100 px-4 py-2.5 text-center text-xs font-semibold text-purple-700 transition hover:bg-purple-50"
-                >
-                  View all notifications
-                </Link>
-              </HeaderDropdownPanel>
-            )}
-          </div>
-
-          <div className="relative">
-            <HeaderProfileButton
-              initial={(user?.name ?? "U").slice(0, 1).toUpperCase()}
-              name={user?.name ?? "Customer"}
-              detail="Customer"
-              expanded={profileMenuOpen}
-              onClick={() => {
-                setProfileMenuOpen((open) => !open);
-                setNotificationOpen(false);
-              }}
-            />
-
-            {profileMenuOpen && (
-              <HeaderDropdownPanel
-                closeLabel="Close profile menu"
-                onClose={() => setProfileMenuOpen(false)}
-                className="z-50 w-48 py-2"
-              >
-                <Link
-                  to="/customer/profile"
-                  role="menuitem"
-                  onClick={() => setProfileMenuOpen(false)}
-                  className="flex items-center gap-3 px-4 py-3 text-sm font-medium text-gray-700 transition hover:bg-purple-50 hover:text-purple-700"
-                >
-                  <UserRound size={17} />
-                  Profile
-                </Link>
-
-                <div className="mx-3 border-t border-gray-100" />
-
-                <button
-                  type="button"
-                  role="menuitem"
-                  onClick={(event) => {
-                    event.preventDefault();
-                    event.stopPropagation();
-                    void handleLogout();
-                  }}
-                  className="touch-manipulation flex min-h-11 w-full items-center gap-3 px-4 py-3 text-left text-sm font-semibold text-red-500 transition hover:bg-red-50"
-                >
-                  <LogOut size={17} />
-                  Logout
-                </button>
-              </HeaderDropdownPanel>
-            )}
-          </div>
-        </div>
-      </div>
 
       {/* Mobile Navigation */}
       {mobileMenuOpen && (
@@ -444,15 +276,6 @@ export default function CustomerLayout({
               })}
             </nav>
 
-            {/* Mobile Logout */}
-            <button
-              type="button"
-              onClick={handleLogout}
-              className="mt-3 flex min-h-11 w-full shrink-0 items-center gap-2.5 rounded-lg px-2.5 py-2 text-left text-[12px] font-semibold text-red-200 transition hover:bg-white/10"
-            >
-              <LogOut size={15} />
-              Logout
-            </button>
           </div>
 
         </div>
@@ -461,19 +284,18 @@ export default function CustomerLayout({
       {/* Main Content */}
       <main className="min-h-screen min-w-0 lg:ml-[var(--lr-sidebar-width)]">
 
-        {/* Desktop Header */}
-        <AppHeader className="hidden lg:flex">
-          <div>
-            <h1 className="text-xl font-bold text-gray-800">
-              {pageTitle}
-            </h1>
+        {/* Shared shop and customer header */}
+        <AppHeader className="px-3 sm:px-4">
+          <button
+            type="button"
+            onClick={() => setMobileMenuOpen((open) => !open)}
+            className="rounded-lg p-1.5 text-[#75428b] transition hover:bg-purple-50 lg:hidden"
+            aria-label={mobileMenuOpen ? "Close navigation" : "Open navigation"}
+          >
+            {mobileMenuOpen ? <X size={17} /> : <Menu size={17} />}
+          </button>
 
-            <p className="mt-0.5 text-xs text-gray-400">
-              Welcome to your Loyalty Rewards space
-            </p>
-          </div>
-
-          <div className="flex items-center gap-3">
+          <div className="ml-auto flex items-center gap-3">
             {/* Notifications */}
             <div className="relative">
               <button
@@ -481,15 +303,11 @@ export default function CustomerLayout({
                 onClick={toggleNotifications}
                 aria-label={`Notifications${unreadCount ? `, ${unreadCount} unread` : ""}`}
                 aria-expanded={notificationOpen}
-                className={cn(
-                  headerIconActionClass,
-                  (currentPath === "/customer/notifications" || notificationOpen) &&
-                    "bg-purple-100 text-purple-700"
-                )}
+                className={cn(headerIconActionClass, "text-[#35104d]")}
               >
-                <Bell size={19} />
+                <Bell size={17} strokeWidth={2.1} />
                 {unreadCount > 0 && (
-                  <span className="absolute -right-1 -top-1 flex min-h-[17px] min-w-[17px] items-center justify-center rounded-full border-2 border-white bg-pink-500 px-1 text-[9px] font-bold leading-none text-white">
+                  <span className="absolute -right-1 -top-1 flex min-h-[16px] min-w-[16px] items-center justify-center rounded-full border-2 border-white bg-pink-500 px-1 text-[9px] font-bold leading-none text-white">
                     {unreadCount > 99 ? "99+" : unreadCount}
                   </span>
                 )}
@@ -499,7 +317,7 @@ export default function CustomerLayout({
                 <HeaderDropdownPanel
                   closeLabel="Close notifications"
                   onClose={() => setNotificationOpen(false)}
-                  className="w-[min(360px,calc(100vw-24px))] max-lg:fixed max-lg:left-3 max-lg:right-3 max-lg:top-[68px] max-lg:w-auto"
+                  className="w-[min(360px,calc(100vw-24px))] max-lg:fixed max-lg:left-3 max-lg:right-3 max-lg:top-[84px] max-lg:w-auto"
                 >
                   <div className="flex items-center justify-between border-b border-purple-100 px-4 py-3">
                     <div>
@@ -618,7 +436,7 @@ export default function CustomerLayout({
               <HeaderProfileButton
                 initial={(user?.name ?? "U").slice(0, 1).toUpperCase()}
                 name={user?.name ?? "Customer"}
-                detail="Customer"
+                detail={user?.email || user?.mobile || "Customer"}
                 expanded={profileMenuOpen}
                 onClick={() => {
                   setProfileMenuOpen((open) => !open);
@@ -631,19 +449,26 @@ export default function CustomerLayout({
                 <HeaderDropdownPanel
                   closeLabel="Close profile menu"
                   onClose={() => setProfileMenuOpen(false)}
-                  className="z-50 w-52 py-2"
+                  className="w-52"
                 >
+                  <div className="flex items-center gap-2.5 border-b border-slate-100 px-3 py-2.5">
+                    <span className="flex h-7 w-7 shrink-0 items-center justify-center rounded-full bg-gradient-to-br from-pink-100 to-purple-100 text-xs font-bold text-[#75428b]">
+                      {(user?.name ?? "U").slice(0, 1).toUpperCase()}
+                    </span>
+                    <div className="min-w-0">
+                      <p className="truncate text-xs font-semibold text-slate-800">{user?.name}</p>
+                      <p className="truncate text-[10px] text-slate-500">{user?.email || user?.mobile || "Customer"}</p>
+                    </div>
+                  </div>
                   <Link
                     to="/customer/profile"
                     role="menuitem"
                     onClick={() => setProfileMenuOpen(false)}
-                    className="flex items-center gap-3 px-4 py-3 text-sm font-medium text-gray-700 transition hover:bg-purple-50 hover:text-purple-700"
+                    className="flex w-full items-center gap-2.5 px-3 py-2 text-[11px] font-semibold leading-4 text-[#75428b] transition hover:bg-purple-50"
                   >
-                    <UserRound size={17} />
+                    <UserRound size={14} />
                     Profile
                   </Link>
-
-                  <div className="mx-3 border-t border-gray-100" />
 
                   <button
                     type="button"
@@ -653,10 +478,11 @@ export default function CustomerLayout({
                       event.stopPropagation();
                       void handleLogout();
                     }}
-                    className="touch-manipulation flex min-h-11 w-full items-center gap-3 px-4 py-3 text-left text-sm font-semibold text-red-500 transition hover:bg-red-50"
+                    className="flex w-full items-center gap-2.5 px-3 py-2 text-left text-[11px] font-semibold leading-4 text-[#75428b] transition hover:bg-purple-50"
+                    style={{ fontSize: "11px", lineHeight: "16px" }}
                   >
-                    <LogOut size={17} />
-                    Logout
+                    <LogOut size={14} />
+                    <span style={{ fontSize: "11px", lineHeight: "16px" }}>Logout</span>
                   </button>
                 </HeaderDropdownPanel>
               )}

@@ -10,12 +10,13 @@ import {
   ErrorState,
   Field,
   Input,
-  PageHeader,
   Select,
   Skeleton,
   Textarea,
   fieldLabel,
 } from "../../components/ui";
+import { ShopPageHero } from "../../components/ShopPageHero";
+import "./ShopProfile.css";
 
 type OpeningHour = {
   day: string;
@@ -181,25 +182,25 @@ export function ShopProfile() {
   }
 
   return (
-    <div className="mx-auto w-full max-w-[1500px] space-y-5 pb-6 text-[#32113f]">
-      <PageHeader
+    <div className="shop-profile-page mx-auto w-full max-w-[1500px] space-y-5 pb-6 text-[#32113f]">
+      <ShopPageHero
         title="Shop Profile"
-        subtitle="Manage your shop details, contact information and operating hours."
+        description="Manage your shop details, contact information and operating hours."
       />
 
       {/* Shop details */}
-      <Card className="!rounded-[24px] !border !border-[#f0d9f5] !bg-white/95 !p-4 shadow-[0_8px_24px_rgba(117,55,139,0.08)] sm:!p-5">
-        <div className="mb-4 flex items-center gap-3 rounded-2xl border border-[#f1dcf7] bg-gradient-to-r from-[#f9edfc] to-[#fff4f8] p-3">
+      <Card className="!rounded-[5px] !border !border-[#f0d9f5] !bg-white/95 !p-4 shadow-[0_8px_24px_rgba(117,55,139,0.08)] sm:!p-5">
+        <div className="mb-4 flex items-center gap-3 rounded-[5px] border border-[#f1dcf7] bg-gradient-to-r from-[#f9edfc] to-[#fff4f8] p-3">
           {shop.logo ? (
             <img
               src={shop.logo}
               alt="Shop logo"
-              className="h-12 w-12 shrink-0 rounded-xl object-cover shadow-sm ring-2 ring-white"
+              className="h-12 w-12 shrink-0 rounded-[5px] object-cover shadow-sm ring-2 ring-white"
               loading="lazy"
               decoding="async"
             />
           ) : (
-            <span className="flex h-12 w-12 shrink-0 items-center justify-center rounded-xl bg-gradient-to-br from-[#f0d5fa] to-[#fce4f2] text-[#9415ad] shadow-sm">
+            <span className="flex h-12 w-12 shrink-0 items-center justify-center rounded-[5px] bg-gradient-to-br from-[#f0d5fa] to-[#fce4f2] text-[#9415ad] shadow-sm">
               <Store size={25} />
             </span>
           )}
@@ -218,7 +219,7 @@ export function ShopProfile() {
             type="file"
             accept="image/*"
             onChange={(event) => upload(event.target.files?.[0])}
-            className="file:mr-3 file:rounded-lg file:border-0 file:bg-[#f5e5fb] file:px-3 file:py-1.5 file:font-semibold file:text-[#81129d]"
+            className="file:mr-3 file:rounded-[5px] file:border-0 file:bg-[#f5e5fb] file:px-3 file:py-1.5 file:font-semibold file:text-[#81129d]"
           />
         </Field>
         <p className="mt-1.5 text-[11px] font-medium text-[#987da2]">
@@ -236,7 +237,7 @@ export function ShopProfile() {
                     <Select
                       value={value}
                       onChange={(event) => updateField(key, event.target.value)}
-                      className="!h-10 !rounded-xl !border-[#d9b9e5] !bg-[#fffaff] !text-sm focus:!border-[#a51bb7] focus:!ring-[#efd5f5]"
+                      className="!h-10 !rounded-[5px] !border-[#d9b9e5] !bg-[#fffaff] !text-sm focus:!border-[#a51bb7] focus:!ring-[#efd5f5]"
                     >
                       <option value="active">Active</option>
                       <option value="inactive">Inactive</option>
@@ -245,7 +246,7 @@ export function ShopProfile() {
                     <Select
                       value={value}
                       onChange={(event) => updateField(key, event.target.value)}
-                      className="!h-10 !rounded-xl !border-[#d9b9e5] !bg-[#fffaff] !text-sm focus:!border-[#a51bb7] focus:!ring-[#efd5f5]"
+                      className="!h-10 !rounded-[5px] !border-[#d9b9e5] !bg-[#fffaff] !text-sm focus:!border-[#a51bb7] focus:!ring-[#efd5f5]"
                     >
                       {value && <option value={value}>{value}</option>}
                       <option value="Juice">Juice</option>
@@ -259,13 +260,13 @@ export function ShopProfile() {
                       value={value}
                       onChange={(event) => updateField(key, event.target.value)}
                       rows={2}
-                      className="!min-h-[68px] !rounded-xl !border-[#d9b9e5] !bg-[#fffaff] !text-sm focus:!border-[#a51bb7] focus:!ring-[#efd5f5]"
+                      className="!min-h-[68px] !rounded-[5px] !border-[#d9b9e5] !bg-[#fffaff] !text-sm focus:!border-[#a51bb7] focus:!ring-[#efd5f5]"
                     />
                   ) : (
                     <Input
                       value={value}
                       onChange={(event) => updateField(key, event.target.value)}
-                      className="!h-10 !rounded-xl !border-[#d9b9e5] !bg-[#fffaff] !text-sm focus:!border-[#a51bb7] focus:!ring-[#efd5f5]"
+                      className="!h-10 !rounded-[5px] !border-[#d9b9e5] !bg-[#fffaff] !text-sm focus:!border-[#a51bb7] focus:!ring-[#efd5f5]"
                     />
                   )}
                 </Field>
@@ -276,7 +277,7 @@ export function ShopProfile() {
           <div className="flex justify-end pt-1 md:col-span-2">
             <Button
               type="submit"
-              className="h-10 !rounded-full !bg-gradient-to-r !from-[#8500a8] !to-[#d51a9c] !px-6 !text-white shadow-[0_5px_12px_rgba(151,20,171,0.22)] hover:!brightness-105"
+              className="h-10 !rounded-[5px] !bg-gradient-to-r !from-[#8500a8] !to-[#d51a9c] !px-6 !text-white shadow-[0_5px_12px_rgba(151,20,171,0.22)] hover:!brightness-105"
             >
               <Save size={16} />
               Save Profile
@@ -286,10 +287,10 @@ export function ShopProfile() {
       </Card>
 
       {/* Opening hours */}
-      <Card className="!rounded-[24px] !border !border-[#f0d9f5] !bg-white/95 !p-4 shadow-[0_8px_24px_rgba(117,55,139,0.08)] sm:!p-5">
-        <div className="mb-3 flex flex-wrap items-center justify-between gap-3 rounded-2xl bg-gradient-to-r from-[#f8eafb] to-[#fff2f8] px-3 py-2.5">
+      <Card className="!rounded-[5px] !border !border-[#f0d9f5] !bg-white/95 !p-4 shadow-[0_8px_24px_rgba(117,55,139,0.08)] sm:!p-5">
+        <div className="mb-3 flex flex-wrap items-center justify-between gap-3 rounded-[5px] bg-gradient-to-r from-[#f8eafb] to-[#fff2f8] px-3 py-2.5">
           <div className="flex items-center gap-3">
-            <span className="flex h-11 w-11 items-center justify-center rounded-xl bg-gradient-to-br from-[#f0d5fa] to-[#fce4f2] text-[#9415ad]">
+            <span className="flex h-11 w-11 items-center justify-center rounded-[5px] bg-gradient-to-br from-[#f0d5fa] to-[#fce4f2] text-[#9415ad]">
               <Clock3 size={24} />
             </span>
             <div>
@@ -303,7 +304,7 @@ export function ShopProfile() {
             type="button"
             variant="secondary"
             onClick={copyToWeekdays}
-            className="!h-9 !rounded-full !border-[#dfb9eb] !bg-white !px-4 !text-xs !font-bold !text-[#74118f] hover:!bg-[#fbf2fd]"
+            className="!h-9 !rounded-[5px] !border-[#dfb9eb] !bg-white !px-4 !text-xs !font-bold !text-[#74118f] hover:!bg-[#fbf2fd]"
           >
             <Copy size={15} />
             Copy to weekdays
@@ -323,7 +324,7 @@ export function ShopProfile() {
                     checked={!item.closed}
                     onChange={(event) => updateHour(index, { closed: !event.target.checked })}
                     aria-label={`${item.day} open`}
-                    className="h-[18px] w-[18px] rounded accent-[#a000bd]"
+                    className="h-[18px] w-[18px] rounded-[5px] accent-[#a000bd]"
                   />
                   <span className="text-sm font-bold text-[#351542]">{item.day}</span>
                   {item.closed && <span className="text-xs font-medium text-[#a28eaa]">Closed</span>}
@@ -341,7 +342,7 @@ export function ShopProfile() {
                         type="time"
                         value={item.open}
                         onChange={(event) => updateHour(index, { open: event.target.value })}
-                        className="!h-9 !rounded-xl !border-[#d9b9e5] !bg-[#fffaff] !text-sm"
+                        className="!h-9 !rounded-[5px] !border-[#d9b9e5] !bg-[#fffaff] !text-sm"
                       />
                     </label>
                     <label className="grid grid-cols-[48px_minmax(0,1fr)] items-center gap-2">
@@ -350,7 +351,7 @@ export function ShopProfile() {
                         type="time"
                         value={item.close}
                         onChange={(event) => updateHour(index, { close: event.target.value })}
-                        className="!h-9 !rounded-xl !border-[#d9b9e5] !bg-[#fffaff] !text-sm"
+                        className="!h-9 !rounded-[5px] !border-[#d9b9e5] !bg-[#fffaff] !text-sm"
                       />
                     </label>
                   </>
@@ -363,7 +364,7 @@ export function ShopProfile() {
             <Button
               type="submit"
               disabled={savingHours}
-              className="h-10 !rounded-full !bg-gradient-to-r !from-[#8500a8] !to-[#d51a9c] !px-6 !text-white shadow-[0_5px_12px_rgba(151,20,171,0.22)] hover:!brightness-105"
+              className="h-10 !rounded-[5px] !bg-gradient-to-r !from-[#8500a8] !to-[#d51a9c] !px-6 !text-white shadow-[0_5px_12px_rgba(151,20,171,0.22)] hover:!brightness-105"
             >
               <Save size={16} />
               {savingHours ? "Saving..." : "Save Opening Hours"}

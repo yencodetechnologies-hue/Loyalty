@@ -9,8 +9,8 @@ import {
   Card,
   Field,
   Input,
-  PageHeader,
 } from "../../components/ui";
+import { ShopPageHero } from "../../components/ShopPageHero";
 
 import {
   blankOffer,
@@ -53,9 +53,9 @@ export function ShopOfferCreate() {
 
   return (
     <div>
-      <PageHeader
+      <ShopPageHero
         title="Create offer"
-        subtitle="Set up a stamp reward offer for your customers."
+        description="Set up a stamp reward offer for your customers."
       />
 
       <Card>

@@ -16,7 +16,6 @@ import {
   Store,
   Ticket,
   Users,
-  CreditCard,
 } from "lucide-react";
 import { toast } from "sonner";
 
@@ -27,11 +26,12 @@ import {
   ErrorState,
   Field,
   Input,
-  PageHeader,
   Select,
   Skeleton,
 } from "../../components/ui";
-import { ShopSubscription } from "./ShopSubscription";
+import settingsHero from "../../assets/adminsettings.png";
+import { ShopPageHero } from "../../components/ShopPageHero";
+import "./ShopSettings.css";
 
 type SettingsTab =
   | "general"
@@ -39,7 +39,6 @@ type SettingsTab =
   | "notifications"
   | "security"
   | "loyalty"
-  | "subscription"
   | "reports";
 
 type ShopSettingsState = {
@@ -89,7 +88,6 @@ const settingsTabs: {
   { id: "staff", label: "Staff & Permissions", icon: <Users size={19} /> },
   { id: "notifications", label: "Notifications", icon: <Bell size={19} /> },
   { id: "loyalty", label: "Loyalty & QR", icon: <QrCode size={19} /> },
-  { id: "subscription", label: "Subscription Plans", icon: <CreditCard size={19} /> },
 ];
 
 type StaffMember = {
@@ -306,29 +304,32 @@ export function ShopSettings() {
 
   return (
     <div className="mx-auto w-full max-w-[1400px] space-y-5 text-[#392044]">
+      <div className="shop-settings-header-group">
+        <ShopPageHero
+          title="Settings"
+          description="Manage your shop operations, team, notifications and loyalty preferences."
+          image={settingsHero}
+          imageAlt="Settings controls and gear"
+        />
 
-      <PageHeader
-        title="Settings"
-        subtitle="Manage your shop operations, team, notifications and loyalty preferences."
-      />
-
-      {/* SETTINGS TABS */}
-      <div className="flex flex-wrap gap-3">
-        {settingsTabs.map((tab) => (
-          <button
-            key={tab.id}
-            type="button"
-            onClick={() => setActiveTab(tab.id)}
-            className={`flex min-h-[50px] min-w-[180px] flex-1 items-center justify-center gap-2 rounded-xl border px-5 py-3 text-center text-sm font-bold transition sm:flex-none sm:min-w-[220px] ${
-              activeTab === tab.id
-                ? "border-[#9200b8] bg-gradient-to-r from-[#9200b8] to-[#b000c8] text-white shadow-md shadow-purple-200"
-                : "border-[#eaddec] bg-white text-[#493052] hover:border-[#d7b5e1] hover:bg-[#fcf6fd]"
-            }`}
-          >
-            {tab.icon}
-            <span>{tab.label}</span>
-          </button>
-        ))}
+        {/* SETTINGS TABS */}
+        <div className="flex flex-wrap gap-3">
+          {settingsTabs.map((tab) => (
+            <button
+              key={tab.id}
+              type="button"
+              onClick={() => setActiveTab(tab.id)}
+              className={`flex min-h-[50px] min-w-[180px] flex-1 items-center justify-center gap-2 rounded-xl border px-5 py-3 text-center text-sm font-bold transition sm:flex-none sm:min-w-[220px] ${
+                activeTab === tab.id
+                  ? "border-[#9200b8] bg-gradient-to-r from-[#9200b8] to-[#b000c8] text-white shadow-md shadow-purple-200"
+                  : "border-[#eaddec] bg-white text-[#493052] hover:border-[#d7b5e1] hover:bg-[#fcf6fd]"
+              }`}
+            >
+              {tab.icon}
+              <span>{tab.label}</span>
+            </button>
+          ))}
+        </div>
       </div>
 
       {/* GENERAL */}
@@ -825,12 +826,9 @@ export function ShopSettings() {
         </div>
       )}
 
-      {activeTab === "subscription" && <ShopSubscription showHeader={false} />}
-
       {/* SAVE SETTINGS */}
       {activeTab !== "staff" &&
         activeTab !== "security" &&
-        activeTab !== "subscription" &&
         activeTab !== "reports" && (
           <div className="flex flex-col justify-between gap-4 rounded-2xl border border-[#f0e1f3] bg-white p-5 shadow-[0_5px_20px_rgba(120,70,140,0.05)] sm:flex-row sm:items-center">
             <div>

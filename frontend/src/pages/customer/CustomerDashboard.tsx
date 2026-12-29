@@ -4,6 +4,7 @@ import { useQuery } from "@tanstack/react-query";
 import { toast } from "sonner";
 import {
   ArrowRight,
+  Activity,
   CakeSlice,
   Check,
   CheckCircle2,
@@ -12,10 +13,9 @@ import {
   CreditCard,
   Gift,
   GlassWater,
-  LoaderCircle,
   Plus,
-  QrCode,
   Sparkles,
+  Star,
   Store,
   Users,
 } from "lucide-react";
@@ -23,13 +23,16 @@ import CustomerLayout from "../../pages/customer/CustomerLayout";
 import { OfferExpiryCountdown } from "../../components/OfferExpiryCountdown";
 import { CustomerQRScanner } from "./CustomerQRScanner";
 import { api, apiError } from "../../services/api";
-import { PageHeader } from "../../components/ui";
+import customerHero from "../../assets/CustomerLoginLeft.png";
+import { ShopPageHero } from "../../components/ShopPageHero";
+import { ShopPageStats } from "../../components/ShopPageStats";
 
 type ShopSummary = {
   _id?: string;
   name?: string;
   category?: string;
   city?: string;
+  logo?: string;
 };
 
 type DashboardCard = {
@@ -193,99 +196,65 @@ export function CustomerDashboard() {
   const offers = data.activeOffers ?? [];
   const activity = data.recentActivity ?? [];
   const stats = [
-    { label: "Active Loyalty Cards", value: cards.filter((card) => card.status === "active").length, icon: CreditCard, color: "bg-[#f8eafa] text-[#a044b0]" },
-    { label: "Total Stamps Collected", value: data.totalPoints ?? 0, icon: Sparkles, color: "bg-[#fce9f0] text-[#dc6c9a]" },
-    { label: "Available Rewards", value: data.availableRewards ?? 0, icon: Gift, color: "bg-[#f0eaff] text-[#8960c5]" },
-    { label: "Participating Shops", value: data.participatingShops ?? 0, icon: Store, color: "bg-[#fff0e7] text-[#dc9461]" },
+    { label: "Active Loyalty Cards", value: cards.filter((card) => card.status === "active").length, icon: CreditCard, tone: "purple" as const },
+    { label: "Total Stamps Collected", value: data.totalPoints ?? 0, icon: Sparkles, tone: "pink" as const },
+    { label: "Available Rewards", value: data.availableRewards ?? 0, icon: Gift, tone: "purple" as const },
+    { label: "Participating Shops", value: data.participatingShops ?? 0, icon: Store, tone: "orange" as const },
   ];
+  const featuredOffers = offers.slice(0, 3);
 
   return (
     <CustomerLayout>
-      <div className="text-[#32183f]">
-        <PageHeader
-          title={`Hello, ${data.greetingName || "Welcome Back"}!`}
-          subtitle="Keep shopping at your favourite places, collect stamps, and unlock exciting rewards."
-          action={(
-            <Link
-              to="/customer/explore"
-              className="inline-flex items-center gap-2 rounded-[5px] bg-gradient-to-r from-[#c04db5] to-[#9139b2] px-5 py-3 text-sm font-bold text-white shadow-md transition hover:-translate-y-0.5"
-            >
-              Explore Shops <ArrowRight size={17} />
-            </Link>
-          )}
-        />
-
-        <section className="mt-8 grid grid-cols-1 gap-4 sm:grid-cols-2 xl:grid-cols-4">
-          {stats.map((stat) => {
-            const Icon = stat.icon;
-            return (
-              <div key={stat.label} className="rounded-2xl border border-[#f1e1f2] bg-white p-5 shadow-sm">
-                <div className="flex items-center justify-between">
-                  <div>
-                    <p className="text-sm text-[#897b8e]">{stat.label}</p>
-                    <h3 className="mt-2 text-3xl font-bold">{stat.value.toLocaleString("en-IN")}</h3>
-                  </div>
-                  <div className={`flex h-12 w-12 items-center justify-center rounded-2xl ${stat.color}`}>
-                    <Icon size={23} />
-                  </div>
-                </div>
-              </div>
-            );
-          })}
-        </section>
-
-        <section className="mt-10">
-          <div className="mb-5 flex items-center justify-between">
-            <div>
-              <h2 className="text-xl font-bold">My Loyalty Cards</h2>
-              <p className="mt-1 text-sm text-[#897b8e]">Track your progress and unlock rewards.</p>
-            </div>
-            <Link to="/customer/loyalty-cards" className="hidden items-center gap-1 text-sm font-bold text-[#963ca5] sm:flex">
-              View all <ArrowRight size={16} />
-            </Link>
+      <div className="space-y-3 text-[#32104f]">
+        <ShopPageHero title={`Hello, ${data.greetingName || "Welcome Back"}!`} description="Keep shopping at your favourite places, collect stamps, and unlock exciting rewards." image={customerHero} imageAlt="Shopping bag, gift and loyalty card" imageAlignRight />
+        <ShopPageStats label="Customer overview" stats={stats} />
+        <section className="grid gap-4 xl:grid-cols-2">
+          <div className="mb-0 flex items-end justify-between gap-3 xl:col-span-2">
+            <div className="flex items-center gap-3"><CreditCard className="text-[#a317b6]" size={34} strokeWidth={2.6} /><div><h2 className="text-2xl font-extrabold tracking-tight sm:text-[27px]">My Loyalty Cards</h2><p className="text-sm text-[#655574] sm:text-base">Track your progress and unlock rewards.</p></div></div>
+            <Link to="/customer/loyalty-cards" className="inline-flex shrink-0 items-center gap-1 text-sm font-extrabold text-[#8d00a7] sm:text-base">View all <ArrowRight size={20} /></Link>
           </div>
           {cards.length ? (
-            <div className="grid gap-5 xl:grid-cols-3">
-              {cards.slice(0, 3).map((card) => {
+            <div className="grid gap-4">
+              {cards.slice(0, 1).map((card) => {
                 const completed = card.status === "completed" || card.current >= card.required;
                 const percentage = card.required > 0 ? Math.min(100, Math.round((card.current / card.required) * 100)) : 0;
                 const Icon = getShopIcon(card.shopName);
                 const colors = getCardColors(card.shopName);
                 return (
-                  <div key={card.id} className="overflow-hidden rounded-2xl border border-[#f1e1f2] bg-white shadow-sm">
-                    <div className={`relative overflow-hidden bg-gradient-to-r ${colors.gradient} p-5 text-white`}>
-                      <div className="absolute -right-5 top-5 h-24 w-24 rounded-full bg-white/10" />
+                  <div key={card.id} className="overflow-hidden rounded-[18px] border border-[#e8cafa] bg-white shadow-[0_5px_12px_rgba(95,30,118,.08)]">
+                    <div className={`relative min-h-[150px] overflow-hidden bg-gradient-to-r ${colors.gradient} px-7 py-5 text-white`}>
+                      <div className="absolute -bottom-12 right-4 h-28 w-28 rounded-full bg-white/10" />
                       <div className="relative z-10 flex items-center justify-between">
                         <Icon size={30} strokeWidth={1.8} />
                         <span className="rounded-full bg-white/25 px-3 py-1 text-xs font-semibold">
                           {completed ? "Completed" : "Active"}
                         </span>
                       </div>
-                      <h3 className="relative z-10 mt-5 text-lg font-bold">{card.shopName}</h3>
+                      <h3 className="relative z-10 mt-4 text-xl font-extrabold">{card.shopName}</h3>
                       <p className="relative z-10 mt-1 text-sm text-white/90">{card.offerTitle}</p>
                     </div>
-                    <div className="p-5">
+                    <div className="px-7 py-4">
                       <div className="flex items-center justify-between">
                         <span className="text-sm font-semibold">Your Progress</span>
                         <span className="text-base font-bold text-[#963ca5]">{card.current}/{card.required}</span>
                       </div>
-                      <div className="mt-4 flex items-center justify-between gap-1.5">
+                      <div className="mt-3 flex items-center gap-1.5">
                         {Array.from({ length: Math.min(Math.max(0, Math.ceil(card.required)), 12) }).map((_, index) => {
                           const collected = index < card.current;
                           return (
-                            <div key={index} className={`flex h-8 w-8 shrink-0 items-center justify-center rounded-full ${collected ? `${colors.progress} text-white` : "border-2 border-dashed border-[#d9cbdc] text-[#d9cbdc]"}`}>
-                              {collected && <Check size={16} strokeWidth={3} />}
+                            <div key={index} className={`flex h-8 w-8 shrink-0 items-center justify-center rounded-[8px] ${collected ? `${colors.progress} text-white` : "border-2 border-dashed border-[#d9cbdc] text-[#d9cbdc]"}`}>
+                              {collected ? <Check size={16} strokeWidth={3} /> : <Star size={16} />}
                             </div>
                           );
                         })}
                       </div>
-                      <div className="mt-5 flex items-center gap-3">
+                      <div className="mt-2 flex items-center gap-3">
                         <div className="h-2.5 flex-1 overflow-hidden rounded-full bg-[#eee2f0]">
                           <div className={`h-full rounded-full ${colors.progress}`} style={{ width: `${percentage}%` }} />
                         </div>
                         <span className="text-xs font-semibold">{percentage}%</span>
                       </div>
-                      <div className="mt-5 flex items-center justify-between border-t border-[#f0e7f1] pt-4">
+                      <div className="mt-3 flex items-center justify-between border-t border-[#f0e7f1] pt-3">
                         <span className="flex items-center gap-1.5 text-xs text-[#897b8e]"><Clock size={14} /> Expires: {formatDate(card.expiryDate)}</span>
                         {completed && <span className="flex items-center gap-1 text-xs font-bold text-green-600"><CheckCircle2 size={14} /> Reward unlocked</span>}
                       </div>
@@ -295,70 +264,70 @@ export function CustomerDashboard() {
               })}
             </div>
           ) : (
-            <div className="rounded-2xl border border-dashed border-[#e8d5eb] bg-white p-8 text-center text-sm text-[#897b8e]">
+            <div className="rounded-[18px] border border-dashed border-[#e8d5eb] bg-white p-8 text-center text-sm text-[#897b8e]">
               Your loyalty cards will appear here after your first purchase.
             </div>
           )}
+          <div className="relative flex min-h-[260px] items-center overflow-hidden rounded-[18px] border border-[#e8cafa] bg-gradient-to-br from-[#f6e8ff] via-[#fbf2ff] to-[#f1dcff] px-7 py-7">
+            <div className="pointer-events-none absolute bottom-0 right-0 h-20 w-full bg-[#efd7fa]/45" style={{ clipPath: "polygon(0 72%, 20% 42%, 38% 68%, 54% 28%, 72% 59%, 87% 30%, 100% 52%, 100% 100%, 0 100%)" }} />
+            <div className="relative z-10 max-w-[57%]"><h3 className="text-3xl font-extrabold leading-tight tracking-tight sm:text-[34px]">Collect Stamps,<br />Earn Rewards!</h3><p className="mt-3 max-w-sm text-base leading-6 text-[#655574]">Shop at your favourite places, complete your stamps, and redeem exciting rewards.</p><Link to="/customer/explore" className="mt-6 inline-flex items-center gap-3 rounded-[14px] bg-gradient-to-r from-[#a519b3] to-[#85009a] px-6 py-3.5 font-extrabold text-white shadow-md">Explore Offers <ArrowRight size={21} /></Link></div>
+            <div className="absolute right-5 top-1/2 flex h-36 w-40 -translate-y-1/2 rotate-[-5deg] flex-col justify-center rounded-[28px] border-[9px] border-[#c88cff] bg-white/90 p-4 shadow-[0_12px_22px_rgba(133,0,154,.18)] sm:right-8 sm:h-40 sm:w-48"><div className="absolute -right-1 -top-9 h-14 w-8 rotate-12 rounded-full bg-gradient-to-b from-[#ff69b7] to-[#bf20a0] shadow-md" /><div className="flex justify-around text-[#f02aa2]"><Star fill="currentColor" size={25}/><Star className="text-[#dec8f4]" fill="currentColor" size={25}/><Star className="text-[#dec8f4]" fill="currentColor" size={25}/></div><div className="mt-3 h-2 rounded-full bg-[#e8d7f5]" /></div>
+          </div>
         </section>
 
-        <section className="mt-10">
-          <div className="mb-5 flex items-center justify-between">
-            <div>
-              <h2 className="text-xl font-bold">Explore Shops &amp; Offers</h2>
-              <p className="mt-1 text-sm text-[#897b8e]">Discover rewards waiting for you.</p>
-            </div>
-            <Link to="/customer/explore" className="hidden items-center gap-1 text-sm font-bold text-[#963ca5] sm:flex">Explore all <ArrowRight size={16} /></Link>
+        <section>
+          <div className="mb-4 flex items-end justify-between gap-3">
+            <div className="flex items-center gap-3"><Store className="text-[#a317b6]" size={34} strokeWidth={2.6} /><div><h2 className="text-2xl font-extrabold tracking-tight sm:text-[27px]">Explore Shops &amp; Offers</h2><p className="text-sm text-[#655574] sm:text-base">Discover rewards waiting for you.</p></div></div>
+            <Link to="/customer/explore" className="inline-flex shrink-0 items-center gap-1 text-sm font-extrabold text-[#8d00a7] sm:text-base">Explore all <ArrowRight size={20} /></Link>
           </div>
           {offers.length ? (
-            <div className="grid gap-4 md:grid-cols-2 xl:grid-cols-3">
-              {offers.slice(0, 3).map((offer) => {
+            <div className="grid gap-4 lg:grid-cols-3">
+              {featuredOffers.map((offer) => {
                 const shopName = getShopName(offer.shopId);
                 const Icon = getShopIcon(shopName);
+                const shopLogo = typeof offer.shopId === "object" ? offer.shopId.logo : undefined;
+                const expired = offer.status === "expired" || Boolean(offer.expiryDate && new Date(offer.expiryDate).getTime() < Date.now());
                 return (
-                  <div key={offer._id} className="rounded-2xl border border-[#f1e1f2] bg-white p-5 shadow-sm transition hover:-translate-y-1 hover:shadow-md">
-                    <div className="flex items-center gap-4">
-                      <div className="flex h-14 w-14 items-center justify-center rounded-2xl bg-[#f9eafa] text-[#a044b0]"><Icon size={27} strokeWidth={1.8} /></div>
-                      <div className="min-w-0"><h3 className="truncate font-bold">{shopName}</h3><p className="mt-1 text-xs text-[#897b8e]">{typeof offer.shopId === "object" ? offer.shopId.category : ""}</p></div>
+                  <Link key={offer._id} to={`/customer/explore${typeof offer.shopId === "object" && offer.shopId._id ? `?shopId=${encodeURIComponent(offer.shopId._id)}` : ""}`} className="flex min-h-[190px] gap-3 rounded-[18px] border border-[#e8cafa] bg-white p-3 shadow-[0_4px_12px_rgba(95,30,118,.07)] transition hover:-translate-y-0.5 hover:shadow-md">
+                    <div className="flex w-[92px] shrink-0 items-center justify-center overflow-hidden rounded-[14px] bg-gradient-to-br from-[#fbe6f5] to-[#f2e7ff] sm:w-[110px]">{shopLogo ? <img src={shopLogo} alt={`${shopName} logo`} className="h-full w-full object-cover" /> : <Icon size={42} strokeWidth={1.7} className="text-[#b02abd]" />}</div>
+                    <div className="min-w-0 flex-1 py-1">
+                      <div className="flex items-center justify-between gap-2"><h3 className="truncate text-lg font-extrabold">{shopName}</h3><span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-[#faf3fd] text-[#655574]"><ArrowRight size={19}/></span></div>
+                      <p className="text-xs text-[#655574]">{typeof offer.shopId === "object" ? offer.shopId.category : ""}</p>
+                      <div className="mt-2 rounded-[12px] bg-[#fff0fa] px-3 py-2"><p className="text-xs font-extrabold text-[#c00c8e]">{expired ? "EXPIRED OFFER" : "OFFER"}</p><p className="mt-0.5 line-clamp-1 text-sm font-extrabold">{offer.title}</p><p className="mt-0.5 line-clamp-1 text-sm text-[#655574]">{offer.rewardDescription || offer.description}</p></div>
+                      <p className="mt-2 flex flex-wrap items-center gap-1 text-[11px] text-[#655574]"><Clock size={15} />{expired ? "Expired " : "Valid until "}{formatDate(offer.expiryDate)}{offer.expiryDate && !expired && <OfferExpiryCountdown expiryDate={offer.expiryDate} />}</p>
                     </div>
-                    <div className="mt-5 rounded-xl bg-[#fff5fb] p-3">
-                      <p className="text-xs font-semibold text-[#963ca5]">{offer.status === "expired" || (offer.expiryDate && new Date(offer.expiryDate).getTime() < Date.now()) ? "EXPIRED OFFER" : "OFFER"}</p>
-                      <p className="mt-1 text-sm font-bold">{offer.title}</p>
-                      <p className="mt-1 text-xs text-[#897b8e]">{offer.rewardDescription || offer.description}</p>
-                    </div>
-                    <p className="mt-4 flex items-center gap-1.5 text-xs text-[#897b8e]"><Clock size={14} />{offer.status === "expired" || (offer.expiryDate && new Date(offer.expiryDate).getTime() < Date.now()) ? "Expired " : offer.startDate && new Date(offer.startDate).getTime() > Date.now() ? `Starts ${formatDate(offer.startDate)}` : "Valid until "}{offer.status === "expired" || (offer.expiryDate && new Date(offer.expiryDate).getTime() < Date.now()) ? formatDate(offer.expiryDate) : offer.startDate && new Date(offer.startDate).getTime() > Date.now() ? "" : formatDate(offer.expiryDate)}{offer.expiryDate && offer.status !== "expired" && new Date(offer.expiryDate).getTime() >= Date.now() && (!offer.startDate || new Date(offer.startDate).getTime() <= Date.now()) && <OfferExpiryCountdown expiryDate={offer.expiryDate} />}</p>
-                  </div>
+                  </Link>
                 );
               })}
             </div>
           ) : (
-            <div className="rounded-2xl border border-dashed border-[#e8d5eb] bg-white p-8 text-center text-sm text-[#897b8e]">There are no active offers right now.</div>
+            <div className="rounded-[18px] border border-dashed border-[#e8d5eb] bg-white p-8 text-center text-sm text-[#897b8e]">There are no active offers right now.</div>
           )}
         </section>
 
-        <section className="mb-10 mt-10 rounded-2xl border border-[#f1e1f2] bg-white p-6 shadow-sm">
-          <div className="flex items-center justify-between">
-            <h2 className="text-xl font-bold">Recent Activity</h2>
-            <Link to="/customer/history" className="text-sm font-bold text-[#963ca5]">View history</Link>
+        <section className="mb-10 rounded-[18px] border border-[#e8cafa] bg-white px-4 py-4 shadow-[0_5px_12px_rgba(95,30,118,.07)] sm:px-6">
+          <div className="flex items-center justify-between border-b border-[#f2e5f6] pb-3"><div className="flex items-center gap-3"><Activity className="text-[#a317b6]" size={35} strokeWidth={2.5}/><h2 className="text-2xl font-extrabold tracking-tight sm:text-[27px]">Recent Activity</h2></div>
+            <Link to="/customer/history" className="inline-flex items-center gap-1 text-sm font-extrabold text-[#8d00a7] sm:text-base">View history <ArrowRight size={20}/></Link>
           </div>
           {activity.length ? (
-            <div className="mt-5 space-y-5">
-              {activity.slice(0, 8).map((item) => (
-                <div key={item._id} className="flex items-center justify-between gap-3">
+            <div>
+              {activity.slice(0, 5).map((item) => (
+                <div key={item._id} className="flex items-center justify-between gap-3 border-b border-[#f2e5f6] px-1 py-2.5 last:border-0 sm:px-3">
                   <div className="flex min-w-0 items-center gap-3">
-                    <div className="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl bg-[#f9eafa] text-[#963ca5]">
+                    <div className={`flex h-12 w-12 shrink-0 items-center justify-center rounded-[14px] ${item.type === "redemption" ? "bg-[#fbdcf2] text-[#e61f9a]" : "bg-[#f1ddfb] text-[#9d18b4]"}`}>
                       {item.type === "redemption" ? <Gift size={21} /> : item.type === "stamp" ? <CreditCard size={21} /> : <Users size={21} />}
                     </div>
                     <div className="min-w-0">
-                      <p className="text-sm font-bold">{activityTitle(item)}</p>
-                      <p className="mt-1 truncate text-xs text-[#897b8e]">{getShopName(item.shopId)}{typeof item.offerId === "object" && item.offerId?.title ? ` · ${item.offerId.title}` : ""}</p>
+                      <p className="text-base font-extrabold">{activityTitle(item)}</p>
+                      <p className="mt-0.5 truncate text-sm text-[#655574]">{getShopName(item.shopId)}{typeof item.offerId === "object" && item.offerId?.title ? ` · ${item.offerId.title}` : ""}</p>
                     </div>
                   </div>
-                  <span className="whitespace-nowrap text-xs text-[#a99baa]">{formatActivityTime(item.createdAt)}</span>
+                  <span className="whitespace-nowrap text-xs font-semibold text-[#655574] sm:text-sm">{formatActivityTime(item.createdAt)}</span>
                 </div>
               ))}
             </div>
           ) : (
-            <p className="mt-5 rounded-xl bg-[#fff8fd] p-6 text-center text-sm text-[#897b8e]">Your recent loyalty activity will appear here.</p>
+            <p className="mt-4 rounded-xl bg-[#fff8fd] p-6 text-center text-sm text-[#897b8e]">Your recent loyalty activity will appear here.</p>
           )}
         </section>
       </div>

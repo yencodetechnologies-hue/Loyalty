@@ -111,7 +111,7 @@ export function AdminLogin() {
                 </Field>
 
                 <Button
-                  className="w-full !rounded-full !bg-gradient-to-r !from-pink-500 !to-purple-600 !py-3 !font-bold !text-white shadow-[0_8px_20px_rgba(174,64,190,0.25)] hover:!from-pink-600 hover:!to-purple-700"
+                  className="w-full !rounded-[5px] !bg-gradient-to-r !from-pink-500 !to-purple-600 !py-3 !font-bold !text-white shadow-[0_8px_20px_rgba(174,64,190,0.25)] hover:!from-pink-600 hover:!to-purple-700"
                   disabled={loading}
                 >
                   {loading ? "Signing in..." : "Sign in"}

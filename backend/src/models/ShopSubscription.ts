@@ -17,7 +17,7 @@ export interface IShopSubscription {
   amountMonthly: number;
   currency: string;
   entitlements: string[];
-  gateway: "razorpay" | "free";
+  gateway: "razorpay" | "free" | "admin";
   gatewayPlanId?: string;
   gatewaySubscriptionId?: string;
   gatewayPaymentId?: string;
@@ -55,7 +55,7 @@ const schema = new Schema<IShopSubscription>(
     amountMonthly: { type: Number, required: true, min: 0 },
     currency: { type: String, required: true, default: "INR" },
     entitlements: { type: [String], default: [] },
-    gateway: { type: String, enum: ["razorpay", "free"], required: true },
+    gateway: { type: String, enum: ["razorpay", "free", "admin"], required: true },
     gatewayPlanId: { type: String, trim: true },
     gatewaySubscriptionId: { type: String, trim: true, sparse: true, unique: true },
     gatewayPaymentId: { type: String, trim: true },

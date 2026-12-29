@@ -6,6 +6,7 @@ import { Shop } from "./models/Shop";
 import { Offer } from "./models/Offer";
 import { AdminSettings } from "./models/AdminSettings";
 import { SubscriptionPlan } from "./models/SubscriptionPlan";
+import { ensureDefaultSubscriptionPlans } from "./services/subscriptionPlans";
 
 export async function seed() {
   await SubscriptionPlan.deleteMany({
@@ -15,6 +16,8 @@ export async function seed() {
       { name: "Scale", description: "Multi-location operators", priceMonthly: 2499, features: ["Priority support", "Advanced reports"] },
     ],
   });
+
+  await ensureDefaultSubscriptionPlans();
 
   await AdminSettings.updateOne(
     { key: "platform" },

@@ -13,7 +13,9 @@ import {
 import CustomerLayout from "../../pages/customer/CustomerLayout";
 import { api, apiError } from "../../services/api";
 import { SearchField } from "../../components/ui";
-import { PageHeader } from "../../components/ui";
+import { ShopPageHero } from "../../components/ShopPageHero";
+import { ShopPageStats } from "../../components/ShopPageStats";
+import { DataPagination } from "../../components/DataPagination";
 
 type Transaction = {
   _id: string;
@@ -115,6 +117,8 @@ export function TransactionHistory() {
   const [search, setSearch] = useState("");
   const [type, setType] = useState("All");
   const [status, setStatus] = useState("All");
+  const [page, setPage] = useState(1);
+  const [pageSize, setPageSize] = useState(50);
 
   const fetchTransactions = async () => {
     try {
@@ -175,6 +179,13 @@ export function TransactionHistory() {
     });
   }, [transactions, search, type, status]);
 
+  useEffect(() => {
+    setPage(1);
+  }, [search, type, status, pageSize]);
+
+  const pageCount = Math.max(1, Math.ceil(filtered.length / pageSize));
+  const visibleTransactions = filtered.slice((page - 1) * pageSize, page * pageSize);
+
   const stampCount = transactions
     .filter(
       (transaction) =>
@@ -194,75 +205,33 @@ export function TransactionHistory() {
 
   return (
     <CustomerLayout>
-      <div className="min-h-screen bg-[#fff8fd] p-5 sm:p-8">
-        <div className="mx-auto max-w-[1350px]">
-          <PageHeader
-            title="Transaction History"
-            subtitle="Review your loyalty stamps, rewards and shop activity."
-          />
+      <div className="min-h-screen bg-[#fff8fd]">
+        <div className="mx-auto w-full max-w-[1400px]">
+          <ShopPageHero title="Transaction History" description="Review your loyalty stamps, rewards and shop activity." />
 
           {/* STATISTICS */}
-          <div className="mt-7 grid gap-4 sm:grid-cols-3">
-            {[
-              {
-                label: "Total Activities",
-                value: totalActivities,
-                icon: History,
-              },
-              {
-                label: "Stamps Earned",
-                value: stampCount,
-                icon: Gift,
-              },
-              {
-                label: "Rewards Redeemed",
-                value: redeemedCount,
-                icon: Store,
-              },
-            ].map((stat) => {
-              const Icon = stat.icon;
-
-              return (
-                <div
-                  key={stat.label}
-                  className="flex items-center justify-between rounded-2xl border border-[#f1e1f2] bg-white p-5"
-                >
-                  <div>
-                    <p className="text-sm text-[#897b8e]">
-                      {stat.label}
-                    </p>
-
-                    <p className="mt-2 text-3xl font-bold text-[#32183f]">
-                      {loading ? "—" : stat.value}
-                    </p>
-                  </div>
-
-                  <div className="rounded-xl bg-[#f8eafa] p-3 text-[#963ca5]">
-                    <Icon size={23} />
-                  </div>
-                </div>
-              );
-            })}
-          </div>
-
+          <div className="mt-3"><ShopPageStats label="Transaction history" stats={[
+            { label: "Total Activities", value: loading ? "—" : totalActivities, icon: History, tone: "purple" },
+            { label: "Stamps Earned", value: loading ? "—" : stampCount, icon: Gift, tone: "pink" },
+            { label: "Rewards Redeemed", value: loading ? "—" : redeemedCount, icon: Store, tone: "green" },
+          ]} /></div>
           {/* FILTERS */}
-          <div className="mt-8 rounded-2xl border border-[#f1e1f2] bg-white p-5">
-            <div className="grid gap-4 md:grid-cols-3">
+          <div className="mt-3 grid gap-2 md:grid-cols-3">
               <div className="relative">
                 <SearchField
-                  icon={<Search size={18} />}
+                  icon={<Search size={15} />}
                   iconClassName="text-[#a99baa]"
                   value={search}
                   onChange={(e) => setSearch(e.target.value)}
                   placeholder="Search shop or transaction..."
-                  className="w-full rounded-xl border border-[#ead9ed] py-3 pl-11 pr-4 text-sm outline-none focus:border-[#bd75c9]"
+                  className="w-full rounded-[7px] border border-[#ead9ed] py-2 pl-9 pr-3 text-[10px] outline-none focus:border-[#bd75c9]"
                 />
               </div>
 
               <select
                 value={type}
                 onChange={(e) => setType(e.target.value)}
-                className="rounded-xl border border-[#ead9ed] bg-white px-4 py-3 text-sm text-[#65566d] outline-none"
+                className="h-8 rounded-[7px] border border-[#ead9ed] bg-white px-3 text-[10px] text-[#321044] outline-none"
               >
                 <option value="All">All transaction types</option>
                 <option value="Stamp Earned">Stamp Earned</option>
@@ -273,23 +242,20 @@ export function TransactionHistory() {
               <select
                 value={status}
                 onChange={(e) => setStatus(e.target.value)}
-                className="rounded-xl border border-[#ead9ed] bg-white px-4 py-3 text-sm text-[#65566d] outline-none"
+                className="h-8 rounded-[7px] border border-[#ead9ed] bg-white px-3 text-[10px] text-[#321044] outline-none"
               >
                 <option value="All">All statuses</option>
                 <option value="Completed">Completed</option>
                 <option value="Rejected">Rejected</option>
               </select>
-            </div>
           </div>
 
           {/* TRANSACTION LIST */}
-          <div className="mt-6 overflow-hidden rounded-2xl border border-[#f1e1f2] bg-white">
-            <div className="border-b border-[#f1e1f2] p-5">
-              <h2 className="font-bold text-[#32183f]">
-                All Transactions
-              </h2>
+          <div className="mt-3 overflow-hidden rounded-[8px] border border-[#f0d8f4] bg-white shadow-[0_4px_14px_rgba(104,32,128,.06)]">
+            <div className="border-b border-[#f4e7f5] px-3 py-2">
+              <h2 className="text-xs font-extrabold text-[#321044]">All Transactions</h2>
 
-              <p className="mt-1 text-xs text-[#897b8e]">
+              <p className="text-[9px] text-[#897b8e]">
                 {loading
                   ? "Loading activities..."
                   : `${filtered.length} activities found`}
@@ -318,7 +284,7 @@ export function TransactionHistory() {
               </div>
             ) : (
               <div className="divide-y divide-[#f3eaf4]">
-                {filtered.map((transaction) => {
+                {visibleTransactions.map((transaction) => {
                   const details = getTransactionDetails(transaction);
                   const Icon = details.icon;
 
@@ -330,37 +296,37 @@ export function TransactionHistory() {
                   return (
                     <div
                       key={transaction._id}
-                      className="flex flex-col gap-4 p-5 transition hover:bg-[#fffaff] sm:flex-row sm:items-center sm:justify-between"
+                      className="flex flex-col gap-2 px-3 py-2 transition hover:bg-[#fffaff] sm:flex-row sm:items-center sm:justify-between"
                     >
-                      <div className="flex items-center gap-4">
-                        <div className="flex h-12 w-12 shrink-0 items-center justify-center rounded-xl bg-[#f9eafa] text-[#963ca5]">
-                          <Icon size={23} strokeWidth={1.8} />
+                      <div className="flex min-w-0 items-center gap-3">
+                        <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-[8px] bg-[#f9eafa] text-[#963ca5]">
+                          <Icon size={18} strokeWidth={1.8} />
                         </div>
 
                         <div>
-                          <h3 className="text-sm font-bold text-[#32183f]">
+                          <h3 className="text-[11px] font-extrabold text-[#321044]">
                             {details.description}
                           </h3>
 
-                          <p className="mt-1 text-xs text-[#897b8e]">
+                          <p className="text-[9px] text-[#655574]">
                             {getShopName(transaction.shopId)} ·{" "}
                             {transaction.transactionId}
                           </p>
 
-                          <p className="mt-1 text-xs text-[#a99baa]">
+                          <p className="text-[9px] text-[#897b8e]">
                             {formatDate(transaction.createdAt)} at{" "}
                             {formatTime(transaction.createdAt)}
                           </p>
                         </div>
                       </div>
 
-                      <div className="flex items-center gap-3 sm:justify-end">
-                        <span className="rounded-full bg-[#f8eafa] px-3 py-1.5 text-xs font-semibold text-[#8735a5]">
+                      <div className="flex items-center gap-2 sm:justify-end">
+                        <span className="rounded-[6px] bg-[#f8eafa] px-2 py-1 text-[9px] font-bold text-[#8735a5]">
                           {details.label}
                         </span>
 
                         <span
-                          className={`rounded-full px-3 py-1.5 text-xs font-bold ${
+                          className={`rounded-[6px] px-2 py-1 text-[9px] font-bold ${
                             displayStatus === "Completed"
                               ? "bg-green-50 text-green-700"
                               : "bg-red-50 text-red-700"
@@ -381,6 +347,7 @@ export function TransactionHistory() {
               </div>
             )}
           </div>
+          {!loading && !error && <div className="mt-2"><DataPagination page={page} pageCount={pageCount} pageSize={pageSize} itemLabel="Activities" onPageChange={setPage} onPageSizeChange={setPageSize} /></div>}
         </div>
       </div>
     </CustomerLayout>

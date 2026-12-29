@@ -1,17 +1,23 @@
 import { useState } from "react";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
-import { BadgeCheck, CreditCard, Loader2, ShieldCheck } from "lucide-react";
+import { CheckCircle2, CreditCard, Crown, Gift, History, Layers3, Loader2, RefreshCw } from "lucide-react";
 import { toast } from "sonner";
 import { api, apiError } from "../../services/api";
-import { EmptyState, ErrorState, PageHeader, Skeleton } from "../../components/ui";
+import { ErrorState, Skeleton } from "../../components/ui";
 import { DataTable } from "../../components/DataTable";
 import { useAuth } from "../../context/AuthContext";
+import { ShopPageHero } from "../../components/ShopPageHero";
+import subscriptionHero from "../../assets/adminsettings.png";
+import billingEmpty from "../../assets/adminreports.png";
+import subscriptionPlanGift from "../../assets/adminrewards.png";
+import "./ShopSubscription.css";
 
 type Plan = {
   _id: string;
   name: string;
   description: string;
   priceMonthly: number;
+  trialDays: number;
   currency: string;
   features: string[];
   entitlements: string[];
@@ -23,7 +29,7 @@ type CurrentSubscription = {
   amountMonthly: number;
   currency: string;
   status: string;
-  gateway: "razorpay" | "free";
+  gateway: "razorpay" | "free" | "admin";
   currentPeriodEnd?: string;
   cancelAtCycleEnd: boolean;
 };
@@ -36,6 +42,12 @@ type SubscriptionHistoryItem = {
   status: string;
   createdAt: string;
   charges: Array<{ paymentId: string; amount: number; currency: string; status: string; paidAt: string }>;
+};
+
+const entitlementLabels: Record<string, string> = {
+  staff_management: "Staff management",
+  report_exports: "Report exports",
+  offer_images: "Offer images",
 };
 
 type RazorpayCheckoutOptions = {
@@ -177,7 +189,7 @@ export function ShopSubscription({ showHeader = true }: { showHeader?: boolean }
 
   const current = query.data.current;
   const hasCurrent = Boolean(current && ["created", "authenticated", "active", "past_due"].includes(current.status));
-  const blocksPlanChange = hasCurrent && current?.gateway !== "free" && current?.status !== "created";
+  const blocksPlanChange = hasCurrent && current?.gateway === "razorpay" && current?.status !== "created";
   const billingRows = query.data.history.flatMap((item) => item.charges.length
     ? item.charges.map((charge) => [
         new Date(charge.paidAt).toLocaleDateString("en-IN"),
@@ -194,62 +206,70 @@ export function ShopSubscription({ showHeader = true }: { showHeader?: boolean }
         "—",
       ]]
   );
+  const featuredPlan = query.data.plans.reduce<Plan | null>((best, plan) => !best || plan.priceMonthly > best.priceMonthly ? plan : best, null);
+  const formatMoney = (amount: number, currency = "INR") => new Intl.NumberFormat("en-IN", {
+    style: "currency",
+    currency,
+    maximumFractionDigits: 0,
+  }).format(amount);
+  const nextBilling = current?.currentPeriodEnd
+    ? new Date(current.currentPeriodEnd).toLocaleDateString("en-IN", { day: "2-digit", month: "short", year: "numeric" })
+    : "–";
 
   return (
-    <div className="space-y-5">
-      {showHeader && <PageHeader title="Subscription" subtitle="Choose a plan and manage your shop’s recurring billing." />}
+    <div className="shop-subscription-page">
+      {showHeader && <ShopPageHero title="Subscription" description="Choose a plan and manage your shop’s recurring billing." image={subscriptionHero} imageAlt="Subscription calendar and crown" />}
 
-      {hasCurrent && current && (
-        <section className="rounded-2xl border border-purple-200 bg-white p-5 shadow-sm">
-          <div className="flex flex-wrap items-start justify-between gap-4">
-            <div className="flex items-start gap-3">
-              <span className="flex h-10 w-10 items-center justify-center rounded-xl bg-purple-100 text-purple-700"><BadgeCheck size={21} /></span>
-              <div>
-                <h2 className="font-bold text-[#351044]">Current plan: {current.planName}</h2>
-                <p className="mt-1 text-sm text-slate-600">₹{current.amountMonthly.toLocaleString("en-IN")}/month · {current.status.replaceAll("_", " ")}</p>
-                {current.currentPeriodEnd && <p className="mt-1 text-xs text-slate-500">Current period ends {new Date(current.currentPeriodEnd).toLocaleDateString("en-IN")}</p>}
-                {current.cancelAtCycleEnd && <p className="mt-1 text-xs font-semibold text-amber-700">Renewal is cancelled for the next cycle.</p>}
-              </div>
-            </div>
-            {canManage && !current.cancelAtCycleEnd && current.amountMonthly > 0 && (
-              <button type="button" onClick={() => void cancelPlan()} disabled={cancelling} className="min-h-10 rounded-lg border border-rose-200 px-4 text-sm font-semibold text-rose-700 hover:bg-rose-50 disabled:opacity-60">
-                {cancelling ? "Cancelling…" : "Cancel renewal"}
-              </button>
-            )}
-          </div>
-        </section>
-      )}
+      <section className="subscription-summary" aria-label="Subscription summary">
+        <article className="subscription-summary-card summary-current">
+          <span className="subscription-summary-icon"><CreditCard size={17} /></span>
+          <span><small>Current Plan</small><strong>{hasCurrent && current ? current.planName : "No active plan"}</strong></span>
+          {hasCurrent && current?.cancelAtCycleEnd && <i className="summary-cancelled">Ending</i>}
+        </article>
+        <article className="subscription-summary-card summary-cost">
+          <span className="subscription-summary-icon"><Gift size={17} /></span>
+          <span><small>Plan Cost</small><strong>{hasCurrent && current ? <>{formatMoney(current.amountMonthly, current.currency)}<em> / month</em></> : "–"}</strong></span>
+        </article>
+        <article className="subscription-summary-card summary-next">
+          <span className="subscription-summary-icon"><RefreshCw size={17} /></span>
+          <span><small>Next Billing</small><strong>{hasCurrent ? nextBilling : "–"}</strong></span>
+        </article>
+      </section>
 
-      <section>
-        <div className="mb-3 flex items-center gap-2 text-[#351044]"><CreditCard size={19} /><h2 className="text-lg font-extrabold">Available plans</h2></div>
-        {!canManage && <p className="mb-3 text-sm text-slate-600">Only the shop owner can change the billing plan.</p>}
-        {query.data.plans.length ? (
-          <div className="grid gap-4 md:grid-cols-2 xl:grid-cols-3">
+      <div className="subscription-panels">
+        <section className="subscription-panel available-plans-panel">
+          <h2><Layers3 size={17} />Available Plans</h2>
+          {!canManage && <p className="subscription-owner-note">Only the shop owner can change the billing plan.</p>}
+          {query.data.plans.length ? <div className="subscription-plan-list">
             {query.data.plans.map((plan) => {
               const isCurrent = current?.planName === plan.name;
-              return (
-                <article key={plan._id} className={`flex min-h-56 flex-col rounded-2xl border bg-white p-5 shadow-sm ${isCurrent ? "border-purple-400 ring-2 ring-purple-100" : "border-purple-100"}`}>
-                  <div>
-                    <h3 className="text-lg font-extrabold text-[#351044]">{plan.name}</h3>
-                    <p className="mt-1 text-sm text-slate-600">{plan.description}</p>
-                    <p className="mt-4 text-2xl font-extrabold text-purple-800">₹{plan.priceMonthly.toLocaleString("en-IN")}<span className="ml-1 text-sm font-semibold text-slate-500">/month</span></p>
+              const trialUsed = plan.trialDays > 0 && query.data.history.some((item) => item.planName === plan.name);
+              const recommended = featuredPlan?._id === plan._id;
+              return <article key={plan._id} className={`subscription-plan-card${isCurrent ? " is-current" : ""}`}>
+                <img className="subscription-plan-gift" src={subscriptionPlanGift} alt="" />
+                <div className="subscription-plan-top">
+                  <span className="subscription-plan-medal"><Crown size={22} fill="currentColor" /></span>
+                  <div className="subscription-plan-details">
+                    <div className="subscription-plan-name-row"><h3>{plan.name}</h3>{recommended && <span className="subscription-recommended"><Crown size={10} fill="currentColor" />Recommended</span>}</div>
+                    <p>{plan.description || "Membership"}</p>
+                    <strong className="subscription-plan-price">{plan.trialDays > 0 ? plan.trialDays + "-day free trial" : <>{formatMoney(plan.priceMonthly, plan.currency)}<small> / month</small></>}</strong>
                   </div>
-                  {plan.features.length > 0 && <ul className="mt-4 space-y-2 text-sm text-slate-700">{plan.features.map((feature) => <li key={feature} className="flex items-start gap-2"><ShieldCheck size={16} className="mt-0.5 shrink-0 text-emerald-600" />{feature}</li>)}</ul>}
-                  {plan.entitlements?.length > 0 && <p className="mt-3 text-xs font-semibold text-purple-700">Includes: {plan.entitlements.map((id) => ({ staff_management: "Staff management", report_exports: "Report exports", offer_images: "Offer images" }[id] ?? id)).join(" · ")}</p>}
-                  <button type="button" onClick={() => void choosePlan(plan)} disabled={!canManage || busyPlanId !== "" || blocksPlanChange} className="mt-auto flex min-h-11 items-center justify-center gap-2 rounded-lg bg-gradient-to-r from-fuchsia-700 to-purple-800 px-4 py-2 text-sm font-bold text-white hover:brightness-105 disabled:cursor-not-allowed disabled:opacity-50">
-                    {busyPlanId === plan._id ? <><Loader2 size={16} className="animate-spin" /> Starting checkout…</> : isCurrent && current?.status === "created" ? "Retry checkout" : isCurrent ? "Current plan" : plan.priceMonthly === 0 ? "Choose free plan" : "Subscribe"}
-                  </button>
-                </article>
-              );
+                </div>
+                  {(plan.features.length > 0 || plan.entitlements?.length > 0) && <ul className="subscription-features">{(plan.features.length ? plan.features : plan.entitlements.map((feature) => entitlementLabels[feature] ?? feature)).slice(0, 4).map((feature) => <li key={feature}><CheckCircle2 size={12} fill="currentColor" />{feature}</li>)}</ul>}
+                <button type="button" onClick={() => void choosePlan(plan)} disabled={!canManage || busyPlanId !== "" || blocksPlanChange || isCurrent || trialUsed} className="subscription-plan-action">
+                  {busyPlanId === plan._id ? <><Loader2 size={14} className="animate-spin" />Starting checkout…</> : isCurrent && current?.status === "created" ? "Retry checkout" : isCurrent ? "Current plan" : trialUsed ? "Trial used" : plan.trialDays > 0 ? "Start free trial" : plan.priceMonthly === 0 ? "Choose free plan" : <><Crown size={14} fill="currentColor" />Subscribe</>}
+                </button>
+              </article>;
             })}
-          </div>
-        ) : <EmptyState title="No plans available" body="The platform administrator has not published a subscription plan yet." />}
-      </section>
+          </div> : <div className="subscription-empty-plans">The platform administrator has not published a subscription plan yet.</div>}
+        </section>
 
-      <section>
-        <h2 className="mb-3 text-lg font-extrabold text-[#351044]">Billing history</h2>
-        {billingRows.length ? <DataTable columns={["Date", "Plan", "Amount", "Status", "Payment reference"]} rows={billingRows} /> : <EmptyState title="No billing history" body="Payments and subscription changes will appear here." />}
-      </section>
+        <section className="subscription-panel billing-history-panel">
+          <h2><History size={17} />Billing History</h2>
+          {canManage && hasCurrent && current && !current.cancelAtCycleEnd && current.amountMonthly > 0 && <button type="button" onClick={() => void cancelPlan()} disabled={cancelling} className="subscription-cancel-action">{cancelling ? "Cancelling…" : "Cancel renewal"}</button>}
+          {billingRows.length ? <div className="subscription-billing-table"><DataTable columns={["Date", "Plan", "Amount", "Status", "Payment reference"]} rows={billingRows} /></div> : <div className="subscription-history-empty"><img src={billingEmpty} alt="" /><h3>No billing history</h3><p>Payments and subscription changes will appear here.</p></div>}
+        </section>
+      </div>
     </div>
   );
 }

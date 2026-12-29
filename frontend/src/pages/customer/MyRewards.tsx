@@ -16,7 +16,9 @@ import {
   Store,
 } from "lucide-react";
 import CustomerLayout from "../../pages/customer/CustomerLayout";
-import { PageHeader } from "../../components/ui";
+import { ShopPageHero } from "../../components/ShopPageHero";
+import { ShopPageStats } from "../../components/ShopPageStats";
+import rewardsHero from "../../assets/adminrewards.png";
 import { api, apiError } from "../../services/api";
 
 type PopulatedShop = {
@@ -183,55 +185,29 @@ export function MyRewards() {
 
   return (
     <CustomerLayout>
-      <div className="min-h-screen bg-[#fff8fd] p-5 sm:p-8">
-        <div className="mx-auto max-w-[1300px]">
-          <PageHeader
-            title="My Rewards"
-            subtitle="Your unlocked rewards, ready to enjoy."
-          />
+      <div className="min-h-screen bg-[#fff8fd]">
+        <div className="mx-auto w-full max-w-[1400px]">
+          <ShopPageHero title="My Rewards" description="Your unlocked rewards, ready to enjoy." image={rewardsHero} imageAlt="Gift and loyalty rewards" />
 
           {/* STATISTICS */}
-          <div className="mt-7 grid gap-4 sm:grid-cols-3">
-            {stats.map((stat) => {
-              const Icon = stat.icon;
-
-              return (
-                <div
-                  key={stat.label}
-                  className="flex items-center justify-between rounded-2xl border border-[#f1e1f2] bg-white p-5"
-                >
-                  <div>
-                    <p className="text-sm text-[#897b8e]">
-                      {stat.label}
-                    </p>
-
-                    <p className="mt-2 text-3xl font-bold text-[#32183f]">
-                      {loading ? "—" : stat.value}
-                    </p>
-                  </div>
-
-                  <div className="rounded-xl bg-[#f8eafa] p-3 text-[#963ca5]">
-                    <Icon size={23} />
-                  </div>
-                </div>
-              );
-            })}
-          </div>
-
+          <div className="mt-3"><ShopPageStats label="My rewards" stats={stats.map((stat, index) => ({ ...stat, value: loading ? "..." : stat.value, tone: index === 1 ? "pink" as const : index === 2 ? "green" as const : "purple" as const }))} /></div>
           {/* FILTERS */}
-          <div className="mt-8 flex flex-wrap gap-2">
+          <div className="mt-2.5 flex flex-wrap gap-2">
             {(
               ["All", "Available", "Redeemed", "Expired"] as RewardFilter[]
             ).map((item) => (
               <button
                 key={item}
                 onClick={() => setFilter(item)}
-                className={`rounded-full px-5 py-2.5 text-sm font-semibold transition ${
+                className={`inline-flex min-h-8 items-center gap-1.5 rounded-[7px] border px-3 py-1.5 text-[11px] font-semibold transition ${
                   filter === item
-                    ? "bg-gradient-to-r from-[#c04db5] to-[#9139b2] text-white"
-                    : "border border-[#ead9ed] bg-white text-[#78677f] hover:border-[#bd75c9]"
+                    ? "border-[#a519b3] bg-gradient-to-r from-[#a519b3] to-[#85009a] text-white"
+                    : "border-[#ead9ed] bg-white text-[#78677f] hover:border-[#bd75c9]"
                 }`}
               >
+                {item === "Available" && <Ticket size={13} />}
+                {item === "Redeemed" && <CheckCircle2 size={13} />}
+                {item === "Expired" && <Clock size={13} />}
                 {item}
               </button>
             ))}
@@ -266,75 +242,33 @@ export function MyRewards() {
           {/* REWARD CARDS */}
           {!loading && !error && (
             <>
-              <div className="mt-6 grid gap-5 md:grid-cols-2 xl:grid-cols-3">
+              <div className="mt-3 grid gap-3 sm:grid-cols-2 xl:grid-cols-3">
                 {filtered.map((reward) => {
                   const status = getRewardStatus(reward);
                   const Icon = getRewardIcon(reward.title);
 
                   return (
-                    <div
-                      key={reward._id}
-                      className="rounded-2xl border border-[#f1e1f2] bg-white p-5 shadow-sm transition hover:-translate-y-1 hover:shadow-md"
-                    >
-                      <div className="flex items-start justify-between">
-                        <div className="flex h-14 w-14 items-center justify-center rounded-2xl bg-[#f9eafa] text-[#963ca5]">
-                          <Icon size={30} strokeWidth={1.8} />
-                        </div>
-
-                        <span
-                          className={`rounded-full px-3 py-1 text-xs font-bold ${
-                            status === "Available"
-                              ? "bg-green-50 text-green-700"
-                              : status === "Redeemed"
-                                ? "bg-purple-50 text-purple-700"
-                                : "bg-gray-100 text-gray-500"
-                          }`}
-                        >
-                          {status}
-                        </span>
+                    <div key={reward._id} className="overflow-hidden rounded-[10px] border border-[#f0d8f4] bg-white shadow-[0_3px_10px_rgba(120,70,140,.07)] transition hover:-translate-y-0.5 hover:shadow-md">
+                      <div className="relative flex min-h-[94px] items-start gap-2 overflow-hidden bg-gradient-to-r from-[#fbe9fb] via-[#fff2fa] to-[#f5e2ff] px-3 py-3">
+                        <div className="relative z-[1] flex h-9 w-9 shrink-0 items-center justify-center rounded-[10px] bg-[#fbdcf2] text-[#e5239e]"><Icon size={21} strokeWidth={2} /></div>
+                        <div className="relative z-[1] min-w-0 pt-0.5"><h2 className="truncate text-sm font-extrabold text-[#321044]">{reward.title}</h2><p className="text-[10px] font-semibold text-[#654d78]">{getShopName(reward.shopId)}</p>{getOfferName(reward.offerId) && <p className="truncate text-[10px] text-[#654d78]">{getOfferName(reward.offerId)}</p>}{reward.quantity && reward.quantity > 1 && <p className="text-[9px] font-semibold text-[#8735a5]">Quantity: {reward.quantity}</p>}</div>
+                        <span className={`relative z-[1] ml-auto inline-flex shrink-0 items-center gap-1 rounded-full px-2 py-1 text-[9px] font-extrabold ${status === "Available" ? "bg-white text-[#228a4d]" : status === "Redeemed" ? "bg-[#efd8fb] text-[#8030a0]" : "bg-white text-[#77717b]"}`}><span className={`h-1.5 w-1.5 rounded-full ${status === "Available" ? "bg-[#31be67]" : status === "Redeemed" ? "bg-[#a342c1]" : "bg-[#999]"}`} />{status}</span>
+                        <Gift className="absolute bottom-0 right-3 text-[#df66ae]/60" size={56} strokeWidth={1.6} />
                       </div>
 
-                      <h2 className="mt-5 text-lg font-bold text-[#32183f]">
-                        {reward.title}
-                      </h2>
-
-                      <p className="mt-1 text-sm text-[#897b8e]">
-                        {getShopName(reward.shopId)}
-                      </p>
-
-                      {getOfferName(reward.offerId) && (
-                        <p className="mt-1 text-xs text-[#a99baa]">
-                          {getOfferName(reward.offerId)}
-                        </p>
-                      )}
-
-                      {reward.quantity && reward.quantity > 1 && (
-                        <p className="mt-2 text-xs font-semibold text-[#8735a5]">
-                          Quantity: {reward.quantity}
-                        </p>
-                      )}
-
-                      <div className="mt-4 flex items-center gap-2 text-xs text-[#897b8e]">
-                        <Clock size={15} />
-                        {status === "Redeemed"
-                          ? `Redeemed on ${formatDate(reward.redeemedAt)}`
-                          : `Valid until ${formatDate(reward.expiresAt)}`}
-                      </div>
-
-                      <div className="mt-4 border-t border-[#f1e1f2] pt-4">
+                      <div className="px-3 py-2">
+                        <div className="flex items-center gap-1.5 border-b border-[#f3e8f5] pb-2 text-[10px] text-[#655574]"><Clock size={12} />{status === "Redeemed" ? `Redeemed on ${formatDate(reward.redeemedAt)}` : `Valid until ${formatDate(reward.expiresAt)}`}</div>
+                        {status === "Available" && reward.description && <p className="mt-1.5 line-clamp-1 text-[10px] text-[#897b8e]">{reward.description}</p>}
                         {status === "Available" ? (
                           <button
                             onClick={() => setSelectedReward(reward)}
-                            className="flex w-full items-center justify-center gap-2 rounded-full bg-gradient-to-r from-[#c04db5] to-[#9139b2] py-3 text-sm font-bold text-white transition hover:opacity-90"
+                            className="mt-1.5 flex w-full items-center justify-center gap-2 rounded-[7px] bg-gradient-to-r from-[#a519b3] to-[#85009a] py-1.5 text-[11px] font-bold text-white transition hover:opacity-90"
                           >
-                            <QrCode size={17} />
-                            How to Redeem
+                            <QrCode size={14} />How to Redeem
                           </button>
                         ) : (
-                          <p className="text-center text-sm font-semibold text-[#897b8e]">
-                            {status === "Redeemed"
-                              ? "Already redeemed"
-                              : "This reward has expired"}
+                          <p className="mt-1.5 flex items-center justify-center gap-1 rounded-[7px] bg-[#f1e9f8] py-1.5 text-[10px] font-bold text-[#79628b]">
+                            <CheckCircle2 size={12} />{status === "Redeemed" ? "Already redeemed" : "This reward has expired"}
                           </p>
                         )}
                       </div>

@@ -14,7 +14,8 @@ import {
 } from "lucide-react";
 import CustomerLayout from "../../pages/customer/CustomerLayout";
 import { api } from "../../services/api";
-import { PageHeader } from "../../components/ui";
+import { ShopPageHero } from "../../components/ShopPageHero";
+import profileHero from "../../assets/CustomerLoginLeft.png";
 
 interface ProfileData {
   name: string;
@@ -148,13 +149,10 @@ export function CustomerProfile() {
 
   return (
     <CustomerLayout>
-      <div className="min-h-screen bg-[#fcf8ff] p-4 sm:p-6 lg:p-8">
-        <div className="mx-auto max-w-5xl">
+      <div className="min-h-screen bg-[#fcf8ff]">
+        <div className="mx-auto w-full max-w-[1400px]">
 
-          <PageHeader
-            title="My Profile"
-            subtitle="Manage your personal information and account details."
-          />
+          <ShopPageHero title="My Profile" description="Manage your personal information and account details." image={profileHero} imageAlt="Shopping bag and loyalty rewards" />
 
           {/* Profile banner */}
           <div className="relative mb-6 overflow-hidden rounded-3xl bg-gradient-to-r from-[#e9c5f2] via-[#f6d9ef] to-[#e5d7ff] p-6 sm:p-8">

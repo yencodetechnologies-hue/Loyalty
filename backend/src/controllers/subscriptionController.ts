@@ -3,6 +3,7 @@ import { SubscriptionPlan } from "../models/SubscriptionPlan";
 import { ShopSubscription, ShopSubscriptionStatus } from "../models/ShopSubscription";
 import { Shop } from "../models/Shop";
 import { User } from "../models/User";
+import { ensureDefaultSubscriptionPlans } from "../services/subscriptionPlans";
 import { badRequest, conflict, notFound } from "../utils/errors";
 import {
   cancelRazorpaySubscription,
@@ -22,6 +23,18 @@ function identity(req: Request) {
 
 const activeStatuses: ShopSubscriptionStatus[] = ["created", "authenticated", "active", "past_due"];
 
+async function expireEndedManualSubscriptions(shopId: string) {
+  await ShopSubscription.updateMany(
+    {
+      shopId,
+      status: "active",
+      gateway: { $in: ["free", "admin"] },
+      currentPeriodEnd: { $lte: new Date() },
+    },
+    { $set: { status: "expired" } },
+  );
+}
+
 function statusFromGateway(status: string): ShopSubscriptionStatus {
   if (["active", "authenticated", "created", "pending", "halted", "cancelled", "completed", "expired"].includes(status)) {
     if (status === "pending" || status === "halted") return "past_due";
@@ -32,6 +45,8 @@ function statusFromGateway(status: string): ShopSubscriptionStatus {
 
 export async function getShopSubscription(req: Request, res: Response) {
   const { shopId } = identity(req);
+  await ensureDefaultSubscriptionPlans();
+  await expireEndedManualSubscriptions(shopId);
   const [plans, current, history] = await Promise.all([
     SubscriptionPlan.find({ active: true }).sort({ priceMonthly: 1 }),
     ShopSubscription.findOne({ shopId, status: { $in: activeStatuses } })
@@ -44,6 +59,7 @@ export async function getShopSubscription(req: Request, res: Response) {
 
 export async function createCheckout(req: Request, res: Response) {
   const { shopId, ownerId } = identity(req);
+  await expireEndedManualSubscriptions(shopId);
   const [plan, shop, owner, current] = await Promise.all([
     SubscriptionPlan.findOne({ _id: req.body.planId, active: true }),
     Shop.findById(shopId),
@@ -52,6 +68,9 @@ export async function createCheckout(req: Request, res: Response) {
   ]);
   if (!plan) throw notFound("This plan is unavailable");
   if (!shop || !owner) throw notFound("Shop account not found");
+  if (plan.trialDays > 0 && await ShopSubscription.exists({ shopId, planId: plan._id })) {
+    throw conflict("This shop has already used this free trial.");
+  }
   if (current?.gateway === "razorpay" && current.status === "created" && current.gatewaySubscriptionId) {
     await cancelRazorpaySubscription(current.gatewaySubscriptionId, false);
     current.status = "cancelled";
@@ -59,7 +78,7 @@ export async function createCheckout(req: Request, res: Response) {
   } else if (current?.gateway === "razorpay") {
     throw conflict("Cancel your current subscription and wait for its billing period to end before choosing another plan.");
   }
-  if (current?.gateway === "free") {
+  if (current && current.gateway !== "razorpay") {
     current.status = "cancelled";
     await current.save();
   }
@@ -76,6 +95,9 @@ export async function createCheckout(req: Request, res: Response) {
       gateway: "free",
       status: "active",
       currentPeriodStart: new Date(),
+      ...(plan.trialDays > 0
+        ? { currentPeriodEnd: new Date(Date.now() + plan.trialDays * 24 * 60 * 60 * 1000) }
+        : {}),
       cancelAtCycleEnd: false,
     });
     return res.status(201).json({ success: true, data: { free: true, current: subscription } });
@@ -152,6 +174,7 @@ export async function verifyCheckout(req: Request, res: Response) {
 
 export async function cancelSubscription(req: Request, res: Response) {
   const { shopId } = identity(req);
+  await expireEndedManualSubscriptions(shopId);
   const current = await ShopSubscription.findOne({ shopId, status: { $in: activeStatuses } }).sort({ createdAt: -1 });
   if (!current) throw notFound("There is no active subscription to cancel");
 

@@ -42,6 +42,7 @@ import { AdminTransactions } from "./pages/admin/AdminTransactions";
 import { AdminRewards } from "./pages/admin/AdminRewards";
 import { AdminReports } from "./pages/admin/AdminReports";
 import { AdminSettings } from "./pages/admin/AdminSettings";
+import { AdminSubscriptions } from "./pages/admin/AdminSubscriptions";
 import { AdminProfile } from "./pages/admin/AdminProfile";
 
 // SHOP OWNER PAGES
@@ -66,6 +67,7 @@ const adminItems = [
   { to: "/admin/transactions", label: "Transactions" },
   { to: "/admin/rewards", label: "Rewards" },
   { to: "/admin/reports", label: "Reports" },
+  { to: "/admin/subscription", label: "Subscription" },
   { to: "/admin/settings", label: "Settings" },
 ];
 
@@ -226,6 +228,11 @@ export function App() {
           <Route
             path="/admin/settings"
             element={<AdminSettings />}
+          />
+
+          <Route
+            path="/admin/subscription"
+            element={<AdminSubscriptions />}
           />
 
           <Route

@@ -1,221 +1,90 @@
-import { useState } from "react";
+import { useMemo, useState } from "react";
 import { Link } from "react-router-dom";
-import { api } from "../../services/api";
 import { useQuery } from "@tanstack/react-query";
-import { PageHeader, SearchField } from "../../components/ui";
+import { Activity, CalendarClock, CirclePlay, Clock3, Eye, Filter, Gift, Layers3, Plus, Tag, UsersRound } from "lucide-react";
 
-type ShopOffer = {
-  _id: string;
-  title: string;
-  rewardType: string;
-  requiredStamps: number;
-  status: string;
-};
+import offersHero from "../../assets/offershero.png";
+import { ShopManagementPage, type ShopPageRow } from "../../components/ShopManagementPage";
+import { api } from "../../services/api";
 
-function SearchIcon() {
-  return (
-    <svg viewBox="0 0 24 24" aria-hidden="true" className="h-4 w-4" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round">
-      <circle cx="10.8" cy="10.8" r="7.2" />
-      <path d="m16.2 16.2 4.2 4.2" />
-    </svg>
-  );
-}
-
-function TicketIcon({ className = "h-5 w-5" }: { className?: string }) {
-  return (
-    <svg viewBox="0 0 24 24" aria-hidden="true" className={className} fill="none" stroke="currentColor" strokeWidth="1.9" strokeLinecap="round" strokeLinejoin="round">
-      <path d="M4 6.5h16v3a2.5 2.5 0 0 0 0 5v3H4v-3a2.5 2.5 0 0 0 0-5z" />
-      <path d="m9 9 6 6m0-6-6 6" />
-    </svg>
-  );
-}
-
-function LayersIcon() {
-  return (
-    <svg viewBox="0 0 24 24" aria-hidden="true" className="h-5 w-5" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
-      <path d="m12 3 9 5-9 5-9-5z" />
-      <path d="m3 12 9 5 9-5M3 16l9 5 9-5" />
-    </svg>
-  );
-}
-
-function UsersIcon() {
-  return (
-    <svg viewBox="0 0 24 24" aria-hidden="true" className="h-5 w-5" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
-      <path d="M16 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2" />
-      <circle cx="10" cy="7" r="4" />
-      <path d="M20 21v-2a4 4 0 0 0-3-3.87M16 3.13a4 4 0 0 1 0 7.75" />
-    </svg>
-  );
-}
-
-function ActivityIcon() {
-  return (
-    <svg viewBox="0 0 24 24" aria-hidden="true" className="h-5 w-5" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
-      <path d="M3 12h4l3-8 4 16 3-8h4" />
-    </svg>
-  );
-}
-
-function DrinkIcon() {
-  return (
-    <svg viewBox="0 0 24 24" aria-hidden="true" className="h-[18px] w-[18px]" fill="none" stroke="currentColor" strokeWidth="1.9" strokeLinecap="round" strokeLinejoin="round">
-      <path d="M7 8h10l-1 12H8L7 8Z" />
-      <path d="M6 8h12M10 5l2-3m2 3 2-2M10 12h4" />
-    </svg>
-  );
-}
+type ShopOffer = { _id: string; title: string; rewardType: string; requiredStamps: number; status: string };
+type OfferStatus = "all" | "active" | "inactive" | "expired";
 
 export function ShopOffers() {
   const [search, setSearch] = useState("");
+  const [status, setStatus] = useState<OfferStatus>("all");
+  const [page, setPage] = useState(1);
+  const [pageSize, setPageSize] = useState(50);
 
   const query = useQuery({
-    queryKey: ["shop-offers", { search, limit: "50" }],
-    queryFn: async () =>
-      (
-        await api.get("/shop/offers", {
-          params: { search, limit: "50" },
-        })
-      ).data.data,
+    queryKey: ["shop-offers", { search, page, limit: pageSize }],
+    queryFn: async () => (await api.get("/shop/offers", { params: { search, page, limit: pageSize } })).data.data,
+  });
+  const summaryQuery = useQuery({
+    queryKey: ["shop-offers-summary"],
+    queryFn: async () => {
+      const [all, active, inactive, expired, drafts] = await Promise.all([
+        api.get("/shop/offers", { params: { limit: 1 } }),
+        api.get("/shop/offers", { params: { status: "active", limit: 1 } }),
+        api.get("/shop/offers", { params: { status: "inactive", limit: 1 } }),
+        api.get("/shop/offers", { params: { status: "expired", limit: 1 } }),
+        api.get("/shop/offers", { params: { status: "draft", limit: 1 } }),
+      ]);
+      return { total: all.data.data.total ?? 0, active: active.data.data.total ?? 0, inactive: (inactive.data.data.total ?? 0) + (drafts.data.data.total ?? 0), expired: expired.data.data.total ?? 0 };
+    },
   });
 
   const offers: ShopOffer[] = query.data?.items ?? [];
+  const visibleOffers = useMemo(() => offers.filter((offer) => {
+    if (status === "all") return true;
+    if (status === "inactive") return ["inactive", "draft"].includes(offer.status?.toLowerCase());
+    return offer.status?.toLowerCase() === status;
+  }), [offers, status]);
+  const summary = summaryQuery.data ?? { total: 0, active: 0, inactive: 0, expired: 0 };
+  const stats = [
+    { label: "Total Offers", value: summaryQuery.isLoading ? "–" : summary.total, icon: Tag, tone: "purple" as const },
+    { label: "Active Offers", value: summaryQuery.isLoading ? "–" : summary.active, icon: CirclePlay, tone: "green" as const },
+    { label: "Inactive Offers", value: summaryQuery.isLoading ? "–" : summary.inactive, icon: CalendarClock, tone: "orange" as const },
+    { label: "Expired Offers", value: summaryQuery.isLoading ? "–" : summary.expired, icon: Clock3, tone: "pink" as const },
+  ];
+  const rows: ShopPageRow[] = visibleOffers.map((offer) => {
+    const offerStatus = offer.status?.toLowerCase() === "draft" ? "inactive" : offer.status?.toLowerCase();
+    const statusTone = offerStatus === "active" ? "bg-[#e2f5e8] text-[#317947]" : offerStatus === "expired" ? "bg-[#fff0e2] text-[#b86b2b]" : "bg-[#efedf2] text-[#746b7c]";
+    return {
+      key: offer._id,
+      cells: [
+        <span className="flex items-center gap-2.5"><span className="grid h-7 w-7 shrink-0 place-items-center rounded-md bg-[#fce1f2] text-[#df258f]"><Gift size={15} /></span><b className="text-xs">{offer.title}</b></span>,
+        <span className="inline-flex rounded-md bg-[#f0dafa] px-2.5 py-1 text-[10px] font-semibold text-[#8c20ae]">{offer.rewardType}</span>,
+        <span className="text-xs font-semibold">{offer.requiredStamps}</span>,
+        <span className={`inline-flex items-center gap-1.5 rounded-md px-2.5 py-1 text-[10px] font-semibold ${statusTone}`}><i className={`h-1.5 w-1.5 rounded-full ${offerStatus === "active" ? "bg-[#35a853]" : "bg-[#93899c]"}`} />{offerStatus === "inactive" ? "Inactive" : offer.status}</span>,
+        <Link to={`/shop/offers/${offer._id}`} className="inline-flex h-7 items-center gap-1 rounded-md border border-[#edc9f5] px-2 text-[10px] font-semibold text-[#850caf] hover:bg-[#fcf2ff]"><Eye size={13} />Open</Link>,
+      ],
+    };
+  });
 
-  return (
-    <div className="min-w-0 space-y-4 pb-6">
-      <PageHeader title="Offers" subtitle="Loyalty offers for this shop." />
-
-      {/* Search and create action */}
-      <section className="flex flex-col gap-3 rounded-[18px] border border-[#f2d9f5] bg-white/90 p-4 shadow-[0_8px_20px_rgba(104,32,128,0.08)] sm:flex-row sm:items-center sm:justify-between sm:px-5 sm:py-4">
-        <label className="relative block w-full sm:max-w-[300px]">
-          <span className="sr-only">Search offers</span>
-          <SearchField
-            wrapperClassName="w-full"
-            icon={<SearchIcon />}
-            iconClassName="left-4 text-[#280d50]"
-            type="search"
-            placeholder="Search offers..."
-            value={search}
-            onChange={(event) => setSearch(event.target.value)}
-            className="h-8 w-full rounded-[9px] border border-[#ead2f0] bg-white px-2.5 pl-9 text-[11px] font-medium text-[#281143] outline-none transition placeholder:text-[#9a8ba8] focus:border-[#b52bd0] focus:ring-2 focus:ring-fuchsia-100"
-          />
-        </label>
-
-        <Link
-          to="/shop/offers/create"
-          className="inline-flex h-8 shrink-0 items-center justify-center gap-1 rounded-[9px] bg-gradient-to-r from-[#9810c7] to-[#bd00c8] px-2.5 text-[11px] font-semibold text-white shadow-[0_4px_10px_rgba(161,0,190,0.16)] transition hover:-translate-y-0.5 hover:from-[#850caf] hover:to-[#a900b5] focus:outline-none focus:ring-2 focus:ring-fuchsia-200"
-        >
-          <span className="text-sm font-normal leading-none">+</span>
-          Create Offer
-        </Link>
-      </section>
-
-      {/* Offers table */}
-      <section className="overflow-hidden rounded-[18px] border border-[#f0d8f4] bg-white/90 p-2 shadow-[0_8px_20px_rgba(104,32,128,0.08)] sm:p-3">
-        {query.isLoading ? (
-          <div className="flex min-h-36 items-center justify-center text-sm font-semibold text-[#79518a]">
-            Loading offers...
-          </div>
-        ) : query.isError ? (
-          <div className="flex min-h-36 flex-col items-center justify-center gap-2 text-center">
-            <p className="font-bold text-[#4b185f]">Couldn't load offers</p>
-            <p className="text-sm text-[#88768f]">Please refresh the page and try again.</p>
-          </div>
-        ) : offers.length ? (
-          <div className="overflow-x-auto">
-            <table className="w-full min-w-[760px] border-separate border-spacing-0 text-left">
-              <thead>
-                <tr className="bg-gradient-to-r from-[#fbe5fb] to-[#f8e9ff] text-[#4a1268]">
-                  <th className="rounded-l-[12px] px-4 py-3 text-xs font-semibold uppercase tracking-wide">
-                    <span className="flex items-center gap-3"><TicketIcon /> Title</span>
-                  </th>
-                  <th className="px-3 py-3 text-xs font-semibold uppercase tracking-wide">
-                    <span className="flex items-center gap-2"><LayersIcon /> Type</span>
-                  </th>
-                  <th className="px-3 py-3 text-xs font-semibold uppercase tracking-wide">
-                    <span className="flex items-center gap-2"><UsersIcon /> Required</span>
-                  </th>
-                  <th className="px-3 py-3 text-xs font-semibold uppercase tracking-wide">
-                    <span className="flex items-center gap-2"><ActivityIcon /> Status</span>
-                  </th>
-                  <th className="rounded-r-[12px] px-3 py-3 text-right text-xs font-semibold uppercase tracking-wide">
-                    Actions
-                  </th>
-                </tr>
-              </thead>
-              <tbody>
-                {offers.map((offer) => {
-                  const isActive = offer.status?.toLowerCase() === "active";
-                  return (
-                    <tr key={offer._id} className="group border-b border-[#f4e7f5] text-[#24103f] last:border-0 hover:bg-[#fff9ff]">
-                      <td className="px-4 py-3">
-                        <div className="flex items-center gap-3">
-                          <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-[9px] bg-gradient-to-br from-[#fbe1fa] to-[#f8d2f0] text-[#c01691]">
-                            <DrinkIcon />
-                          </span>
-                          <span className="text-sm font-semibold">{offer.title}</span>
-                        </div>
-                      </td>
-                      <td className="px-3 py-3">
-                        <span className="inline-flex min-w-[80px] justify-center rounded-full bg-[#f3ddfb] px-2.5 py-1 text-[11px] font-semibold text-[#850caf]">
-                          {offer.rewardType}
-                        </span>
-                      </td>
-                      <td className="px-3 py-3 text-center text-sm font-medium">
-                        {offer.requiredStamps}
-                      </td>
-                      <td className="px-3 py-3">
-                        <span className={`inline-flex items-center gap-1.5 rounded-full px-3 py-1 text-xs font-semibold ${
-                          isActive
-                            ? "bg-[#e2f9e9] text-[#15952e]"
-                            : "bg-[#f0edf2] text-[#786d80]"
-                        }`}>
-                          <span className={`h-2 w-2 rounded-full ${isActive ? "bg-[#12b936]" : "bg-[#9b91a0]"}`} />
-                          {offer.status}
-                        </span>
-                      </td>
-                      <td className="px-3 py-3">
-                        <div className="flex items-center justify-end">
-                          <Link
-                            to={`/shop/offers/${offer._id}`}
-                            className="inline-flex h-8 items-center justify-center gap-1 rounded-[9px] border border-[#edc9f5] px-2.5 text-[11px] font-semibold text-[#850caf] transition hover:border-[#c65bdb] hover:bg-[#fcf2ff]"
-                          >
-                            Open
-                            <svg viewBox="0 0 24 24" aria-hidden="true" className="h-4 w-4" fill="none" stroke="currentColor" strokeWidth="2.3" strokeLinecap="round" strokeLinejoin="round">
-                              <path d="M14 4h6v6M20 4l-9 9" />
-                              <path d="M18 13v6a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1V7a1 1 0 0 1 1-1h6" />
-                            </svg>
-                          </Link>
-                        </div>
-                      </td>
-                    </tr>
-                  );
-                })}
-              </tbody>
-            </table>
-          </div>
-        ) : (
-          <div className="flex min-h-[190px] flex-col items-center justify-center gap-2 px-5 text-center">
-            <span className="flex h-14 w-14 items-center justify-center rounded-2xl bg-[#f8e5fb] text-[#a21caf]">
-              <TicketIcon />
-            </span>
-            <h2 className="text-lg font-extrabold text-[#321044]">No offers found</h2>
-            <p className="max-w-md text-sm text-[#88768f]">
-              {search
-                ? "Try another search term or clear your search."
-                : "Create a stamp or spend offer to start rewarding customers."}
-            </p>
-            {!search && (
-              <Link
-                to="/shop/offers/create"
-                className="mt-2 rounded-xl bg-gradient-to-r from-[#9810c7] to-[#bd00c8] px-5 py-3 text-sm font-bold text-white shadow-md"
-              >
-                Create your first offer
-              </Link>
-            )}
-          </div>
-        )}
-      </section>
-    </div>
-  );
+  return <ShopManagementPage
+    title="Offers"
+    description="Create and manage loyalty offers for your shop."
+    heroImage={offersHero}
+    heroAlt="Gift and discount offer"
+    stats={stats}
+    search={search}
+    searchPlaceholder="Search offers..."
+    onSearchChange={(value) => { setSearch(value); setPage(1); }}
+    filters={<label><Filter size={14} /><select aria-label="Filter offers by status" value={status} onChange={(event) => { setStatus(event.target.value as OfferStatus); setPage(1); }}><option value="all">All Status</option><option value="active">Active</option><option value="inactive">Inactive</option><option value="expired">Expired</option></select></label>}
+    actions={<Link to="/shop/offers/create" className="inline-flex h-8 shrink-0 items-center justify-center gap-1.5 rounded-md bg-[linear-gradient(90deg,#9810c7,#bd00c8)] px-3 text-[10px] font-semibold text-white shadow-sm hover:brightness-105"><Plus size={14} />Create Offer</Link>}
+    columns={[{ label: "Offer Title", icon: Layers3 }, { label: "Type", icon: Tag }, { label: "Required", icon: UsersRound, align: "center" }, { label: "Status", icon: Activity }, { label: "Actions", align: "right" }]}
+    rows={rows}
+    loading={query.isLoading}
+    loadingLabel="offers"
+    error={query.isError}
+    emptyTitle="No offers found"
+    emptyDescription={search ? "Try another search term or clear your search." : status !== "all" ? "There are no offers with this status." : "Create a stamp or spend offer to start rewarding customers."}
+    page={page}
+    pageCount={query.data?.pages ?? 1}
+    pageSize={pageSize}
+    itemLabel="Offers"
+    onPageChange={setPage}
+    onPageSizeChange={(size) => { setPageSize(size); setPage(1); }}
+  />;
 }

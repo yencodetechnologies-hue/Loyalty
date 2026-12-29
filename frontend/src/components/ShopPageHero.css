@@ -1,0 +1,48 @@
+.shop-page-hero {
+  position: relative;
+  isolation: isolate;
+  display: flex;
+  width: 100%;
+  height: 100px;
+  min-height: 100px;
+  align-items: center;
+  overflow: hidden;
+  padding: 10px 22px;
+  border: 1px solid #eedaf7;
+  border-radius: 8px;
+  background: linear-gradient(105deg,#fdeafb 0%,#f7e8ff 55%,#ead7ff 100%);
+}
+.shop-page-hero::before {
+  position: absolute;
+  z-index: 0;
+  right: -2%;
+  bottom: -17px;
+  left: 0;
+  height: 56px;
+  background: linear-gradient(90deg,#f3d6fc,#e8d0fa);
+  clip-path: polygon(0 78%,14% 72%,27% 45%,40% 65%,54% 32%,68% 56%,82% 74%,100% 36%,100% 100%,0 100%);
+  content: "";
+  opacity: .68;
+}
+.shop-page-hero-copy { position: relative; z-index: 2; width: min(62%,520px); min-width: 0; }
+.shop-page-hero-kicker { display: inline-flex; border-radius: 999px; background: #f1cef9; padding: 3px 9px; color: #9014a9; font-size: 9px; font-weight: 850; letter-spacing: .035em; line-height: 1.2; text-transform: uppercase; }
+.shop-page-hero h1 { margin: 2px 0 0; color: #321044; font-size: 24px; font-weight: 900; letter-spacing: -.04em; line-height: 1.12; }
+.shop-page-hero p { max-width: 510px; margin: 3px 0 0; color: #654d78; font-size: 10px; line-height: 1.4; }
+.shop-page-hero-accent { display: block; width: 40px; height: 4px; margin-top: 7px; border-radius: 99px; background: #ef32b0; }
+.shop-page-hero-image { position: absolute; z-index: 1; top: 6px; right: 18px; bottom: 6px; width: min(32%,260px); height: calc(100% - 12px); object-fit: contain; object-position: center; pointer-events: none; }
+.shop-page-hero-image--flush-right { top: 0; right: 0; bottom: 0; height: 100%; object-position: right center; }
+.shop-page-hero-actions { position: absolute; z-index: 3; top: 7px; right: 8px; }
+@media (max-width: 640px) {
+  .shop-page-hero { padding-inline: 14px; }
+  .shop-page-hero-copy { width: 58%; }
+  .shop-page-hero-image { right: 5px; width: 40%; }
+  .shop-page-hero-image--flush-right { top: 0; right: 0; bottom: 0; height: 100%; }
+}
+@media (max-width: 420px) {
+  .shop-page-hero { padding-inline: 12px; }
+  .shop-page-hero h1 { font-size: 20px; }
+  .shop-page-hero-copy { width: 58%; }
+  .shop-page-hero p { max-width: 255px; font-size: 9px; }
+  .shop-page-hero-image { right: 4px; width: 40%; }
+  .shop-page-hero-image--flush-right { top: 0; right: 0; bottom: 0; height: 100%; }
+}

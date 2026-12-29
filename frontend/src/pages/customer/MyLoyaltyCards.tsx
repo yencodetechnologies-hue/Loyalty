@@ -16,9 +16,10 @@ import {
   X,
 } from "lucide-react";
 import CustomerLayout from "../../pages/customer/CustomerLayout";
-import { PageHeader } from "../../components/ui";
 import { QRCodeImage } from "../../components/QRCodeImage";
 import { OfferExpiryCountdown } from "../../components/OfferExpiryCountdown";
+import { ShopPageHero } from "../../components/ShopPageHero";
+import { ShopPageStats } from "../../components/ShopPageStats";
 import { api, apiError } from "../../services/api";
 
 interface LoyaltyCard {
@@ -144,7 +145,7 @@ export function MyLoyaltyCards() {
       return CakeSlice;
     }
 
-    if (text.includes("coffee") || text.includes("cafe") || text.includes("café")) {
+    if (text.includes("coffee") || text.includes("cafe") || text.includes("cafÃ©")) {
       return Coffee;
     }
 
@@ -170,7 +171,7 @@ export function MyLoyaltyCards() {
       };
     }
 
-    if (text.includes("coffee") || text.includes("cafe") || text.includes("café")) {
+    if (text.includes("coffee") || text.includes("cafe") || text.includes("cafÃ©")) {
       return {
         color: "from-amber-400 to-orange-500",
         stampColor: "bg-orange-500",
@@ -179,7 +180,7 @@ export function MyLoyaltyCards() {
     }
 
     return {
-      color: "from-fuchsia-400 to-purple-500",
+      color: "from-purple-500 to-fuchsia-600",
       stampColor: "bg-fuchsia-500",
       progressColor: "bg-purple-500",
     };
@@ -187,66 +188,48 @@ export function MyLoyaltyCards() {
 
   return (
     <CustomerLayout>
-      <div className="min-h-screen bg-[#fff8fd] p-5 sm:p-8">
-        <div className="mx-auto max-w-[1400px]">
-          <PageHeader
-            title="My Loyalty Cards"
-            subtitle="Keep track of your stamps and rewards from every shop."
-          />
+      <div className="min-h-screen bg-[#fff8fd]">
+        <div className="mx-auto w-full max-w-[1400px]">
+          <ShopPageHero title="My Loyalty Cards" description="Keep track of your stamps and rewards from every shop." />
 
           {/* STATISTICS */}
-          <div className="mt-7 grid gap-4 sm:grid-cols-3">
-            {[
+          <div className="mt-3">
+            <ShopPageStats label="My loyalty cards" stats={[
               {
                 label: "Total Cards",
-                value: cards.length,
+                value: loading ? "..." : cards.length,
                 icon: CreditCard,
+                tone: "purple",
               },
               {
                 label: "In Progress",
-                value: cards.filter((card) => !isCompleted(card)).length,
+                value: loading ? "..." : cards.filter((card) => !isCompleted(card)).length,
                 icon: Clock,
+                tone: "pink",
               },
               {
                 label: "Completed",
-                value: cards.filter(isCompleted).length,
+                value: loading ? "..." : cards.filter(isCompleted).length,
                 icon: CheckCircle2,
+                tone: "green",
               },
-            ].map((stat) => {
-              const Icon = stat.icon;
-
-              return (
-                <div
-                  key={stat.label}
-                  className="flex items-center justify-between rounded-2xl border border-[#f1e1f2] bg-white p-5"
-                >
-                  <div>
-                    <p className="text-sm text-[#897b8e]">{stat.label}</p>
-                    <p className="mt-2 text-3xl font-bold text-[#32183f]">
-                      {loading ? "—" : stat.value}
-                    </p>
-                  </div>
-
-                  <div className="rounded-xl bg-[#f8eafa] p-3 text-[#963ca5]">
-                    <Icon size={23} />
-                  </div>
-                </div>
-              );
-            })}
+            ]} />
           </div>
 
           {/* FILTERS */}
-          <div className="mt-9 flex flex-wrap gap-2">
+          <div className="mt-4 flex flex-wrap gap-2.5">
             {["All", "In Progress", "Completed"].map((item) => (
               <button
                 key={item}
                 onClick={() => setFilter(item)}
-                className={`rounded-full px-5 py-2.5 text-sm font-semibold ${
+                className={`inline-flex items-center gap-2 rounded-[7px] border px-4 py-2 text-xs font-bold transition ${
                   filter === item
-                    ? "bg-gradient-to-r from-[#c04db5] to-[#9139b2] text-white"
-                    : "border border-[#ead9ed] bg-white text-[#78677f]"
+                    ? "border-[#a519b3] bg-gradient-to-r from-[#a519b3] to-[#85009a] text-white"
+                    : "border-[#e5c0f3] bg-white/70 text-[#32104f] hover:bg-[#f9effa]"
                 }`}
               >
+                {item === "In Progress" && <Clock size={18} className={filter === item ? "text-white" : "text-[#bb49d5]"} />}
+                {item === "Completed" && <CheckCircle2 size={18} className={filter === item ? "text-white" : "text-[#a018bc]"} />}
                 {item}
               </button>
             ))}
@@ -275,7 +258,7 @@ export function MyLoyaltyCards() {
 
           {/* LOYALTY CARDS */}
           {!loading && !error && (
-            <div className="mt-6 grid gap-5 md:grid-cols-2 xl:grid-cols-3">
+            <div className="mt-4 grid grid-cols-1 items-start gap-4 sm:grid-cols-2 xl:grid-cols-3">
               {filteredCards.map((card) => {
                 const completed = isCompleted(card);
                 const Icon = getIcon(card);
@@ -294,40 +277,40 @@ export function MyLoyaltyCards() {
                 return (
                   <div
                     key={card.id}
-                    className="overflow-hidden rounded-2xl border border-[#f1e1f2] bg-white shadow-sm"
+                    className="overflow-hidden rounded-[5px] border border-[#efdaf4] bg-white shadow-[0_3px_10px_rgba(120,70,140,0.05)]"
                   >
                     {/* CARD HEADER */}
                     <div
-                      className={`relative overflow-hidden bg-gradient-to-r ${colors.color} p-5 text-white`}
+                      className={`relative min-h-[120px] overflow-hidden bg-gradient-to-r ${colors.color} px-6 py-4 text-white`}
                     >
                       <div className="pointer-events-none absolute -right-4 top-10 h-24 w-24 rounded-full bg-white/10" />
                       <div className="pointer-events-none absolute right-16 top-16 h-12 w-12 rounded-full bg-white/10" />
 
                       <div className="relative flex items-center justify-between">
-                        <Icon size={32} strokeWidth={1.8} />
+                        <div className="flex h-14 w-14 items-center justify-center rounded-[14px] bg-white/20"><Icon size={31} strokeWidth={2} /></div>
 
-                        <span className="rounded-full bg-white/25 px-3 py-1 text-xs font-bold">
-                          {completed ? "Completed" : "In Progress"}
+                        <span className="rounded-full bg-white/95 px-3 py-1.5 text-xs font-extrabold text-[#32104f]">
+                          <span className="mr-1.5 inline-block h-2.5 w-2.5 rounded-full bg-[#2cc96a]" />{completed ? "Completed" : "In Progress"}
                         </span>
                       </div>
 
-                      <h2 className="relative mt-5 text-xl font-bold">
+                      <h2 className="relative mt-2 text-2xl font-extrabold">
                         {card.shopName}
                       </h2>
 
-                      <p className="relative mt-1 text-sm text-white/90">
+                      <p className="relative mt-0.5 text-base text-white/90">
                         {card.offerTitle}
                       </p>
                     </div>
 
                     {/* CARD BODY */}
-                    <div className="p-5">
+                    <div className="px-6 py-4">
                       <div className="flex items-center justify-between">
-                        <span className="text-sm font-semibold text-[#32183f]">
+                        <span className="text-lg font-extrabold text-[#32104f]">
                           Your Progress
                         </span>
 
-                        <span className="text-base font-bold text-[#963ca5]">
+                        <span className="text-lg font-extrabold text-[#7800a1]">
                           {card.current}/{card.required}
                           {isSpendOffer ? "" : ""}
                         </span>
@@ -335,7 +318,7 @@ export function MyLoyaltyCards() {
 
                       {/* STAMP ICONS - STAMP OFFERS ONLY */}
                       {!isSpendOffer && (
-                        <div className="mt-5 flex flex-wrap items-center gap-2">
+                        <div className="mt-3 flex flex-wrap items-center gap-2">
                           {Array.from({
                             length: Math.min(Math.max(0, Math.ceil(card.required)), 12),
                           }).map((_, index) => {
@@ -344,7 +327,7 @@ export function MyLoyaltyCards() {
                             return (
                               <div
                                 key={index}
-                                className={`flex h-8 w-8 shrink-0 items-center justify-center rounded-full border-2 border-dashed ${
+                                className={`flex h-10 w-10 shrink-0 items-center justify-center rounded-[9px] border-2 border-dashed ${
                                   earned
                                     ? `${colors.stampColor} border-transparent text-white`
                                     : "border-[#d8cbdc] bg-white text-[#c9bdce]"
@@ -358,23 +341,23 @@ export function MyLoyaltyCards() {
                       )}
 
                       {/* PROGRESS BAR */}
-                      <div className="mt-5 flex items-center gap-3">
-                        <div className="h-2 flex-1 overflow-hidden rounded-full bg-[#eee1f0]">
+                      <div className="mt-3 flex items-center gap-3">
+                        <div className="h-3 flex-1 overflow-hidden rounded-full bg-[#eee1f0]">
                           <div
                             className={`h-full rounded-full ${colors.progressColor} transition-all duration-500`}
                             style={{ width: `${percentage}%` }}
                           />
                         </div>
 
-                        <span className="text-xs font-bold text-[#32183f]">
+                        <span className="text-base font-extrabold text-[#32104f]">
                           {percentage}%
                         </span>
                       </div>
 
                       {/* EXPIRY */}
-                      <div className="mt-5 flex items-center justify-between border-t border-[#f0e8f1] pt-4 text-xs text-[#897b8e]">
+                      <div className="mt-4 flex items-center justify-between border-t border-[#f0e8f1] pt-3 text-sm text-[#655574]">
                         <span className="flex items-center gap-1.5">
-                          <CalendarDays size={15} />
+                          <CalendarDays size={17} />
                           Expires: {formatDate(card.expiryDate)}<OfferExpiryCountdown expiryDate={card.expiryDate} />
                         </span>
 
@@ -398,7 +381,7 @@ export function MyLoyaltyCards() {
                       <button
                         type="button"
                         onClick={() => void showOfferQr(card)}
-                        className="mt-4 flex w-full items-center justify-center gap-2 rounded-full bg-gradient-to-r from-[#c04db5] to-[#9139b2] py-3 text-sm font-bold text-white transition hover:opacity-90"
+                        className="mt-4 flex w-full items-center justify-center gap-2 rounded-[10px] bg-gradient-to-r from-[#a519b3] to-[#85009a] py-3 text-base font-extrabold text-white transition hover:opacity-90"
                       >
                         <QrCode size={17} />
                         Show offer QR

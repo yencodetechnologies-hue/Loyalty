@@ -2,6 +2,7 @@
 import {
   createContext,
   useContext,
+  useEffect,
   useMemo,
   useState,
   type ReactNode,
@@ -28,6 +29,12 @@ const AuthContext = createContext<AuthState | null>(null);
 
 export function AuthProvider({ children }: { children: ReactNode }) {
   const [user, setUser] = useState<AuthUser | null>(() => getStoredUser());
+
+  useEffect(() => {
+    const handleSessionExpired = () => setUser(null);
+    window.addEventListener("loyalty:session-expired", handleSessionExpired);
+    return () => window.removeEventListener("loyalty:session-expired", handleSessionExpired);
+  }, []);
 
   const value = useMemo<AuthState>(
     () => ({

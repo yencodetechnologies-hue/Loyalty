@@ -21,6 +21,7 @@ import { pageParams, pageResult } from "../utils/pagination";
 import { writeAudit } from "../services/audit";
 import { sendExport } from "../services/reports";
 import { publicUploadPath } from "../middleware/upload";
+import { ensureDefaultSubscriptionPlans } from "../services/subscriptionPlans";
 
 function shopFilter(req: Request) {
   const filter: Record<string, unknown> = {};
@@ -691,6 +692,7 @@ export async function updateSettings(req: Request, res: Response) {
 }
 
 export async function listPlans(_req: Request, res: Response) {
+  await ensureDefaultSubscriptionPlans();
   res.json({
     success: true,
     data: await SubscriptionPlan.find().sort({
@@ -712,6 +714,71 @@ export async function listSubscriptions(req: Request, res: Response) {
     ShopSubscription.countDocuments(),
   ]);
   res.json({ success: true, data: pageResult(items, total, page, limit) });
+}
+
+export async function assignSubscription(req: Request, res: Response) {
+  const { shopId, planId, durationMonths } = req.body as {
+    shopId: string;
+    planId: string;
+    durationMonths: number;
+  };
+  const [shop, plan] = await Promise.all([
+    Shop.findById(shopId),
+    SubscriptionPlan.findOne({ _id: planId, active: true }),
+  ]);
+  if (!shop) throw notFound("Shop not found");
+  if (!plan) throw notFound("This subscription plan is unavailable");
+
+  if (plan.trialDays > 0) {
+    const previousTrial = await ShopSubscription.exists({ shopId, planId });
+    if (previousTrial) throw conflict("This shop has already used this free trial.");
+  }
+
+  await ShopSubscription.updateMany(
+    {
+      shopId,
+      status: "active",
+      gateway: { $in: ["free", "admin"] },
+      currentPeriodEnd: { $lte: new Date() },
+    },
+    { $set: { status: "expired" } },
+  );
+  const current = await ShopSubscription.findOne({
+    shopId,
+    status: { $in: ["created", "authenticated", "active", "past_due"] },
+  }).sort({ createdAt: -1 });
+  if (current?.gateway === "razorpay") {
+    throw conflict("This shop has an active payment subscription. Cancel it before assigning another plan.");
+  }
+  if (current) {
+    current.status = "cancelled";
+    await current.save();
+  }
+
+  const start = new Date();
+  let end: Date | undefined;
+  if (plan.trialDays > 0) {
+    end = new Date(start.getTime() + plan.trialDays * 24 * 60 * 60 * 1000);
+  } else if (durationMonths > 0) {
+    end = new Date(start);
+    end.setMonth(end.getMonth() + durationMonths);
+  }
+  const subscription = await ShopSubscription.create({
+    shopId,
+    ownerId: shop.ownerId,
+    planId: plan._id,
+    planName: plan.name,
+    amountMonthly: plan.priceMonthly,
+    currency: plan.currency,
+    entitlements: plan.entitlements,
+    gateway: "admin",
+    status: "active",
+    currentPeriodStart: start,
+    currentPeriodEnd: end,
+    cancelAtCycleEnd: false,
+  });
+  await writeAudit(req, "admin.subscription.assign", "ShopSubscription", String(subscription._id));
+  res.status(201).json({ success: true, data: subscription });
 }
 
 export async function createPlan(req: Request, res: Response) {
@@ -754,6 +821,7 @@ export async function updatePlan(req: Request, res: Response) {
   plan.name = next.name;
   plan.description = next.description;
   plan.priceMonthly = next.priceMonthly;
+  plan.trialDays = next.trialDays ?? 0;
   plan.currency = next.currency;
   plan.features = next.features;
   plan.entitlements = next.entitlements;

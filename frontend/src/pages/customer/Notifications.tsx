@@ -13,7 +13,9 @@ import {
 } from "lucide-react";
 import CustomerLayout from "../../pages/customer/CustomerLayout";
 import { api } from "../../services/api";
-import { PageHeader } from "../../components/ui";
+import { ShopPageHero } from "../../components/ShopPageHero";
+import { ShopPageStats } from "../../components/ShopPageStats";
+import notificationsHero from "../../assets/admincustomer.png";
 
 type NotificationType = "reward" | "offer" | "expiry" | "activity";
 type FilterType = "all" | "unread" | "read";
@@ -246,57 +248,17 @@ const Notifications = () => {
 
   return (
     <CustomerLayout>
-      <div className="min-h-screen bg-gradient-to-br from-pink-50 via-white to-purple-50 p-4 md:p-8">
-        <div className="max-w-5xl mx-auto">
+      <div className="min-h-screen bg-[#fff8fd]">
+        <div className="mx-auto w-full max-w-[1400px]">
 
-          <PageHeader
-            title="Notifications"
-            subtitle="Stay updated with your rewards and offers."
-            action={unreadCount > 0 ? (
-              <button
-                onClick={markAllAsRead}
-                disabled={actionLoading === "read-all"}
-                className="flex items-center justify-center gap-2 rounded-[5px] border border-pink-200 bg-white px-5 py-3 font-medium text-pink-600 transition hover:bg-pink-50 disabled:opacity-50"
-              >
-                <CheckCheck className="h-4 w-4" />
-                {actionLoading === "read-all" ? "Updating..." : "Mark all as read"}
-              </button>
-            ) : undefined}
-          />
+          <ShopPageHero title="Notifications" description="Stay updated with your rewards and offers." image={notificationsHero} imageAlt="Customer notifications" />
 
           {/* Statistics */}
-          <div className="grid grid-cols-1 sm:grid-cols-3 gap-4 mb-8">
-            <div className="bg-white rounded-2xl p-5 shadow-sm border border-pink-100">
-              <div className="flex items-center justify-between">
-                <p className="text-sm text-gray-500">Total Notifications</p>
-                <Bell className="w-5 h-5 text-purple-500" />
-              </div>
-              <p className="text-3xl font-bold text-gray-800 mt-2">
-                {notifications.length}
-              </p>
-            </div>
-
-            <div className="bg-white rounded-2xl p-5 shadow-sm border border-pink-100">
-              <div className="flex items-center justify-between">
-                <p className="text-sm text-gray-500">Unread</p>
-                <AlertCircle className="w-5 h-5 text-pink-500" />
-              </div>
-              <p className="text-3xl font-bold text-pink-600 mt-2">
-                {unreadCount}
-              </p>
-            </div>
-
-            <div className="bg-white rounded-2xl p-5 shadow-sm border border-pink-100">
-              <div className="flex items-center justify-between">
-                <p className="text-sm text-gray-500">Read</p>
-                <CheckCircle2 className="w-5 h-5 text-green-500" />
-              </div>
-              <p className="text-3xl font-bold text-green-600 mt-2">
-                {readCount}
-              </p>
-            </div>
-          </div>
-
+          <div className="mb-4 mt-3"><ShopPageStats label="Notifications" stats={[
+            { label: "Total Notifications", value: notifications.length, icon: Bell, tone: "purple" },
+            { label: "Unread", value: unreadCount, icon: AlertCircle, tone: "pink" },
+            { label: "Read", value: readCount, icon: CheckCircle2, tone: "green" },
+          ]} /></div>
           {/* Filters */}
           <div className="flex flex-wrap items-center gap-3 mb-6">
             {(["all", "unread", "read"] as FilterType[]).map((item) => (
@@ -317,6 +279,16 @@ const Notifications = () => {
                 )}
               </button>
             ))}
+            {unreadCount > 0 && (
+              <button
+                onClick={markAllAsRead}
+                disabled={actionLoading === "read-all"}
+                className="flex items-center justify-center gap-2 rounded-[5px] border border-pink-200 bg-white px-4 py-2.5 text-sm font-medium text-pink-600 transition hover:bg-pink-50 disabled:opacity-50"
+              >
+                <CheckCheck className="h-4 w-4" />
+                {actionLoading === "read-all" ? "Updating..." : "Mark all as read"}
+              </button>
+            )}
           </div>
 
           {/* Error */}

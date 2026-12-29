@@ -4,6 +4,7 @@ export interface ISubscriptionPlan {
   name: string;
   description: string;
   priceMonthly: number;
+  trialDays: number;
   currency: string;
   features: string[];
   entitlements: string[];
@@ -16,6 +17,7 @@ const schema = new Schema<ISubscriptionPlan>(
     name: { type: String, required: true, unique: true },
     description: { type: String, default: "" },
     priceMonthly: { type: Number, default: 0 },
+    trialDays: { type: Number, default: 0, min: 0, max: 365 },
     currency: { type: String, default: "INR" },
     features: { type: [String], default: [] },
     entitlements: { type: [String], default: [] },

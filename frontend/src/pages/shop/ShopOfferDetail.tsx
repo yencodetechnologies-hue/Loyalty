@@ -9,10 +9,10 @@ import {
   Button,
   Card,
   ErrorState,
-  PageHeader,
   Skeleton,
   StatusBadge,
 } from "../../components/ui";
+import { ShopPageHero } from "../../components/ShopPageHero";
 
 import {
   OfferFields,
@@ -130,10 +130,10 @@ export function ShopOfferDetail() {
 
   return (
     <div>
-      <PageHeader
+      <ShopPageHero
         title={offer.title}
-        subtitle="Update offer rules or change whether customers can use this offer."
-        action={
+        description="Update offer rules or change whether customers can use this offer."
+        actions={
           offer.status === "active" ? (
             <Button variant="danger" onClick={deactivate}>
               Deactivate

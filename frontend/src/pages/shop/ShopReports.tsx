@@ -14,10 +14,12 @@ import {
   Button,
   EmptyState,
   ErrorState,
-  PageHeader,
   Skeleton,
 } from "../../components/ui";
 import { DataTable } from "../../components/DataTable";
+import { ShopPageHero } from "../../components/ShopPageHero";
+import reportsHero from "../../assets/reports-hero.svg";
+import "./ShopReports.css";
 
 type ReportType = "customers" | "redemptions";
 
@@ -60,30 +62,31 @@ export function ShopReports() {
   };
 
   return (
-    <div className="space-y-6 text-[#392044]">
-
-      <PageHeader
+    <div className="shop-reports-page text-[#392044]">
+      <ShopPageHero
         title="Reports"
-        subtitle="View customer activity, track reward redemptions and export your shop reports."
+        description="View customer activity, track reward redemptions and export your shop reports."
+        image={reportsHero}
+        imageAlt="Reports dashboard with charts and gift"
       />
 
       {/* REPORT SELECTION */}
       {!selectedReport && (
-        <div className="grid gap-5 lg:grid-cols-2">
+        <div className="shop-report-options">
 
           {/* CUSTOMER REPORT CARD */}
-          <div className="rounded-2xl border border-[#f0e1f3] bg-white p-5 shadow-[0_8px_24px_rgba(120,70,140,0.06)] transition hover:-translate-y-1 hover:shadow-[0_12px_28px_rgba(120,70,140,0.10)]">
-            <div className="flex items-start gap-4">
-              <div className="flex h-12 w-12 shrink-0 items-center justify-center rounded-2xl bg-[#f4e5fb] text-[#8735a2]">
-                <Users size={24} />
+          <div className="shop-report-card">
+            <div className="shop-report-card-intro">
+              <div className="shop-report-icon customer-report-icon">
+                <Users size={22} />
               </div>
 
               <div>
-                <h2 className="text-lg font-bold text-[#392044]">
+                <h2>
                   Customer Reports
                 </h2>
 
-                <p className="mt-1 text-sm text-[#927d99]">
+                <p>
                   View customer activity and export information.
                 </p>
               </div>
@@ -92,30 +95,30 @@ export function ShopReports() {
             <button
               type="button"
               onClick={() => openReport("customers")}
-              className="mt-5 flex w-full items-center justify-between rounded-xl border border-[#eadced] bg-[#fdf9fe] px-4 py-4 text-left text-sm font-semibold text-[#79518a] transition hover:border-[#c88cdb] hover:bg-[#f8edfb]"
+              className="shop-report-open customer-report-open"
             >
-              <span className="flex items-center gap-3">
-                <Users size={19} />
+              <span>
+                <Users size={17} />
                 Open customer reports
               </span>
 
-              <Download size={18} />
+              <Download size={17} />
             </button>
           </div>
 
           {/* REDEMPTION REPORT CARD */}
-          <div className="rounded-2xl border border-[#f0e1f3] bg-white p-5 shadow-[0_8px_24px_rgba(120,70,140,0.06)] transition hover:-translate-y-1 hover:shadow-[0_12px_28px_rgba(120,70,140,0.10)]">
-            <div className="flex items-start gap-4">
-              <div className="flex h-12 w-12 shrink-0 items-center justify-center rounded-2xl bg-[#fce8f2] text-[#c13d91]">
-                <Gift size={24} />
+          <div className="shop-report-card">
+            <div className="shop-report-card-intro">
+              <div className="shop-report-icon redemption-report-icon">
+                <Gift size={22} />
               </div>
 
               <div>
-                <h2 className="text-lg font-bold text-[#392044]">
+                <h2>
                   Redemption Reports
                 </h2>
 
-                <p className="mt-1 text-sm text-[#927d99]">
+                <p>
                   Review reward redemption activity.
                 </p>
               </div>
@@ -124,14 +127,14 @@ export function ShopReports() {
             <button
               type="button"
               onClick={() => openReport("redemptions")}
-              className="mt-5 flex w-full items-center justify-between rounded-xl border border-[#eadced] bg-[#fdf9fe] px-4 py-4 text-left text-sm font-semibold text-[#79518a] transition hover:border-[#c88cdb] hover:bg-[#f8edfb]"
+              className="shop-report-open redemption-report-open"
             >
-              <span className="flex items-center gap-3">
-                <Gift size={19} />
+              <span>
+                <Gift size={17} />
                 Open redemption reports
               </span>
 
-              <Download size={18} />
+              <Download size={17} />
             </button>
           </div>
         </div>
