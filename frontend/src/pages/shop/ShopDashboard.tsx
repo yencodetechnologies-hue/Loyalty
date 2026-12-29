@@ -35,21 +35,9 @@ export function ShopDashboard() {
     queryFn: async () => (await api.get("/shop/dashboard", { params: { period } })).data.data,
   });
 
-  if (query.isLoading) return <Skeleton className="h-[440px]" />;
-  if (query.isError) return <ErrorState message={apiError(query.error)} />;
-
   const data = query.data;
-  const stats = [
-    { label: "Total Customers", value: data.totalCustomers, icon: Users, tone: "purple" },
-    { label: "Today's Customers", value: data.todayCustomers, icon: Store, tone: "pink" },
-    { label: "Loyalty Cards", value: data.totalLoyaltyCards, icon: CreditCard, tone: "violet" },
-    { label: "Active Offers", value: data.activeOffers, icon: Tag, tone: "purple" },
-    { label: "Stamps Awarded", value: data.stampsAwarded, icon: Stamp, tone: "pink" },
-    { label: "Rewards Available", value: data.rewardsAvailable, icon: Gift, tone: "violet" },
-    { label: "Rewards Redeemed", value: data.rewardsRedeemed, icon: Gift, tone: "pink" },
-  ];
-  const activity: DashboardActivity[] = data.activity ?? [];
-  const recent: RecentActivity[] = data.recent ?? [];
+  const activity: DashboardActivity[] = data?.activity ?? [];
+  const recent: RecentActivity[] = data?.recent ?? [];
   const chart = useMemo(() => {
     const width = 280;
     const height = 112;
@@ -72,6 +60,19 @@ export function ShopDashboard() {
     return index % stride === 0 || index === chart.points.length - 1;
   });
 
+  if (query.isLoading) return <Skeleton className="h-[440px]" />;
+  if (query.isError) return <ErrorState message={apiError(query.error)} />;
+  if (!data) return <ErrorState message="Shop dashboard data is unavailable." />;
+
+  const stats = [
+    { label: "Total Customers", value: data.totalCustomers, icon: Users, tone: "purple" },
+    { label: "Today's Customers", value: data.todayCustomers, icon: Store, tone: "pink" },
+    { label: "Loyalty Cards", value: data.totalLoyaltyCards, icon: CreditCard, tone: "violet" },
+    { label: "Active Offers", value: data.activeOffers, icon: Tag, tone: "purple" },
+    { label: "Stamps Awarded", value: data.stampsAwarded, icon: Stamp, tone: "pink" },
+    { label: "Rewards Available", value: data.rewardsAvailable, icon: Gift, tone: "violet" },
+    { label: "Rewards Redeemed", value: data.rewardsRedeemed, icon: Gift, tone: "pink" },
+  ];
   return (
     <div className="space-y-3.5 text-[#392044]">
       <section className="flex flex-wrap items-end justify-between gap-3">
