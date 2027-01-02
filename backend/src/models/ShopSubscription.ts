@@ -7,7 +7,8 @@ export type ShopSubscriptionStatus =
   | "past_due"
   | "cancelled"
   | "completed"
-  | "expired";
+  | "expired"
+  | "failed";
 
 export interface IShopSubscription {
   shopId: Types.ObjectId;
@@ -19,8 +20,10 @@ export interface IShopSubscription {
   entitlements: string[];
   gateway: "razorpay" | "free" | "admin";
   gatewayPlanId?: string;
+  gatewayOrderId?: string;
   gatewaySubscriptionId?: string;
   gatewayPaymentId?: string;
+  trialShopId?: Types.ObjectId;
   status: ShopSubscriptionStatus;
   currentPeriodStart?: Date;
   currentPeriodEnd?: Date;
@@ -57,11 +60,13 @@ const schema = new Schema<IShopSubscription>(
     entitlements: { type: [String], default: [] },
     gateway: { type: String, enum: ["razorpay", "free", "admin"], required: true },
     gatewayPlanId: { type: String, trim: true },
+    gatewayOrderId: { type: String, trim: true },
     gatewaySubscriptionId: { type: String, trim: true, sparse: true, unique: true },
     gatewayPaymentId: { type: String, trim: true },
+    trialShopId: { type: Schema.Types.ObjectId, ref: "Shop", sparse: true, unique: true },
     status: {
       type: String,
-      enum: ["created", "authenticated", "active", "past_due", "cancelled", "completed", "expired"],
+      enum: ["created", "authenticated", "active", "past_due", "cancelled", "completed", "expired", "failed"],
       required: true,
       index: true,
     },

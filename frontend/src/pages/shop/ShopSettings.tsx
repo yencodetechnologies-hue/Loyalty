@@ -1,5 +1,5 @@
 
-import { useEffect, useState, type FormEvent, type ReactNode } from "react";
+import { useEffect, useRef, useState, type FormEvent, type ReactNode } from "react";
 import { Link } from "react-router-dom";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 import {
@@ -7,15 +7,21 @@ import {
   Bell,
   Clock3,
   Download,
+  Pencil,
   Gift,
+  Printer,
   QrCode,
+  RefreshCw,
+  Search,
   Save,
   Settings as SettingsIcon,
   ShieldCheck,
   SlidersHorizontal,
   Store,
   Ticket,
+  Trash2,
   Users,
+  X,
 } from "lucide-react";
 import { toast } from "sonner";
 
@@ -31,6 +37,7 @@ import {
 } from "../../components/ui";
 import settingsHero from "../../assets/adminsettings.png";
 import { ShopPageHero } from "../../components/ShopPageHero";
+import { QRCodeImage } from "../../components/QRCodeImage";
 import "./ShopSettings.css";
 
 type SettingsTab =
@@ -58,6 +65,48 @@ type ShopSettingsState = {
   qr: {
     tokenValidityMinutes: number;
   };
+};
+
+type StaffPermission =
+  | "scan"
+  | "add_stamps"
+  | "redeem"
+  | "view_customers"
+  | "view_transactions"
+  | "manage_offers"
+  | "view_reports";
+
+type StaffRole = "manager" | "cashier" | "custom";
+
+const staffRolePresets: Record<StaffRole, StaffPermission[]> = {
+  manager: ["scan", "add_stamps", "redeem", "view_customers", "view_transactions", "manage_offers", "view_reports"],
+  cashier: ["scan", "add_stamps", "redeem"],
+  custom: [],
+};
+
+const staffRoleOptions: { value: StaffRole; label: string }[] = [
+  { value: "manager", label: "Manager — full shop access" },
+  { value: "cashier", label: "Cashier — scan, stamp and redeem" },
+  { value: "custom", label: "Custom — choose permissions" },
+];
+
+const staffPermissionOptions: { value: StaffPermission; label: string }[] = [
+  { value: "scan", label: "Scan customer QR codes" },
+  { value: "add_stamps", label: "Add stamps and purchase progress" },
+  { value: "redeem", label: "Redeem rewards" },
+  { value: "view_customers", label: "View customer details and cards" },
+  { value: "view_transactions", label: "View transactions and redemptions" },
+  { value: "manage_offers", label: "Manage offers" },
+  { value: "view_reports", label: "View reports" },
+];
+
+type StaffForm = {
+  staffRole: StaffRole;
+  name: string;
+  mobile: string;
+  email: string;
+  password: string;
+  permissions: StaffPermission[];
 };
 
 const defaultSettings: ShopSettingsState = {
@@ -92,9 +141,15 @@ const settingsTabs: {
 
 type StaffMember = {
   _id: string;
+  staffRole: StaffRole;
+  status: "active" | "inactive";
+  permissions: StaffPermission[];
   userId?: {
+    _id?: string;
     name?: string;
     email?: string;
+    mobile?: string;
+    status?: "active" | "inactive";
   };
 };
 
@@ -140,11 +195,13 @@ function Toggle({
   description,
   checked,
   onChange,
+  disabled = false,
 }: {
   title: string;
   description: string;
   checked: boolean;
   onChange: (value: boolean) => void;
+  disabled?: boolean;
 }) {
   return (
     <div className="flex items-center justify-between gap-4 border-b border-[#f1e7f3] py-3 last:border-0">
@@ -159,6 +216,7 @@ function Toggle({
         type="button"
         role="switch"
         aria-checked={checked}
+        disabled={disabled}
         onClick={() => onChange(!checked)}
         className={`relative h-6 w-11 shrink-0 rounded-full transition-colors ${
           checked ? "bg-[#9200b8]" : "bg-[#d9d1dc]"
@@ -182,12 +240,22 @@ export function ShopSettings() {
   const [settings, setSettings] =
     useState<ShopSettingsState>(defaultSettings);
 
-  const [member, setMember] = useState({
+  const [member, setMember] = useState<StaffForm>({
+    staffRole: "cashier",
     name: "",
     mobile: "",
     email: "",
     password: "",
+    permissions: ["scan", "add_stamps", "redeem"],
   });
+  const [editingStaffId, setEditingStaffId] = useState<string | null>(null);
+  const [staffSearch, setStaffSearch] = useState("");
+  const [staffStatus, setStaffStatus] = useState<"all" | "active" | "inactive">("all");
+  const [staffActionId, setStaffActionId] = useState<string | null>(null);
+  const [savingSettings, setSavingSettings] = useState(false);
+  const [regeneratingQr, setRegeneratingQr] = useState(false);
+  const [shopQrDataUrl, setShopQrDataUrl] = useState("");
+  const settingsSaveLock = useRef(false);
 
   const query = useQuery({
     queryKey: ["shop-settings"],
@@ -228,22 +296,9 @@ export function ShopSettings() {
     return <ErrorState message={apiError(query.error)} />;
   }
 
-  function updateNotification(
-    key: keyof ShopSettingsState["notifications"],
-    value: boolean
-  ) {
-    setSettings((previous) => ({
-      ...previous,
-      notifications: {
-        ...previous.notifications,
-        [key]: value,
-      },
-    }));
-  }
-
   function updateLoyalty(
-    key: keyof ShopSettingsState["loyalty"],
-    value: boolean | number
+    key: "minimumPurchaseAmount",
+    value: number
   ) {
     setSettings((previous) => ({
       ...previous,
@@ -263,44 +318,176 @@ export function ShopSettings() {
     }));
   }
 
-  async function saveSettings() {
+  async function persistSettings(next: ShopSettingsState, revertOnError: boolean) {
+    if (settingsSaveLock.current) return;
+    const previous = settings;
+    settingsSaveLock.current = true;
+    setSavingSettings(true);
+    setSettings(next);
     try {
-      await api.put("/shop/settings", {
-        settings,
+      const response = await api.put("/shop/settings", { settings: next });
+      const data = response.data.data;
+      client.setQueryData(["shop-settings"], data);
+      setSettings({
+        notifications: { ...defaultSettings.notifications, ...data.settings?.notifications },
+        loyalty: { ...defaultSettings.loyalty, ...data.settings?.loyalty },
+        qr: { ...defaultSettings.qr, ...data.settings?.qr },
       });
-
       toast.success("Settings saved successfully");
-
-      await client.invalidateQueries({
-        queryKey: ["shop-settings"],
-      });
     } catch (error) {
+      if (revertOnError) setSettings(previous);
       toast.error(apiError(error));
+    } finally {
+      settingsSaveLock.current = false;
+      setSavingSettings(false);
     }
   }
 
-  async function addStaff(event: FormEvent) {
+  async function saveSettings() {
+    await persistSettings(settings, false);
+  }
+
+  function saveToggle(
+    section: "notifications" | "loyalty",
+    key: keyof ShopSettingsState["notifications"] | keyof ShopSettingsState["loyalty"],
+    value: boolean
+  ) {
+    if (section === "notifications") {
+      const next = {
+        ...settings,
+        notifications: {
+          ...settings.notifications,
+          [key]: value,
+        },
+      };
+      void persistSettings(next, true);
+      return;
+    }
+    const next = {
+      ...settings,
+      loyalty: {
+        ...settings.loyalty,
+        [key]: value,
+      },
+    };
+    void persistSettings(next, true);
+  }
+
+  function resetStaffForm() {
+    setEditingStaffId(null);
+    setMember({
+      staffRole: "cashier",
+      name: "",
+      mobile: "",
+      email: "",
+      password: "",
+      permissions: ["scan", "add_stamps", "redeem"],
+    });
+  }
+
+  function editStaff(item: StaffMember) {
+    setEditingStaffId(item._id);
+    setMember({
+      staffRole: item.staffRole ?? "cashier",
+      name: item.userId?.name ?? "",
+      mobile: item.userId?.mobile ?? "",
+      email: item.userId?.email ?? "",
+      password: "",
+      permissions: item.permissions ?? [],
+    });
+  }
+
+  async function saveStaff(event: FormEvent) {
     event.preventDefault();
-
+    if (staffActionId === "form") return;
+    setStaffActionId("form");
     try {
-      await api.post("/shop/staff", member);
+      if (editingStaffId) {
+        await api.put(`/shop/staff/${editingStaffId}`, {
+          ...member,
+          password: member.password || undefined,
+        });
+        toast.success("Staff member updated");
+      } else {
+        await api.post("/shop/staff", member);
+        toast.success("Staff member added");
+      }
 
-      toast.success("Staff member added");
-
-      setMember({
-        name: "",
-        mobile: "",
-        email: "",
-        password: "",
-      });
-
+      resetStaffForm();
       await client.invalidateQueries({
         queryKey: ["shop-staff"],
       });
     } catch (error) {
       toast.error(apiError(error));
+    } finally {
+      setStaffActionId(null);
     }
   }
+
+  async function changeStaffStatus(item: StaffMember) {
+    const status = item.status === "active" ? "inactive" : "active";
+    setStaffActionId(item._id);
+    try {
+      await api.put(`/shop/staff/${item._id}`, { status });
+      toast.success(`Staff member ${status === "active" ? "activated" : "deactivated"}`);
+      await client.invalidateQueries({ queryKey: ["shop-staff"] });
+    } catch (error) {
+      toast.error(apiError(error));
+    } finally {
+      setStaffActionId(null);
+    }
+  }
+
+  async function removeStaff(item: StaffMember) {
+    const name = item.userId?.name ?? "this staff member";
+    if (!window.confirm(`Remove ${name} from this shop? Their historical transactions will be retained.`)) return;
+    setStaffActionId(item._id);
+    try {
+      await api.delete(`/shop/staff/${item._id}`);
+      toast.success("Staff member removed");
+      if (editingStaffId === item._id) resetStaffForm();
+      await client.invalidateQueries({ queryKey: ["shop-staff"] });
+    } catch (error) {
+      toast.error(apiError(error));
+    } finally {
+      setStaffActionId(null);
+    }
+  }
+
+  async function regenerateShopCode() {
+    if (!window.confirm("Generate a new shop code? Existing printed shop QR links remain valid, but the old manual shop code will stop working.")) return;
+    setRegeneratingQr(true);
+    try {
+      const response = await api.post("/shop/settings/qr/regenerate");
+      client.setQueryData(["shop-settings"], (previous: Record<string, unknown> | undefined) => ({
+        ...previous,
+        ...response.data.data,
+      }));
+      await client.invalidateQueries({ queryKey: ["shop-profile"] });
+      toast.success("Shop code regenerated");
+    } catch (error) {
+      toast.error(apiError(error));
+    } finally {
+      setRegeneratingQr(false);
+    }
+  }
+
+  function downloadShopQr() {
+    if (!shopQrDataUrl || !query.data?.shopCode) return;
+    const link = document.createElement("a");
+    link.href = shopQrDataUrl;
+    link.download = `shop-${String(query.data.shopCode).toLowerCase()}-qr.png`;
+    link.click();
+  }
+
+  const visibleStaff = ((staff.data ?? []) as StaffMember[]).filter((item) => {
+    const status = item.status === "active" && item.userId?.status !== "inactive" ? "active" : "inactive";
+    const search = staffSearch.trim().toLowerCase();
+    const matchesStatus = staffStatus === "all" || status === staffStatus;
+    const matchesSearch = !search || [item.userId?.name, item.userId?.email, item.userId?.mobile]
+      .some((value) => String(value ?? "").toLowerCase().includes(search));
+    return matchesStatus && matchesSearch;
+  });
 
   return (
     <div className="mx-auto w-full max-w-[1400px] space-y-5 text-[#392044]">
@@ -344,36 +531,32 @@ export function ShopSettings() {
                 title="Require purchase confirmation"
                 description="Ask for confirmation before adding a stamp."
                 checked={settings.loyalty.requirePurchaseConfirmation}
-                onChange={(value) =>
-                  updateLoyalty("requirePurchaseConfirmation", value)
-                }
+                disabled={savingSettings}
+                onChange={(value) => saveToggle("loyalty", "requirePurchaseConfirmation", value)}
               />
 
               <Toggle
                 title="Allow reward redemption"
                 description="Enable staff to redeem customer rewards."
                 checked={settings.loyalty.allowRewardRedemption}
-                onChange={(value) =>
-                  updateLoyalty("allowRewardRedemption", value)
-                }
+                disabled={savingSettings}
+                onChange={(value) => saveToggle("loyalty", "allowRewardRedemption", value)}
               />
 
               <Toggle
                 title="Show reward details to staff"
                 description="View reward description and progress while scanning."
                 checked={settings.loyalty.showRewardDetailsToStaff}
-                onChange={(value) =>
-                  updateLoyalty("showRewardDetailsToStaff", value)
-                }
+                disabled={savingSettings}
+                onChange={(value) => saveToggle("loyalty", "showRewardDetailsToStaff", value)}
               />
 
               <Toggle
                 title="Auto reset after redemption"
-                description="Reset progress automatically after the reward is redeemed."
+                description="Reset progress and start a new cycle after redemption. When off, the card is completed and progress is retained."
                 checked={settings.loyalty.autoResetAfterRedemption}
-                onChange={(value) =>
-                  updateLoyalty("autoResetAfterRedemption", value)
-                }
+                disabled={savingSettings}
+                onChange={(value) => saveToggle("loyalty", "autoResetAfterRedemption", value)}
               />
             </SectionCard>
 
@@ -433,6 +616,7 @@ export function ShopSettings() {
                 <div className="w-full sm:w-40">
                   <Select
                     value={String(settings.qr.tokenValidityMinutes)}
+                    disabled={savingSettings}
                     onChange={(event) =>
                       updateQR(Number(event.target.value))
                     }
@@ -462,7 +646,10 @@ export function ShopSettings() {
                   <Input
                     type="number"
                     min="0"
+                    className="shop-settings-number-input"
                     value={settings.loyalty.minimumPurchaseAmount}
+                    disabled={savingSettings}
+                    onWheel={(event) => event.currentTarget.blur()}
                     onChange={(event) =>
                       updateLoyalty(
                         "minimumPurchaseAmount",
@@ -492,27 +679,65 @@ export function ShopSettings() {
               <ErrorState message={apiError(staff.error)} />
             ) : staff.data?.length ? (
               <div className="space-y-3">
-                {staff.data.map((item: StaffMember) => (
+                <div className="grid gap-2 sm:grid-cols-[1fr_150px]">
+                  <label className="relative">
+                    <Search size={15} className="absolute left-3 top-1/2 -translate-y-1/2 text-[#9a7ba4]" />
+                    <Input
+                      value={staffSearch}
+                      onChange={(event) => setStaffSearch(event.target.value)}
+                      placeholder="Search staff..."
+                      className="pl-9"
+                      aria-label="Search staff"
+                    />
+                  </label>
+                  <Select
+                    value={staffStatus}
+                    onChange={(event) => setStaffStatus(event.target.value as typeof staffStatus)}
+                    aria-label="Filter staff by status"
+                  >
+                    <option value="all">All statuses</option>
+                    <option value="active">Active</option>
+                    <option value="inactive">Inactive</option>
+                  </Select>
+                </div>
+                {visibleStaff.length ? visibleStaff.map((item) => (
                   <div
                     key={item._id}
-                    className="flex items-center gap-3 rounded-xl bg-[#fcf7fd] p-3"
+                    className="rounded-xl bg-[#fcf7fd] p-3"
                   >
-                    <div className="flex h-11 w-11 shrink-0 items-center justify-center rounded-full bg-gradient-to-br from-[#f1dafa] to-[#fce4ed] font-bold text-[#8c20a7]">
-                      {String(item.userId?.name ?? "S")
-                        .slice(0, 1)
-                        .toUpperCase()}
+                    <div className="flex items-start gap-3">
+                      <div className="flex h-11 w-11 shrink-0 items-center justify-center rounded-full bg-gradient-to-br from-[#f1dafa] to-[#fce4ed] font-bold text-[#8c20a7]">
+                        {String(item.userId?.name ?? "S").slice(0, 1).toUpperCase()}
+                      </div>
+                      <div className="min-w-0 flex-1">
+                        <div className="flex flex-wrap items-center gap-2">
+                          <p className="truncate text-sm font-bold text-[#392044]">{item.userId?.name ?? "Staff member"}</p>
+                          <span className={`rounded-full px-2 py-0.5 text-[10px] font-bold ${(item.status === "active" && item.userId?.status !== "inactive") ? "bg-emerald-100 text-emerald-700" : "bg-slate-100 text-slate-600"}`}>
+                            {(item.status === "active" && item.userId?.status !== "inactive") ? "Active" : "Inactive"}
+                          </span>
+                        </div>
+                        <p className="text-[10px] font-semibold capitalize text-[#78458a]">{item.staffRole ?? "cashier"}</p>
+                        <p className="truncate text-xs text-[#927d99]">{item.userId?.email ?? ""} · {item.userId?.mobile ?? ""}</p>
+                        <p className="mt-1 text-[10px] leading-4 text-[#927d99]">
+                          {(item.permissions ?? []).map((permission) => staffPermissionOptions.find((option) => option.value === permission)?.label ?? permission).join(" · ") || "No permissions"}
+                        </p>
+                      </div>
                     </div>
-
-                    <div className="min-w-0">
-                      <p className="truncate text-sm font-bold text-[#392044]">
-                        {item.userId?.name ?? "Staff member"}
-                      </p>
-                      <p className="truncate text-xs text-[#927d99]">
-                        {item.userId?.email ?? ""}
-                      </p>
+                    <div className="mt-3 flex flex-wrap justify-end gap-2">
+                      <Button type="button" variant="secondary" disabled={staffActionId === item._id} onClick={() => editStaff(item)}>
+                        <Pencil size={13} /> Edit
+                      </Button>
+                      <Button type="button" variant="secondary" disabled={staffActionId === item._id} onClick={() => void changeStaffStatus(item)}>
+                        {item.status === "active" ? "Deactivate" : "Activate"}
+                      </Button>
+                      <Button type="button" variant="danger" disabled={staffActionId === item._id} onClick={() => void removeStaff(item)}>
+                        <Trash2 size={13} /> Remove
+                      </Button>
                     </div>
                   </div>
-                ))}
+                )) : (
+                  <EmptyState title="No matching staff" body="Try a different search or status filter." />
+                )}
               </div>
             ) : (
               <EmptyState
@@ -523,11 +748,28 @@ export function ShopSettings() {
           </SectionCard>
 
           <SectionCard
-            title="Add Staff Member"
-            subtitle="Create a staff account for your shop."
+            title={editingStaffId ? "Edit Staff Member" : "Add Staff Member"}
+            subtitle={editingStaffId ? "Update staff details and access permissions." : "Create a staff account for your shop."}
             icon={<Users size={25} />}
           >
-            <form className="space-y-4" onSubmit={addStaff}>
+            <form className="space-y-4" onSubmit={saveStaff}>
+              <Field label="Staff role">
+                <Select
+                  value={member.staffRole}
+                  onChange={(event) => {
+                    const staffRole = event.target.value as StaffRole;
+                    setMember({
+                      ...member,
+                      staffRole,
+                      permissions: staffRole === "custom"
+                        ? member.permissions
+                        : staffRolePresets[staffRole],
+                    });
+                  }}
+                >
+                  {staffRoleOptions.map((option) => <option key={option.value} value={option.value}>{option.label}</option>)}
+                </Select>
+              </Field>
               <Field label="Full name">
                 <Input
                   value={member.name}
@@ -536,6 +778,7 @@ export function ShopSettings() {
                   }
                   placeholder="Enter staff name"
                   required
+                  minLength={2}
                 />
               </Field>
 
@@ -547,6 +790,7 @@ export function ShopSettings() {
                   }
                   placeholder="Enter mobile number"
                   required
+                  minLength={8}
                 />
               </Field>
 
@@ -562,21 +806,46 @@ export function ShopSettings() {
                 />
               </Field>
 
-              <Field label="Password">
+              <Field label={editingStaffId ? "New password (optional)" : "Password"}>
                 <Input
                   type="password"
                   value={member.password}
                   onChange={(event) =>
                     setMember({ ...member, password: event.target.value })
                   }
-                  placeholder="Create a password"
-                  required
+                  placeholder={editingStaffId ? "Leave blank to keep current password" : "Create a password"}
+                  required={!editingStaffId}
+                  minLength={8}
                 />
               </Field>
 
-              <Button className="w-full !bg-gradient-to-r !from-purple-600 !to-fuchsia-600 !text-white">
-                Add staff member
+              <fieldset className="space-y-2 rounded-xl border border-[#f0e1f3] p-3">
+                <legend className="px-1 text-sm font-bold text-[#392044]">Permissions</legend>
+                {staffPermissionOptions.map((option) => (
+                  <label key={option.value} className="flex items-center gap-2 text-xs text-[#684575]">
+                    <input
+                      type="checkbox"
+                      checked={member.permissions.includes(option.value)}
+                      onChange={(event) => setMember({
+                        ...member,
+                        staffRole: "custom",
+                        permissions: event.target.checked
+                          ? [...new Set([...member.permissions, option.value])]
+                          : member.permissions.filter((permission) => permission !== option.value),
+                      })}
+                      className="accent-[#9200b8]"
+                    />
+                    {option.label}
+                  </label>
+                ))}
+              </fieldset>
+
+              <div className="flex gap-2">
+                {editingStaffId && <Button type="button" variant="secondary" className="flex-1" onClick={resetStaffForm}><X size={15} /> Cancel</Button>}
+                <Button disabled={staffActionId === "form"} className="flex-1 !bg-gradient-to-r !from-purple-600 !to-fuchsia-600 !text-white">
+                  {staffActionId === "form" ? "Saving..." : editingStaffId ? "Save Staff Changes" : "Add staff member"}
               </Button>
+              </div>
             </form>
           </SectionCard>
         </div>
@@ -594,36 +863,32 @@ export function ShopSettings() {
               title="New customer"
               description="Receive a notification when a new customer joins your shop."
               checked={settings.notifications.newCustomer}
-              onChange={(value) =>
-                updateNotification("newCustomer", value)
-              }
+              disabled={savingSettings}
+              onChange={(value) => saveToggle("notifications", "newCustomer", value)}
             />
 
             <Toggle
               title="Reward redeemed"
               description="Get notified when a customer redeems a reward."
               checked={settings.notifications.rewardRedeemed}
-              onChange={(value) =>
-                updateNotification("rewardRedeemed", value)
-              }
+              disabled={savingSettings}
+              onChange={(value) => saveToggle("notifications", "rewardRedeemed", value)}
             />
 
             <Toggle
               title="Offer expiry"
               description="Receive reminders about offers approaching their expiry."
               checked={settings.notifications.offerExpiry}
-              onChange={(value) =>
-                updateNotification("offerExpiry", value)
-              }
+              disabled={savingSettings}
+              onChange={(value) => saveToggle("notifications", "offerExpiry", value)}
             />
 
             <Toggle
               title="Daily summary"
               description="Receive a summary of your shop's daily loyalty activity."
               checked={settings.notifications.dailySummary}
-              onChange={(value) =>
-                updateNotification("dailySummary", value)
-              }
+              disabled={savingSettings}
+              onChange={(value) => saveToggle("notifications", "dailySummary", value)}
             />
           </SectionCard>
 
@@ -730,11 +995,10 @@ export function ShopSettings() {
           >
             <Toggle
               title="Automatic reset after redemption"
-              description="Reset customer progress after a reward is redeemed."
+              description="Reset progress and start a new cycle after redemption. When off, the card is completed and progress is retained."
               checked={settings.loyalty.autoResetAfterRedemption}
-              onChange={(value) =>
-                updateLoyalty("autoResetAfterRedemption", value)
-              }
+              disabled={savingSettings}
+              onChange={(value) => saveToggle("loyalty", "autoResetAfterRedemption", value)}
             />
 
             <div className="pt-4">
@@ -742,7 +1006,10 @@ export function ShopSettings() {
                 <Input
                   type="number"
                   min="0"
+                  className="shop-settings-number-input"
                   value={settings.loyalty.minimumPurchaseAmount}
+                  disabled={savingSettings}
+                  onWheel={(event) => event.currentTarget.blur()}
                   onChange={(event) =>
                     updateLoyalty(
                       "minimumPurchaseAmount",
@@ -762,6 +1029,7 @@ export function ShopSettings() {
             <Field label="QR token validity">
               <Select
                 value={String(settings.qr.tokenValidityMinutes)}
+                disabled={savingSettings}
                 onChange={(event) =>
                   updateQR(Number(event.target.value))
                 }
@@ -782,6 +1050,47 @@ export function ShopSettings() {
                 QR tokens will remain valid for the selected duration.
                 Shorter validity can help limit the time a token can be reused.
               </p>
+            </div>
+          </SectionCard>
+
+          <SectionCard
+            title="Shop QR Code"
+            subtitle="Display, download, print or securely rotate your shop code."
+            icon={<QrCode size={25} />}
+            className="xl:col-span-2"
+          >
+            <div className="grid items-center gap-5 sm:grid-cols-[180px_1fr]">
+              <div className="shop-settings-qr-print flex flex-col items-center gap-3 rounded-2xl border border-[#f0e1f3] bg-[#fcf7fd] p-4">
+                <p className="text-sm font-extrabold text-[#392044]">{query.data?.name ?? "Your shop"}</p>
+                {query.data?.shopId ? (
+                  <QRCodeImage
+                    value={`${window.location.origin}/customer/explore?shopId=${encodeURIComponent(String(query.data.shopId))}`}
+                    size={148}
+                    alt={`QR code to explore offers at ${query.data.name ?? "your shop"}`}
+                    className="h-[148px] w-[148px]"
+                    onGenerated={setShopQrDataUrl}
+                  />
+                ) : <Skeleton className="h-[148px] w-[148px]" />}
+                <p className="text-[10px] font-bold uppercase tracking-wide text-[#927d99]">Shop code</p>
+                <p className="font-mono text-lg font-black tracking-[0.14em] text-[#7c2798]">{query.data?.shopCode ?? "Loading…"}</p>
+              </div>
+              <div className="space-y-3">
+                <p className="text-sm leading-6 text-[#927d99]">
+                  Customers can scan this code to open your shop and browse live offers. The QR link uses your shop identity, so rotating the manual shop code does not invalidate printed QR links or loyalty cards.
+                </p>
+                <div className="flex flex-wrap gap-2 shop-settings-qr-actions">
+                  <Button type="button" variant="secondary" disabled={!shopQrDataUrl} onClick={downloadShopQr}>
+                    <Download size={15} /> Download QR
+                  </Button>
+                  <Button type="button" variant="secondary" disabled={!shopQrDataUrl} onClick={() => window.print()}>
+                    <Printer size={15} /> Print QR
+                  </Button>
+                  <Button type="button" variant="secondary" disabled={regeneratingQr} onClick={() => void regenerateShopCode()}>
+                    <RefreshCw size={15} className={regeneratingQr ? "animate-spin" : ""} />
+                    {regeneratingQr ? "Generating…" : "Regenerate shop code"}
+                  </Button>
+                </div>
+              </div>
             </div>
           </SectionCard>
         </div>
@@ -841,11 +1150,12 @@ export function ShopSettings() {
             </div>
 
             <Button
+              disabled={savingSettings}
               onClick={saveSettings}
               className="!bg-gradient-to-r !from-purple-600 !to-fuchsia-600 !text-white shadow-md shadow-purple-200"
             >
               <Save size={16} />
-              Save Settings
+              {savingSettings ? "Saving..." : "Save Settings"}
             </Button>
           </div>
         )}

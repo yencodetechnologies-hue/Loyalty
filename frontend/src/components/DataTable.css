@@ -1,0 +1,11 @@
+.data-table th,.data-table td { padding: 1rem 1.25rem; vertical-align: middle; }
+.data-table th > span { display: inline-flex; align-items: center; gap: 7px; }
+.data-table th.align-center,.data-table td.align-center { text-align: center; }
+.data-table th.align-center > span { justify-content: center; }
+.data-table th.align-right,.data-table td.align-right { text-align: right; }
+.data-table th.align-right > span { justify-content: flex-end; }
+.data-table tbody tr { border-top: 1px solid #eadcf0; background: #ffffffcc; transition: background-color 120ms ease; }
+.data-table tbody tr:hover { background: #faf3fc; }
+.data-table-compact { min-width: 540px; font-size: 11px; }
+.data-table-compact th { padding: 7px 12px; font-size: 10px; }
+.data-table-compact td { padding: 7px 12px; font-size: 11px; }

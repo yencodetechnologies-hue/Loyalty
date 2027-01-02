@@ -148,14 +148,14 @@ export function AdminDashboard() {
 
       <section className="grid gap-2.5 lg:grid-cols-3">
         <article className={panelClass}>
-          <div className="mb-2 flex items-center justify-between"><h2 className="flex items-center gap-1.5 text-xs font-extrabold text-[#291047]"><Activity size={15} className="text-[#b71bbd]" />Recent Transactions</h2><Link to="/admin/transactions" className="flex items-center gap-1 text-[8px] font-bold text-[#a10bae]">View all <ArrowRight size={11} /></Link></div>
+          <div className="mb-3 flex items-center justify-between"><h2 className="flex items-center gap-1.5 text-sm font-extrabold text-[#291047]"><Activity size={17} className="text-[#b71bbd]" />Recent Transactions</h2><Link to="/admin/transactions" className="flex items-center gap-1 text-xs font-bold text-[#a10bae]">View all <ArrowRight size={13} /></Link></div>
           <div className="space-y-1.5">
             {transactions.slice(0, 2).map((item) => (
-              <div key={item._id} className="flex items-center gap-1.5 rounded-[5px] border border-[#f0def3] bg-[#fffafd] px-1.5 py-1">
+              <div key={item._id} className="flex min-h-12 items-center gap-2 rounded-[5px] border border-[#f0def3] bg-[#fffafd] px-2 py-1.5">
                 <span className={"flex h-5 w-5 shrink-0 items-center justify-center rounded-[5px] " + (item.type === "redemption" ? "bg-pink-100 text-pink-600" : "bg-purple-100 text-purple-700")}>{item.type === "redemption" ? <Gift size={11} /> : <Ticket size={11} />}</span>
-                <span className="min-w-0 flex-1"><span className="block truncate text-[7px] font-extrabold text-[#351044]">{item.type === "redemption" ? "Reward redeemed" : (item.stampsEarned ?? 1) + " loyalty stamp earned"}</span><span className="block truncate text-[6px] text-[#756381]">{item.shopId?.name ?? "Shop"} · {item.offerId?.title ?? item.customerId?.name ?? "Loyalty activity"}</span></span>
-                <span className="shrink-0 text-[6px] text-[#756381]">{formatDate(item.createdAt)}</span>
-                <span className="rounded-full bg-[#e2f7e9] px-1 py-0.5 text-[6px] font-bold text-[#25864c]">{item.status === "completed" ? "Completed" : item.status}</span>
+                <span className="min-w-0 flex-1"><span className="block truncate text-xs font-extrabold text-[#351044]">{item.type === "redemption" ? "Reward redeemed" : (item.stampsEarned ?? 1) + " loyalty stamp earned"}</span><span className="block truncate text-[11px] text-[#756381]">{item.shopId?.name ?? "Shop"} · {item.offerId?.title ?? item.customerId?.name ?? "Loyalty activity"}</span></span>
+                <span className="shrink-0 text-[11px] text-[#756381]">{formatDate(item.createdAt)}</span>
+                <span className="rounded-full bg-[#e2f7e9] px-2 py-1 text-[11px] font-bold text-[#25864c]">{item.status === "completed" ? "Completed" : item.status}</span>
               </div>
             ))}
             {transactions.length === 0 && <p className="py-5 text-center text-[9px] text-[#81728d]">No transactions yet.</p>}
@@ -163,12 +163,12 @@ export function AdminDashboard() {
         </article>
 
         <article className={panelClass}>
-          <h2 className="mb-2 flex items-center gap-1.5 text-xs font-extrabold text-[#291047]"><Gift size={15} className="text-[#c323c6]" />Rewards Overview</h2>
+          <h2 className="mb-3 flex items-center gap-1.5 text-sm font-extrabold text-[#291047]"><Gift size={17} className="text-[#c323c6]" />Rewards Overview</h2>
           <div className="flex items-center gap-3">
             <div className="relative h-[76px] w-[76px] shrink-0" style={{ borderRadius: "50%", background: rewardTotal ? rewardRing : "#eadcf1" }}>
-              <div className="bg-white text-center" style={{ position: "absolute", top: 9, right: 9, bottom: 9, left: 9, borderRadius: "50%", display: "flex", flexDirection: "column", alignItems: "center", justifyContent: "center" }}><span className="text-sm font-extrabold text-[#291047]">{rewardTotal}</span><span className="text-[7px] text-[#766380]">Total</span></div>
+              <div className="bg-white text-center" style={{ position: "absolute", top: 9, right: 9, bottom: 9, left: 9, borderRadius: "50%", display: "flex", flexDirection: "column", alignItems: "center", justifyContent: "center" }}><span className="text-base font-extrabold text-[#291047]">{rewardTotal}</span><span className="text-[11px] text-[#766380]">Total</span></div>
             </div>
-            <div className="min-w-0 flex-1 space-y-1 text-[8px]">
+            <div className="min-w-0 flex-1 space-y-2 text-xs">
               {[
                 { label: "Redeemed", value: rewardCounts.redeemed, color: "bg-[#ce2bc9]" },
                 { label: "Available", value: rewardCounts.available, color: "bg-[#9e3de0]" },
@@ -179,9 +179,9 @@ export function AdminDashboard() {
         </article>
 
         <article className={panelClass}>
-          <div className="mb-2 flex items-center justify-between"><h2 className="flex items-center gap-1.5 text-xs font-extrabold text-[#291047]"><Store size={15} className="text-[#c323c6]" />Top Shops</h2><Link to="/admin/shops" className="flex items-center gap-1 text-[8px] font-bold text-[#a10bae]">View all <ArrowRight size={11} /></Link></div>
+          <div className="mb-3 flex items-center justify-between"><h2 className="flex items-center gap-1.5 text-sm font-extrabold text-[#291047]"><Store size={17} className="text-[#c323c6]" />Top Shops</h2><Link to="/admin/shops" className="flex items-center gap-1 text-xs font-bold text-[#a10bae]">View all <ArrowRight size={13} /></Link></div>
           <div className="space-y-1.5">
-            {topShops.map((shop, index) => <div key={shop._id} className="flex items-center gap-1.5 rounded-[5px] border border-[#f0def3] bg-[#fffafd] px-1.5 py-1"><span className={"flex h-4 w-4 items-center justify-center rounded-full text-[7px] font-extrabold " + (index === 0 ? "bg-[#ffe9bf] text-[#d99116]" : "bg-[#eee5f5] text-[#927da3]")}>{index + 1}</span><span className="flex h-4 w-4 items-center justify-center rounded-[4px] bg-pink-100 text-pink-600"><Store size={10} /></span><span className="min-w-0 flex-1 truncate text-[7px] font-extrabold text-[#351044]">{shop.name}</span><span className="rounded-full bg-[#f2e5f8] px-1.5 py-0.5 text-[6px] font-bold text-[#75428b]">{shop.count} {shop.count === 1 ? "transaction" : "transactions"}</span></div>)}
+            {topShops.map((shop, index) => <div key={shop._id} className="flex min-h-10 items-center gap-2 rounded-[5px] border border-[#f0def3] bg-[#fffafd] px-2 py-1.5"><span className={"flex h-6 w-6 items-center justify-center rounded-full text-[11px] font-extrabold " + (index === 0 ? "bg-[#ffe9bf] text-[#d99116]" : "bg-[#eee5f5] text-[#927da3]")}>{index + 1}</span><span className="flex h-6 w-6 items-center justify-center rounded-[4px] bg-pink-100 text-pink-600"><Store size={13} /></span><span className="min-w-0 flex-1 truncate text-xs font-extrabold text-[#351044]">{shop.name}</span><span className="rounded-full bg-[#f2e5f8] px-2 py-1 text-[11px] font-bold text-[#75428b]">{shop.count} {shop.count === 1 ? "transaction" : "transactions"}</span></div>)}
             {!shopsQuery.isLoading && topShops.length === 0 && <p className="py-5 text-center text-[9px] text-[#81728d]">No shops yet.</p>}
           </div>
         </article>

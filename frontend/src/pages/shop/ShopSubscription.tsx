@@ -1,6 +1,6 @@
 import { useState } from "react";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
-import { CheckCircle2, CreditCard, Crown, Gift, History, Layers3, Loader2, RefreshCw } from "lucide-react";
+import { CheckCircle2, ChevronLeft, ChevronRight, CreditCard, Crown, Download, Gift, History, Layers3, Loader2, RefreshCw } from "lucide-react";
 import { toast } from "sonner";
 import { api, apiError } from "../../services/api";
 import { ErrorState, Skeleton } from "../../components/ui";
@@ -25,6 +25,7 @@ type Plan = {
 
 type CurrentSubscription = {
   _id: string;
+  planId?: string | { _id: string; trialDays?: number };
   planName: string;
   amountMonthly: number;
   currency: string;
@@ -32,16 +33,31 @@ type CurrentSubscription = {
   gateway: "razorpay" | "free" | "admin";
   currentPeriodEnd?: string;
   cancelAtCycleEnd: boolean;
+  gatewaySubscriptionId?: string;
 };
 
-type SubscriptionHistoryItem = {
+type SubscriptionData = {
+  plans: Plan[];
+  current: CurrentSubscription | null;
+  trialUsedPlanIds: string[];
+};
+
+type SubscriptionTransaction = {
   _id: string;
+  transactionId: string;
+  orderId?: string;
+  paymentId?: string;
   planName: string;
-  amountMonthly: number;
+  amount: number;
   currency: string;
   status: string;
   createdAt: string;
-  charges: Array<{ paymentId: string; amount: number; currency: string; status: string; paidAt: string }>;
+  method?: string;
+  failureReason?: string;
+  invoiceNumber?: string;
+  billingPeriodStart?: string;
+  billingPeriodEnd?: string;
+  paidAt?: string;
 };
 
 const entitlementLabels: Record<string, string> = {
@@ -52,18 +68,21 @@ const entitlementLabels: Record<string, string> = {
 
 type RazorpayCheckoutOptions = {
   key: string;
-  subscription_id: string;
+  order_id: string;
+  amount: number;
+  currency: string;
   name: string;
   description: string;
   prefill?: { name?: string; email?: string; contact?: string };
   theme: { color: string };
-  handler: (result: { razorpay_payment_id: string; razorpay_subscription_id: string; razorpay_signature: string }) => void;
+  handler: (result: { razorpay_payment_id: string; razorpay_order_id: string; razorpay_signature: string }) => void;
   modal: { ondismiss: () => void };
 };
 
 type RazorpayCheckoutInstance = {
   open: () => void;
-  on: (event: "payment.failed", handler: (result: { error?: { description?: string } }) => void) => void;
+  close?: () => void;
+  on: (event: "payment.failed", handler: (result: { error?: { description?: string; metadata?: { order_id?: string; payment_id?: string } } }) => void) => void;
 };
 
 type RazorpayWindow = Window & {
@@ -76,6 +95,7 @@ function loadRazorpay() {
     if (browser.Razorpay) return resolve(true);
     const existing = document.querySelector<HTMLScriptElement>("script[data-razorpay-checkout]");
     if (existing) {
+      if (browser.Razorpay) return resolve(true);
       existing.addEventListener("load", () => resolve(Boolean(browser.Razorpay)), { once: true });
       existing.addEventListener("error", () => resolve(false), { once: true });
       return;
@@ -96,17 +116,25 @@ export function ShopSubscription({ showHeader = true }: { showHeader?: boolean }
   const client = useQueryClient();
   const [busyPlanId, setBusyPlanId] = useState("");
   const [cancelling, setCancelling] = useState(false);
+  const [billingStatus, setBillingStatus] = useState("all");
+  const [billingPage, setBillingPage] = useState(1);
+  const [downloadingInvoiceId, setDownloadingInvoiceId] = useState("");
   const query = useQuery({
     queryKey: ["shop-subscription"],
-    queryFn: async () => (await api.get("/shop/subscription")).data.data as {
-      plans: Plan[];
-      current: CurrentSubscription | null;
-      history: SubscriptionHistoryItem[];
-    },
+    queryFn: async () => (await api.get("/shop/subscription")).data.data as SubscriptionData,
+  });
+  const transactionsQuery = useQuery({
+    queryKey: ["shop-subscription-transactions", billingStatus, billingPage],
+    queryFn: async () => (await api.get("/shop/subscription/transactions", {
+      params: { status: billingStatus, page: billingPage, limit: 10 },
+    })).data.data as { items: SubscriptionTransaction[]; total: number; page: number; pages: number },
   });
 
   async function refresh() {
-    await client.invalidateQueries({ queryKey: ["shop-subscription"] });
+    await Promise.all([
+      client.invalidateQueries({ queryKey: ["shop-subscription"] }),
+      client.invalidateQueries({ queryKey: ["shop-subscription-transactions"] }),
+    ]);
   }
 
   async function choosePlan(plan: Plan) {
@@ -116,7 +144,10 @@ export function ShopSubscription({ showHeader = true }: { showHeader?: boolean }
       const checkout = response.data.data as {
         free?: boolean;
         keyId?: string;
-        subscriptionId?: string;
+        orderId?: string;
+        transactionId?: string;
+        amount?: number;
+        currency?: string;
         prefill?: { name?: string; email?: string; contact?: string };
       };
       if (checkout.free) {
@@ -126,7 +157,7 @@ export function ShopSubscription({ showHeader = true }: { showHeader?: boolean }
         return;
       }
 
-      if (!checkout.keyId || !checkout.subscriptionId) {
+      if (!checkout.keyId || !checkout.orderId || !checkout.amount || !checkout.currency) {
         throw new Error("Payment checkout could not be started. Please contact support.");
       }
       const loaded = await loadRazorpay();
@@ -135,42 +166,68 @@ export function ShopSubscription({ showHeader = true }: { showHeader?: boolean }
         throw new Error("Payment checkout did not load. Check your connection and try again.");
       }
 
+      let paymentHandled = false;
       const instance = new browser.Razorpay({
         key: checkout.keyId,
-        subscription_id: checkout.subscriptionId,
+        order_id: checkout.orderId,
+        amount: checkout.amount,
+        currency: checkout.currency,
         name: "Loyalty Rewards",
-        description: `${plan.name} · monthly subscription`,
+        description: `${plan.name} · one month. Renewal is manual; no automatic charges are made.`,
         prefill: checkout.prefill,
         theme: { color: "#9637a8" },
         handler: (result) => {
+          paymentHandled = true;
           void api.post("/shop/subscription/verify", {
             paymentId: result.razorpay_payment_id,
-            subscriptionId: result.razorpay_subscription_id,
+            orderId: result.razorpay_order_id || checkout.orderId,
             signature: result.razorpay_signature,
           }).then(async () => {
-            toast.success("Payment verified. Your subscription status is updating.");
+            toast.success("Payment verified and subscription activated.");
             setBusyPlanId("");
             await refresh();
           }).catch((error: unknown) => {
             setBusyPlanId("");
             toast.error(apiError(error));
+            void refresh();
           });
         },
-        modal: { ondismiss: () => setBusyPlanId("") },
+        modal: {
+          ondismiss: () => {
+            if (!paymentHandled) {
+              void api.post("/shop/subscription/payment-failure", {
+                orderId: checkout.orderId,
+                status: "cancelled",
+                reason: "Checkout was closed before payment completed.",
+              }).then(refresh).catch((error: unknown) => toast.error(apiError(error)));
+            }
+            setBusyPlanId("");
+          },
+        },
       });
       instance.on("payment.failed", (result) => {
+        paymentHandled = true;
+        const orderId = result.error?.metadata?.order_id || checkout.orderId;
+        const paymentId = result.error?.metadata?.payment_id;
+        void api.post("/shop/subscription/payment-failure", {
+          orderId,
+          paymentId,
+          status: "failed",
+          reason: result.error?.description || "Payment was not completed.",
+        }).then(refresh).catch((error: unknown) => toast.error(apiError(error)));
         toast.error(result.error?.description || "Payment was not completed.");
         setBusyPlanId("");
+        instance.close?.();
       });
       instance.open();
     } catch (error) {
-      toast.error(error instanceof Error ? error.message : apiError(error));
+      toast.error(apiError(error));
       setBusyPlanId("");
     }
   }
 
   async function cancelPlan() {
-    if (!window.confirm("Cancel automatic renewal at the end of this billing period?")) return;
+    if (!window.confirm("End this subscription at the current billing-period end? Access remains active until then, and no further payment will be taken.")) return;
     setCancelling(true);
     try {
       await api.post("/shop/subscription/cancel");
@@ -183,29 +240,46 @@ export function ShopSubscription({ showHeader = true }: { showHeader?: boolean }
     }
   }
 
+  async function downloadInvoice(transaction: SubscriptionTransaction) {
+    setDownloadingInvoiceId(transaction._id);
+    try {
+      const response = await api.get(
+        `/shop/subscription/transactions/${transaction._id}/invoice`,
+        { responseType: "blob" },
+      );
+      const url = URL.createObjectURL(response.data as Blob);
+      const link = document.createElement("a");
+      link.href = url;
+      link.download = `${transaction.invoiceNumber ?? transaction.transactionId}.html`;
+      document.body.appendChild(link);
+      link.click();
+      link.remove();
+      window.setTimeout(() => URL.revokeObjectURL(url), 1000);
+    } catch (error) {
+      toast.error(apiError(error));
+    } finally {
+      setDownloadingInvoiceId("");
+    }
+  }
+
   if (query.isLoading) return <Skeleton className="h-48" />;
   if (query.isError) return <ErrorState message={apiError(query.error)} />;
   if (!query.data) return <ErrorState message="Subscription data could not be loaded." />;
 
   const current = query.data.current;
-  const hasCurrent = Boolean(current && ["created", "authenticated", "active", "past_due"].includes(current.status));
-  const blocksPlanChange = hasCurrent && current?.gateway === "razorpay" && current?.status !== "created";
-  const billingRows = query.data.history.flatMap((item) => item.charges.length
-    ? item.charges.map((charge) => [
-        new Date(charge.paidAt).toLocaleDateString("en-IN"),
-        item.planName,
-        `${charge.currency} ${(charge.amount / 100).toLocaleString("en-IN")}`,
-        <span className="capitalize">{charge.status}</span>,
-        <span className="font-mono text-xs">{charge.paymentId}</span>,
-      ])
-    : [[
-        new Date(item.createdAt).toLocaleDateString("en-IN"),
-        item.planName,
-        `${item.currency} ${item.amountMonthly.toLocaleString("en-IN")}`,
-        <span className="capitalize">{item.status.replaceAll("_", " ")}</span>,
-        "—",
-      ]]
+  const hasCurrent = Boolean(current && (
+    ["created", "authenticated", "active", "past_due"].includes(current.status) ||
+    (current.status === "cancelled" && current.cancelAtCycleEnd && current.currentPeriodEnd && new Date(current.currentPeriodEnd) > new Date())
+  ));
+  const blocksPlanChange = Boolean(current?.gatewaySubscriptionId);
+  const currentPlanId = typeof current?.planId === "string" ? current.planId : current?.planId?._id;
+  const isTrial = current?.gateway === "free" && (
+    (typeof current.planId === "object" && (current.planId?.trialDays ?? 0) > 0) ||
+    current.planName === "Free Trial"
   );
+  const trialDaysRemaining = current?.currentPeriodEnd
+    ? Math.max(0, Math.ceil((new Date(current.currentPeriodEnd).getTime() - Date.now()) / 86_400_000))
+    : 0;
   const featuredPlan = query.data.plans.reduce<Plan | null>((best, plan) => !best || plan.priceMonthly > best.priceMonthly ? plan : best, null);
   const formatMoney = (amount: number, currency = "INR") => new Intl.NumberFormat("en-IN", {
     style: "currency",
@@ -215,15 +289,50 @@ export function ShopSubscription({ showHeader = true }: { showHeader?: boolean }
   const nextBilling = current?.currentPeriodEnd
     ? new Date(current.currentPeriodEnd).toLocaleDateString("en-IN", { day: "2-digit", month: "short", year: "numeric" })
     : "–";
+  const transactionItems = transactionsQuery.data?.items ?? [];
+  const billingRows = transactionItems.map((transaction) => {
+    const transactionDate = transaction.paidAt ?? transaction.createdAt;
+    const period = transaction.billingPeriodStart && transaction.billingPeriodEnd
+      ? `${new Date(transaction.billingPeriodStart).toLocaleDateString("en-IN")} – ${new Date(transaction.billingPeriodEnd).toLocaleDateString("en-IN")}`
+      : "—";
+    return [
+      <span title={transaction.transactionId}>
+        {new Date(transactionDate).toLocaleDateString("en-IN")}
+        <small className="block max-w-32 truncate font-mono text-[9px]">{transaction.transactionId}</small>
+      </span>,
+      transaction.planName,
+      formatMoney(transaction.amount / 100, transaction.currency),
+      transaction.method ?? "—",
+      <span className="capitalize" title={transaction.failureReason ?? undefined}>{transaction.status.replaceAll("_", " ")}</span>,
+      period,
+      transaction.status === "paid" ? (
+        <button
+          type="button"
+          className="inline-flex items-center gap-1 text-xs font-bold text-[#8621a2] disabled:opacity-50"
+          disabled={downloadingInvoiceId === transaction._id}
+          onClick={() => void downloadInvoice(transaction)}
+          title={`Download invoice ${transaction.invoiceNumber ?? ""}`}
+        >
+          <Download size={13} />
+          {downloadingInvoiceId === transaction._id ? "Downloading…" : "Invoice"}
+        </button>
+      ) : "—",
+    ];
+  });
+  const currentStatusLabel = current?.status.replaceAll("_", " ") ?? "";
 
   return (
     <div className="shop-subscription-page">
-      {showHeader && <ShopPageHero title="Subscription" description="Choose a plan and manage your shop’s recurring billing." image={subscriptionHero} imageAlt="Subscription calendar and crown" />}
+      {showHeader && <ShopPageHero title="Subscription" description="Choose a plan and manage shop billing. Premium renewals are manual; no automatic charges are made." image={subscriptionHero} imageAlt="Subscription calendar and crown" />}
 
       <section className="subscription-summary" aria-label="Subscription summary">
         <article className="subscription-summary-card summary-current">
           <span className="subscription-summary-icon"><CreditCard size={17} /></span>
-          <span><small>Current Plan</small><strong>{hasCurrent && current ? current.planName : "No active plan"}</strong></span>
+          <span>
+            <small>Current Plan</small>
+            <strong>{hasCurrent && current ? current.status === "created" ? `Payment pending · ${current.planName}` : current.planName : "No active plan"}</strong>
+            {hasCurrent && current && <small className="capitalize">{isTrial && current.status === "active" ? `${trialDaysRemaining} trial days remaining` : currentStatusLabel}</small>}
+          </span>
           {hasCurrent && current?.cancelAtCycleEnd && <i className="summary-cancelled">Ending</i>}
         </article>
         <article className="subscription-summary-card summary-cost">
@@ -232,7 +341,7 @@ export function ShopSubscription({ showHeader = true }: { showHeader?: boolean }
         </article>
         <article className="subscription-summary-card summary-next">
           <span className="subscription-summary-icon"><RefreshCw size={17} /></span>
-          <span><small>Next Billing</small><strong>{hasCurrent ? nextBilling : "–"}</strong></span>
+          <span><small>{isTrial ? "Trial Ends" : "Next Billing"}</small><strong>{hasCurrent ? nextBilling : "–"}</strong></span>
         </article>
       </section>
 
@@ -242,8 +351,10 @@ export function ShopSubscription({ showHeader = true }: { showHeader?: boolean }
           {!canManage && <p className="subscription-owner-note">Only the shop owner can change the billing plan.</p>}
           {query.data.plans.length ? <div className="subscription-plan-list">
             {query.data.plans.map((plan) => {
-              const isCurrent = current?.planName === plan.name;
-              const trialUsed = plan.trialDays > 0 && query.data.history.some((item) => item.planName === plan.name);
+              const isCurrent = currentPlanId ? currentPlanId === plan._id : current?.planName === plan.name;
+              const pendingCurrent = isCurrent && current?.status === "created";
+              const canRenewCurrent = isCurrent && plan.priceMonthly > 0 && hasCurrent && current?.status !== "created" && !blocksPlanChange;
+              const trialUsed = plan.trialDays > 0 && query.data.trialUsedPlanIds.includes(plan._id);
               const recommended = featuredPlan?._id === plan._id;
               return <article key={plan._id} className={`subscription-plan-card${isCurrent ? " is-current" : ""}`}>
                 <img className="subscription-plan-gift" src={subscriptionPlanGift} alt="" />
@@ -256,8 +367,13 @@ export function ShopSubscription({ showHeader = true }: { showHeader?: boolean }
                   </div>
                 </div>
                   {(plan.features.length > 0 || plan.entitlements?.length > 0) && <ul className="subscription-features">{(plan.features.length ? plan.features : plan.entitlements.map((feature) => entitlementLabels[feature] ?? feature)).slice(0, 4).map((feature) => <li key={feature}><CheckCircle2 size={12} fill="currentColor" />{feature}</li>)}</ul>}
-                <button type="button" onClick={() => void choosePlan(plan)} disabled={!canManage || busyPlanId !== "" || blocksPlanChange || isCurrent || trialUsed} className="subscription-plan-action">
-                  {busyPlanId === plan._id ? <><Loader2 size={14} className="animate-spin" />Starting checkout…</> : isCurrent && current?.status === "created" ? "Retry checkout" : isCurrent ? "Current plan" : trialUsed ? "Trial used" : plan.trialDays > 0 ? "Start free trial" : plan.priceMonthly === 0 ? "Choose free plan" : <><Crown size={14} fill="currentColor" />Subscribe</>}
+                <button
+                  type="button"
+                  onClick={() => void choosePlan(plan)}
+                  disabled={!canManage || busyPlanId !== "" || blocksPlanChange || (isCurrent && !pendingCurrent && !canRenewCurrent) || (trialUsed && !pendingCurrent)}
+                  className="subscription-plan-action"
+                >
+                  {busyPlanId === plan._id ? <><Loader2 size={14} className="animate-spin" />Starting checkout…</> : pendingCurrent ? "Retry checkout" : canRenewCurrent ? "Renew Premium" : isCurrent ? "Current plan" : trialUsed ? "Trial used" : plan.trialDays > 0 ? "Start free trial" : plan.priceMonthly === 0 ? "Choose free plan" : <><Crown size={14} fill="currentColor" />Subscribe</>}
                 </button>
               </article>;
             })}
@@ -266,8 +382,55 @@ export function ShopSubscription({ showHeader = true }: { showHeader?: boolean }
 
         <section className="subscription-panel billing-history-panel">
           <h2><History size={17} />Billing History</h2>
-          {canManage && hasCurrent && current && !current.cancelAtCycleEnd && current.amountMonthly > 0 && <button type="button" onClick={() => void cancelPlan()} disabled={cancelling} className="subscription-cancel-action">{cancelling ? "Cancelling…" : "Cancel renewal"}</button>}
-          {billingRows.length ? <div className="subscription-billing-table"><DataTable columns={["Date", "Plan", "Amount", "Status", "Payment reference"]} rows={billingRows} /></div> : <div className="subscription-history-empty"><img src={billingEmpty} alt="" /><h3>No billing history</h3><p>Payments and subscription changes will appear here.</p></div>}
+          {canManage && hasCurrent && current && !current.cancelAtCycleEnd && current.amountMonthly > 0 && current.status !== "created" && <button type="button" onClick={() => void cancelPlan()} disabled={cancelling} className="subscription-cancel-action">{cancelling ? "Cancelling…" : "Cancel subscription"}</button>}
+          <div className="subscription-billing-filters">
+            <label htmlFor="subscription-transaction-status">Status</label>
+            <select
+              id="subscription-transaction-status"
+              value={billingStatus}
+              onChange={(event) => {
+                setBillingStatus(event.target.value);
+                setBillingPage(1);
+              }}
+            >
+              <option value="all">All transactions</option>
+              <option value="pending">Pending</option>
+              <option value="authorized">Authorized</option>
+              <option value="paid">Paid</option>
+              <option value="failed">Failed</option>
+              <option value="cancelled">Cancelled</option>
+              <option value="refunded">Refunded</option>
+            </select>
+          </div>
+          {transactionsQuery.isError ? <ErrorState message={apiError(transactionsQuery.error)} /> : transactionsQuery.isLoading ? <Skeleton className="h-24" /> : billingRows.length ? (
+            <>
+              <div className="subscription-billing-table">
+                <DataTable
+                  compact
+                  columns={["Date / Transaction", "Plan", "Amount", "Method", "Status", "Billing period", "Invoice"]}
+                  rows={billingRows}
+                />
+              </div>
+              <div className="subscription-billing-pagination">
+                <span>{transactionsQuery.data?.total ?? 0} transaction(s)</span>
+                <div>
+                  <button
+                    type="button"
+                    aria-label="Previous billing page"
+                    disabled={billingPage <= 1}
+                    onClick={() => setBillingPage((page) => Math.max(1, page - 1))}
+                  ><ChevronLeft size={15} /></button>
+                  <span>Page {transactionsQuery.data?.page ?? billingPage} of {transactionsQuery.data?.pages ?? 1}</span>
+                  <button
+                    type="button"
+                    aria-label="Next billing page"
+                    disabled={billingPage >= (transactionsQuery.data?.pages ?? 1)}
+                    onClick={() => setBillingPage((page) => page + 1)}
+                  ><ChevronRight size={15} /></button>
+                </div>
+              </div>
+            </>
+          ) : <div className="subscription-history-empty"><img src={billingEmpty} alt="" /><h3>{billingStatus === "all" ? "No billing history" : "No matching transactions"}</h3><p>{billingStatus === "all" ? "Payments and payment attempts will appear here." : "Try selecting another payment status."}</p></div>}
         </section>
       </div>
     </div>

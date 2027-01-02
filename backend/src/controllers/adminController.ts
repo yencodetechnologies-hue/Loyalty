@@ -27,6 +27,7 @@ function shopFilter(req: Request) {
   const filter: Record<string, unknown> = {};
 
   if (req.query.status) filter.status = req.query.status;
+  if (req.query.city) filter.city = req.query.city;
 
   if (req.query.search) {
     const search = String(req.query.search);
@@ -406,18 +407,60 @@ export async function listCustomers(req: Request, res: Response) {
     ];
   }
 
-  const [items, total] = await Promise.all([
+  if (req.query.shopId) {
+    const shopId = String(req.query.shopId);
+    const customerIds = shopId === "unlinked"
+      ? []
+      : await LoyaltyCard.distinct("customerId", { shopId });
+    filter._id = shopId === "unlinked"
+      ? { $nin: await LoyaltyCard.distinct("customerId") }
+      : { $in: customerIds };
+  }
+
+  const [items, total, allCustomers, active, inactive, linkedIds] = await Promise.all([
     User.find(filter)
       .select("-passwordHash -refreshTokenHashes")
       .sort({ createdAt: -1 })
       .skip(skip)
       .limit(limit),
     User.countDocuments(filter),
+    User.countDocuments({ role: "customer" }),
+    User.countDocuments({ role: "customer", status: "active" }),
+    User.countDocuments({ role: "customer", status: "inactive" }),
+    LoyaltyCard.distinct("customerId"),
   ]);
+
+  const customerIds = items.map((customer) => customer._id);
+  const cards = customerIds.length
+    ? await LoyaltyCard.find({ customerId: { $in: customerIds } }).select("customerId shopId").lean()
+    : [];
+  const shopIds = [...new Set(cards.map((card) => String(card.shopId)))];
+  const shops = shopIds.length ? await Shop.find({ _id: { $in: shopIds } }).select("name").lean() : [];
+  const shopNames = new Map(shops.map((shop) => [String(shop._id), shop.name]));
+  const associatedByCustomer = new Map<string, Set<string>>();
+  cards.forEach((card) => {
+    const customerId = String(card.customerId);
+    const shopName = shopNames.get(String(card.shopId));
+    if (!shopName) return;
+    if (!associatedByCustomer.has(customerId)) associatedByCustomer.set(customerId, new Set());
+    associatedByCustomer.get(customerId)?.add(shopName);
+  });
 
   res.json({
     success: true,
-    data: pageResult(items, total, page, limit),
+    data: {
+      ...pageResult(items.map((customer) => ({
+        ...customer.toObject(),
+        associatedShops: [...(associatedByCustomer.get(String(customer._id)) ?? [])].map((name) => ({ name })),
+      })), total, page, limit),
+      stats: {
+        total: allCustomers,
+        active,
+        inactive,
+        linked: linkedIds.length,
+        unlinked: Math.max(0, allCustomers - linkedIds.length),
+      },
+    },
   });
 }
 
@@ -482,6 +525,22 @@ export async function listTransactions(req: Request, res: Response) {
   const { page, limit, skip } = pageParams(req);
   const filter = dateFilter(req);
 
+  if (req.query.search) {
+    const search = String(req.query.search).trim();
+    const expression = { $regex: search, $options: "i" };
+    const [customers, shops, offers] = await Promise.all([
+      User.find({ role: "customer", $or: [{ name: expression }, { mobile: expression }] }).distinct("_id"),
+      Shop.find({ name: expression }).distinct("_id"),
+      Offer.find({ title: expression }).distinct("_id"),
+    ]);
+    filter.$or = [
+      { transactionId: expression },
+      { customerId: { $in: customers } },
+      { shopId: { $in: shops } },
+      { offerId: { $in: offers } },
+    ];
+  }
+
   const [items, total] = await Promise.all([
     LoyaltyTransaction.find(filter)
       .sort({ createdAt: -1 })
@@ -529,8 +588,21 @@ export async function listRewards(req: Request, res: Response) {
 
   const filter: Record<string, unknown> = {};
 
+  if (req.query.shopId) filter.shopId = String(req.query.shopId);
   if (req.query.status) {
     filter.status = req.query.status;
+  }
+  if (req.query.search) {
+    const expression = { $regex: String(req.query.search).trim(), $options: "i" };
+    const [customers, shops] = await Promise.all([
+      User.distinct("_id", { role: "customer", $or: [{ name: expression }, { mobile: expression }] }),
+      Shop.distinct("_id", { name: expression }),
+    ]);
+    filter.$or = [
+      { title: expression },
+      { customerId: { $in: customers } },
+      { shopId: { $in: shops } },
+    ];
   }
 
   const [items, total] = await Promise.all([
@@ -552,16 +624,31 @@ export async function listRewards(req: Request, res: Response) {
 
 export async function listRedemptions(req: Request, res: Response) {
   const { page, limit, skip } = pageParams(req);
+  const filter: Record<string, unknown> = {};
+  if (req.query.shopId) filter.shopId = String(req.query.shopId);
+  if (req.query.search) {
+    const expression = { $regex: String(req.query.search).trim(), $options: "i" };
+    const [customers, shops, offers] = await Promise.all([
+      User.distinct("_id", { role: "customer", $or: [{ name: expression }, { mobile: expression }] }),
+      Shop.distinct("_id", { name: expression }),
+      Offer.distinct("_id", { title: expression }),
+    ]);
+    filter.$or = [
+      { customerId: { $in: customers } },
+      { shopId: { $in: shops } },
+      { offerId: { $in: offers } },
+    ];
+  }
 
   const [items, total] = await Promise.all([
-    RewardRedemption.find()
+    RewardRedemption.find(filter)
       .sort({ redeemedAt: -1 })
       .skip(skip)
       .limit(limit)
       .populate("shopId", "name")
       .populate("customerId", "name mobile")
       .populate("offerId", "title"),
-    RewardRedemption.countDocuments(),
+    RewardRedemption.countDocuments(filter),
   ]);
 
   res.json({
@@ -638,11 +725,28 @@ async function reportRows(type: string) {
 
 export async function reports(req: Request, res: Response) {
   const type = String(req.query.type ?? "transactions");
-  const rows = await reportRows(type);
+  const [rows, totalShops, totalCustomers, totalTransactions, rewardsRedeemed, stampTotals] = await Promise.all([
+    reportRows(type),
+    Shop.countDocuments(),
+    User.countDocuments({ role: "customer" }),
+    LoyaltyTransaction.countDocuments(),
+    Reward.countDocuments({ status: "redeemed" }),
+    LoyaltyTransaction.aggregate([{ $group: { _id: null, total: { $sum: "$stampsEarned" } } }]),
+  ]);
 
   res.json({
     success: true,
-    data: { type, rows },
+    data: {
+      type,
+      rows,
+      summary: {
+        totalShops,
+        totalCustomers,
+        totalTransactions,
+        rewardsRedeemed,
+        stampsIssued: stampTotals[0]?.total ?? 0,
+      },
+    },
   });
 }
 
@@ -773,6 +877,7 @@ export async function assignSubscription(req: Request, res: Response) {
     entitlements: plan.entitlements,
     gateway: "admin",
     status: "active",
+    ...(plan.trialDays > 0 ? { trialShopId: shop._id } : {}),
     currentPeriodStart: start,
     currentPeriodEnd: end,
     cancelAtCycleEnd: false,

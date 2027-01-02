@@ -6,11 +6,13 @@ export function QRCodeImage({
   size = 220,
   alt = "QR code",
   className = "",
+  onGenerated,
 }: {
   value: string;
   size?: number;
   alt?: string;
   className?: string;
+  onGenerated?: (dataUrl: string) => void;
 }) {
   const [image, setImage] = useState("");
   const [error, setError] = useState("");
@@ -27,7 +29,10 @@ export function QRCodeImage({
       color: { dark: "#32183f", light: "#ffffff" },
     })
       .then((dataUrl) => {
-        if (active) setImage(dataUrl);
+        if (active) {
+          setImage(dataUrl);
+          onGenerated?.(dataUrl);
+        }
       })
       .catch(() => {
         if (active) setError("QR code could not be generated.");
@@ -36,7 +41,7 @@ export function QRCodeImage({
     return () => {
       active = false;
     };
-  }, [size, value]);
+  }, [onGenerated, size, value]);
 
   if (error) return <p className="text-sm text-red-600">{error}</p>;
   if (!image) {

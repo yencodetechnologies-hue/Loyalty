@@ -1,17 +1,27 @@
 import { useMemo, useState } from "react";
 import { Link } from "react-router-dom";
 import { useQuery } from "@tanstack/react-query";
+import { Area, AreaChart, CartesianGrid, ResponsiveContainer, Tooltip, XAxis, YAxis } from "recharts";
 import {
-  Activity, ArrowRight, BarChart3, CalendarDays, CreditCard, Gift, QrCode,
-  Rocket, ShoppingBag, Stamp, Tag, Users,
+  Activity, ArrowRight, BarChart3, CalendarDays, Gift, QrCode, Receipt,
+  Rocket, Stamp, Tag, Users,
 } from "lucide-react";
 import rewardsHero from "../../assets/adminrewards.png";
 import { ShopPageHero } from "../../components/ShopPageHero";
+import { ShopPageStats, type ShopPageStat } from "../../components/ShopPageStats";
 import { api, apiError } from "../../services/api";
 import { ErrorState, Skeleton } from "../../components/ui";
 import { ShopQrPoster } from "./ShopQrPoster";
 
-type Period = "month" | "week";
+type Period = "month" | "3months" | "6months" | "year" | "week" | "today";
+const periodLabels: Record<Period, string> = {
+  month: "1 Month",
+  "3months": "3 Months",
+  "6months": "6 Months",
+  year: "1 Year",
+  week: "1 Week",
+  today: "Today",
+};
 type DashboardActivity = {
   date: string;
   count: number;
@@ -23,10 +33,38 @@ type RecentActivity = {
   customerId?: { name?: string } | string;
   offerId?: { title?: string } | string;
   stampsEarned?: number;
+  stampsBefore?: number;
+  stampsAfter?: number;
+};
+type DashboardData = {
+  totalCustomers: number;
+  activeOffers: number;
+  totalTransactions: number;
+  rewardsRedeemed: number;
+  activity: DashboardActivity[];
+  recent: RecentActivity[];
 };
 
+const emptyActivity: DashboardActivity[] = [];
+const emptyRecent: RecentActivity[] = [];
+
 function activityTime(value: string) {
-  return new Intl.DateTimeFormat(undefined, { hour: "numeric", minute: "2-digit" }).format(new Date(value));
+  return new Intl.DateTimeFormat(undefined, { month: "short", day: "numeric", hour: "numeric", minute: "2-digit" }).format(new Date(value));
+}
+
+function activityDate(value: string) {
+  return new Intl.DateTimeFormat(undefined, { month: "short", day: "numeric", timeZone: "UTC" }).format(new Date(`${value}T00:00:00Z`));
+}
+
+function activityScale(activity: DashboardActivity[]) {
+  const maximum = Math.max(0, ...activity.map((item) => item.count));
+  if (maximum === 0) return { max: 0, ticks: [0] };
+
+  const step = Math.max(1, Math.round(maximum / 5));
+  const tickMax = Math.max(step * 5, Math.ceil(maximum / step) * step);
+  const max = tickMax + step;
+  const ticks = Array.from({ length: tickMax / step + 1 }, (_, index) => index * step);
+  return { max, ticks };
 }
 
 export function ShopDashboard() {
@@ -34,44 +72,31 @@ export function ShopDashboard() {
   const [period, setPeriod] = useState<Period>("month");
   const query = useQuery({
     queryKey: ["shop-dashboard", period],
-    queryFn: async () => (await api.get("/shop/dashboard", { params: { period } })).data.data,
+    queryFn: async () => (await api.get("/shop/dashboard", { params: { period } })).data.data as DashboardData,
+    refetchInterval: 30_000,
   });
 
   const data = query.data;
-  const activity: DashboardActivity[] = data?.activity ?? [];
-  const recent: RecentActivity[] = data?.recent ?? [];
-  const chart = useMemo(() => {
-    const width = 280;
-    const height = 112;
-    const left = 8;
-    const right = width - 8;
-    const top = 8;
-    const bottom = height - 8;
-    const max = Math.max(1, ...activity.map((item) => item.count));
-    const points = activity.map((item, index) => {
-      const x = activity.length < 2 ? width / 2 : left + (index / (activity.length - 1)) * (right - left);
-      const y = bottom - (item.count / max) * (bottom - top);
-      return { x, y, ...item };
-    });
-    const line = points.map((point) => `${point.x},${point.y}`).join(" ");
-    return { width, height, bottom, points, line };
+  const activity = data?.activity ?? emptyActivity;
+  const recent = data?.recent ?? emptyRecent;
+  const chartScale = useMemo(() => activityScale(activity), [activity]);
+  const dateTicks = useMemo(() => {
+    const stride = Math.max(1, Math.ceil((activity.length - 1) / 4));
+    return activity
+      .filter((item, index) => index % stride === 0 || index === activity.length - 1)
+      .map((item) => item.date);
   }, [activity]);
-
-  const visibleTicks = chart.points.filter((_, index) => {
-    const stride = Math.max(1, Math.ceil(chart.points.length / 7));
-    return index % stride === 0 || index === chart.points.length - 1;
-  });
+  const hasActivity = activity.some((item) => item.count > 0);
 
   if (query.isLoading) return <Skeleton className="h-[440px]" />;
   if (query.isError) return <ErrorState message={apiError(query.error)} />;
   if (!data) return <ErrorState message="Shop dashboard data is unavailable." />;
 
-  const stats = [
-    { label: "Total Customers", value: data.totalCustomers, icon: Users, tone: "purple" },
-    { label: "Loyalty Cards", value: data.totalLoyaltyCards, icon: CreditCard, tone: "pink" },
-    { label: "Active Offers", value: data.activeOffers, icon: Tag, tone: "violet" },
-    { label: "Stamps Awarded", value: data.stampsAwarded, icon: Stamp, tone: "pink" },
-    { label: "Rewards Available", value: data.rewardsAvailable, icon: Gift, tone: "purple" },
+  const stats: ShopPageStat[] = [
+    { label: "Total Customers", value: data.totalCustomers, icon: Users, tone: "purple", to: "/shop/customers" },
+    { label: "Active Offers", value: data.activeOffers, icon: Tag, tone: "purple", to: "/shop/offers" },
+    { label: "Total Visits / Transactions", value: data.totalTransactions, icon: Receipt, tone: "pink", to: "/shop/reports" },
+    { label: "Rewards Redeemed", value: data.rewardsRedeemed, icon: Gift, tone: "green", to: "/shop/redemptions" },
   ];
   return (
     <div className="space-y-3 text-[#392044] lg:flex lg:min-h-[calc(100vh-var(--lr-header-height)-2.5rem)] lg:flex-col lg:gap-3 lg:space-y-0">
@@ -86,8 +111,12 @@ export function ShopDashboard() {
         <label className="flex h-9 items-center gap-2 rounded-[5px] border border-[#ead7f4] bg-white px-3 text-xs font-semibold text-[#54206c] shadow-[0_2px_6px_rgba(120,70,140,0.05)]">
           <CalendarDays size={15} />
           <select aria-label="Dashboard activity period" value={period} onChange={(event) => setPeriod(event.target.value as Period)} className="max-w-[92px] bg-transparent outline-none">
-            <option value="month">This Month</option>
-            <option value="week">This Week</option>
+            <option value="month">1 Month</option>
+            <option value="3months">3 Months</option>
+            <option value="6months">6 Months</option>
+            <option value="year">1 Year</option>
+            <option value="week">1 Week</option>
+            <option value="today">Today</option>
           </select>
         </label>
         <button type="button" onClick={() => setShowShopQr(true)} className="inline-flex h-9 items-center gap-2 rounded-[5px] bg-gradient-to-r from-[#a20bc4] to-[#cf10bf] px-4 text-xs font-semibold text-white shadow-[0_3px_8px_rgba(161,0,190,0.15)] hover:brightness-105">
@@ -95,26 +124,7 @@ export function ShopDashboard() {
         </button>
       </section>
 
-      <section aria-label="Shop statistics" className="grid grid-cols-2 gap-3 sm:grid-cols-3 xl:grid-cols-5">
-        {stats.map((stat) => {
-          const Icon = stat.icon;
-          const tone = stat.tone === "pink"
-            ? "bg-[#fde4f4] text-[#e3239c]"
-            : stat.tone === "violet"
-              ? "bg-[#eee5ff] text-[#9a20da]"
-              : "bg-[#f1dcfb] text-[#a20bd2]";
-          return (
-            <article key={stat.label} className="relative flex min-h-[72px] items-center gap-3 overflow-hidden rounded-[5px] border border-[#efdaf4] bg-white px-3 py-2 shadow-[0_3px_10px_rgba(120,70,140,0.05)]">
-              <span className={`grid h-10 w-10 shrink-0 place-items-center rounded-[5px] ${tone}`}><Icon size={19} strokeWidth={2.5} /></span>
-              <span className="relative z-[1] min-w-0">
-                <strong className="block text-xl font-bold leading-none text-[#3b164d]">{stat.value ?? 0}</strong>
-                <span className="mt-1 block truncate text-xs font-medium text-[#806b8a]">{stat.label}</span>
-              </span>
-              <span aria-hidden="true" className={`absolute -bottom-4 right-0 h-8 w-16 -rotate-12 rounded-full opacity-45 ${stat.tone === "pink" ? "bg-pink-200" : stat.tone === "violet" ? "bg-violet-200" : "bg-purple-200"}`} />
-            </article>
-          );
-        })}
-      </section>
+      <ShopPageStats stats={stats} label="Shop statistics" className="shop-dashboard-stats" />
 
       <section className="grid gap-3 xl:grid-cols-12 lg:flex-1 lg:auto-rows-fr">
         <article className="rounded-[5px] border border-[#efdcf3] bg-white p-3 shadow-[0_4px_14px_rgba(120,70,140,0.06)] xl:col-span-5 lg:flex lg:flex-col">
@@ -122,24 +132,61 @@ export function ShopDashboard() {
             <span className="grid h-9 w-9 place-items-center rounded-[5px] bg-[#f3e4fb] text-[#a20bc4]"><Users size={19} /></span>
             <div><h2 className="text-sm font-bold text-[#351348]">Customer Activity</h2><p className="text-[10px] text-[#8b7992]">Customers active by day</p></div>
           </div>
-          {activity.length ? (
-            <div className="min-w-0">
-              <svg viewBox={`0 0 ${chart.width} ${chart.height}`} role="img" aria-label={`Daily active customers for ${period === "month" ? "this month" : "this week"}`} className="h-[150px] w-full overflow-visible">
-                <defs><linearGradient id="shopActivityFill" x1="0" x2="0" y1="0" y2="1"><stop offset="0%" stopColor="#d848e5" stopOpacity="0.2" /><stop offset="100%" stopColor="#d848e5" stopOpacity="0.01" /></linearGradient></defs>
-                {[0, 1, 2, 3].map((line) => {
-                  const y = 8 + line * ((chart.bottom - 8) / 3);
-                  return <line key={line} x1="8" x2={chart.width - 8} y1={y} y2={y} stroke="#f0e5f3" strokeDasharray="3 4" />;
-                })}
-                <text x="1" y="12" fill="#7c6687" fontSize="8">{Math.max(1, ...activity.map((item) => item.count))}</text>
-                <text x="1" y={chart.bottom} fill="#7c6687" fontSize="8">0</text>
-                {chart.points.length > 1 && <polygon points={`${chart.line} ${chart.width - 8},${chart.bottom} 8,${chart.bottom}`} fill="url(#shopActivityFill)" />}
-                {chart.points.length > 1 && <polyline points={chart.line} fill="none" stroke="#b41bd1" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round" />}
-              </svg>
-              <div className="relative mt-1 h-3 text-[9px] text-[#76657e]">
-                {visibleTicks.map((point) => <span key={point.date} className="absolute -translate-x-1/2" style={{ left: `${(point.x / chart.width) * 100}%` }}>{period === "week" ? new Date(`${point.date}T00:00:00`).toLocaleDateString(undefined, { weekday: "short" }) : new Date(`${point.date}T00:00:00`).getDate()}</span>)}
-              </div>
+          {hasActivity ? (
+            <div className="min-h-[190px] min-w-0 w-full flex-1" role="img" aria-label={`Unique active customers by date for ${periodLabels[period].toLowerCase()}`}>
+              <ResponsiveContainer width="100%" height="100%">
+                <AreaChart data={activity} margin={{ top: 8, right: 20, bottom: 6, left: 0 }}>
+                  <defs>
+                    <linearGradient id="shopActivityFill" x1="0" y1="0" x2="0" y2="1">
+                      <stop offset="0%" stopColor="#d848e5" stopOpacity={0.22} />
+                      <stop offset="100%" stopColor="#d848e5" stopOpacity={0.02} />
+                    </linearGradient>
+                  </defs>
+                  <CartesianGrid vertical={false} syncWithTicks stroke="#f0e5f3" strokeDasharray="3 4" />
+                  <XAxis
+                    dataKey="date"
+                    ticks={dateTicks}
+                    tickFormatter={activityDate}
+                    interval={0}
+                    tick={{ fill: "#76657e", fontSize: 10 }}
+                    tickLine={false}
+                    axisLine={{ stroke: "#eadced" }}
+                    minTickGap={20}
+                    padding={{ left: 10, right: 10 }}
+                    height={30}
+                  />
+                  <YAxis
+                    allowDecimals={false}
+                    domain={[0, chartScale.max]}
+                    ticks={chartScale.ticks}
+                    tick={{ fill: "#76657e", fontSize: 10 }}
+                    tickLine={false}
+                    axisLine={false}
+                    width={Math.max(34, String(chartScale.max).length * 8 + 8)}
+                  />
+                  <Tooltip
+                    labelFormatter={(value) => activityDate(String(value))}
+                    formatter={(value) => [`${value ?? 0} customer${Number(value) === 1 ? "" : "s"}`, "Active"]}
+                    contentStyle={{ border: "1px solid #efdaf4", borderRadius: 6, fontSize: 11, boxShadow: "0 4px 14px rgba(120,70,140,0.12)" }}
+                    cursor={{ stroke: "#ce8bdd", strokeDasharray: "3 3" }}
+                  />
+                  <Area
+                    type="monotone"
+                    dataKey="count"
+                    name="Active customers"
+                    stroke="#b41bd1"
+                    strokeWidth={2.5}
+                    fill="url(#shopActivityFill)"
+                    activeDot={{ r: 4, strokeWidth: 2, stroke: "#fff" }}
+                    isAnimationActive={false}
+                  />
+                </AreaChart>
+              </ResponsiveContainer>
             </div>
-          ) : <p className="flex h-[150px] items-center justify-center text-xs text-[#8b7992]">No customer activity in this period.</p>}
+          ) : <div className="flex min-h-[190px] flex-1 flex-col items-center justify-center gap-1 text-center text-xs text-[#8b7992]">
+            <Activity size={19} className="mb-1 text-[#c18bcf]" />
+            <span>No customer visits recorded for {periodLabels[period].toLowerCase()}.</span>
+          </div>}
         </article>
 
         <article className="rounded-[5px] border border-[#efdcf3] bg-white p-3 shadow-[0_4px_14px_rgba(120,70,140,0.06)] xl:col-span-4 lg:flex lg:flex-col">
@@ -152,12 +199,16 @@ export function ShopDashboard() {
             {recent.map((item, index) => {
               const customerName = typeof item.customerId === "object" ? item.customerId?.name : undefined;
               const offerTitle = typeof item.offerId === "object" ? item.offerId?.title : undefined;
-              const details = item.kind === "customer_joined" ? "New customer joined" : item.kind === "stamp_awarded" ? "Stamp awarded" : item.kind === "reward_redeemed" ? "Reward redeemed" : "Stamp adjusted";
+              const adjustment = (item.stampsAfter ?? 0) - (item.stampsBefore ?? 0);
+              const details = item.kind === "customer_joined" ? "Joined the loyalty programme"
+                : item.kind === "stamp_awarded" ? item.stampsEarned ? `${item.stampsEarned} stamp${item.stampsEarned === 1 ? "" : "s"} awarded` : "Visit recorded"
+                : item.kind === "reward_redeemed" ? "Reward redeemed"
+                : `Stamp adjustment${adjustment ? ` · ${adjustment > 0 ? "+" : ""}${adjustment}` : ""}`;
               const Icon = item.kind === "customer_joined" ? Users : item.kind === "stamp_awarded" || item.kind === "stamp_adjusted" ? Stamp : Gift;
               const iconTone = item.kind === "customer_joined" ? "bg-[#f0e2ff] text-[#a20bd2]" : item.kind === "reward_redeemed" ? "bg-[#ffe3f1] text-[#e3239c]" : "bg-[#fce5f4] text-[#df287e]";
               return <li key={item._id ?? `${item.kind}-${item.createdAt}-${index}`} className="flex items-center gap-2 rounded-[5px] border border-[#f5e8f6] bg-[#fffaff] px-2.5 py-2">
                 <span className={`grid h-9 w-9 shrink-0 place-items-center rounded-[5px] ${iconTone}`}><Icon size={17} /></span>
-                <span className="min-w-0 flex-1"><strong className="block truncate text-xs font-bold text-[#36164a]">{details}{customerName ? ` · ${customerName}` : ""}</strong><span className="block truncate text-[10px] text-[#88758f]">{offerTitle ?? new Date(item.createdAt).toLocaleDateString()} · {activityTime(item.createdAt)}</span></span>
+                <span className="min-w-0 flex-1"><strong className="block truncate text-xs font-bold text-[#36164a]">{details}{customerName ? ` · ${customerName}` : ""}</strong><span className="block truncate text-[10px] text-[#88758f]">{offerTitle ? `${offerTitle} · ` : ""}{activityTime(item.createdAt)}</span></span>
                 <ArrowRight size={15} className="shrink-0 text-[#8b559d]" />
               </li>;
             })}

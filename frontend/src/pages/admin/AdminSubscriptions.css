@@ -1,0 +1,59 @@
+.admin-subscriptions-page { display: flex; min-width: 0; flex-direction: column; gap: 10px; padding-bottom: 12px; }
+.admin-subscription-section { min-width: 0; border: 1px solid #f0d8f4; border-radius: 9px; background: #fffffff0; padding: 8px; box-shadow: 0 4px 14px #6820800f; }
+.admin-subscription-heading { display: flex; align-items: center; gap: 7px; margin-bottom: 7px; }
+.admin-subscription-heading > span { display: grid; width: 25px; height: 25px; flex: 0 0 25px; place-items: center; border-radius: 6px; background: #f3dcfa; color: #9821b1; }
+.admin-subscription-heading h2 { margin: 0; color: #321044; font-size: 12px; font-weight: 850; }
+.admin-subscription-heading p { margin: 1px 0 0; color: #806c8b; font-size: 9px; }
+.admin-plan-grid { display: grid; grid-template-columns: repeat(3,minmax(0,1fr)); gap: 8px; }
+.admin-plan-card { display: flex; min-width: 0; min-height: 72px; gap: 7px; border: 1px solid #ebd4f2; border-radius: 7px; background: linear-gradient(135deg,#fffaff,#fcf4ff); padding: 7px; }
+.admin-plan-card.is-archived { background: #f7f5f8; opacity: .75; }
+.admin-plan-icon { display: grid; width: 27px; height: 27px; flex: 0 0 27px; place-items: center; border-radius: 7px; background: #f2dafa; color: #9123af; }
+.admin-plan-content { min-width: 0; flex: 1; }
+.admin-plan-title { display: flex; align-items: center; justify-content: space-between; gap: 5px; }
+.admin-plan-title h3 { overflow: hidden; margin: 0; color: #321044; font-size: 11px; font-weight: 850; text-overflow: ellipsis; white-space: nowrap; }
+.admin-plan-title > div { display: flex; flex: 0 0 auto; gap: 2px; }
+.admin-plan-title button { display: grid; width: 19px; height: 19px; place-items: center; border: 0; border-radius: 4px; background: transparent; color: #a21caf; }
+.admin-plan-title button:hover { background: #f4e2fa; }
+.admin-plan-title button:last-child:not(:first-child) { color: #dc286b; }
+.admin-plan-archived-label { color: #786b80; font-size: 8px; font-weight: 750; }
+.admin-plan-description { overflow: hidden; margin: 1px 0 0; color: #745f80; font-size: 9px; text-overflow: ellipsis; white-space: nowrap; }
+.admin-plan-price { margin: 2px 0 0; color: #321044; font-size: 12px; font-weight: 900; }
+.admin-plan-price small { margin-left: 2px; color: #796984; font-size: 8px; font-weight: 650; }
+.admin-plan-features { display: flex; flex-wrap: wrap; gap: 3px 6px; margin-top: 4px; }
+.admin-plan-features span { display: inline-flex; align-items: center; gap: 2px; color: #654a75; font-size: 8px; white-space: nowrap; }
+.admin-plan-features svg { color: #8c20a8; }
+.admin-subscription-form { display: grid; grid-template-columns: 1.1fr .6fr .55fr 1fr .9fr 1.65fr auto; align-items: end; gap: 6px; margin-top: 7px; border-top: 1px solid #f2e3f6; padding-top: 7px; }
+.admin-subscription-form > label,.admin-assign-form > label { display: grid; min-width: 0; gap: 3px; color: #4a3457; }
+.admin-subscription-form > label > b,.admin-assign-form > label > b { font-size: 8px; font-weight: 800; }
+.admin-subscription-form em,.admin-assign-form em { margin-left: 2px; color: #cf247b; font-style: normal; }
+.admin-subscription-form input,.admin-assign-form input { height: 28px !important; min-height: 28px !important; border-radius: 5px !important; padding: 0 7px !important; font-size: 9px !important; }
+.admin-subscription-form fieldset { display: flex; min-width: 0; flex-wrap: wrap; align-items: center; gap: 2px 7px; margin: 0; border: 1px solid #ead8f0; border-radius: 5px; padding: 3px 6px; }
+.admin-subscription-form legend { padding: 0 3px; color: #4a3457; font-size: 8px; font-weight: 800; }
+.admin-subscription-form fieldset label { display: inline-flex; align-items: center; gap: 2px; color: #604871; font-size: 8px; white-space: nowrap; }
+.admin-subscription-form fieldset input { width: 10px; height: 10px !important; min-height: 10px !important; accent-color: #8d1eaa; }
+.admin-subscription-submit,.admin-subscription-cancel { display: inline-flex; min-height: 28px; align-items: center; justify-content: center; gap: 4px; border: 0; border-radius: 5px; background: linear-gradient(90deg,#9515ad,#740d94); padding: 0 9px; color: white; font-size: 9px; font-weight: 800; white-space: nowrap; }
+.admin-subscription-submit:disabled { opacity: .55; }
+.admin-subscription-cancel { border: 1px solid #ead2f0; background: #fff; color: #6d3a7f; }
+.admin-subscription-error { margin: 0 0 5px; color: #b42354; font-size: 10px; }
+.admin-assign-section { padding-bottom: 7px; }
+.admin-assign-form { display: grid; grid-template-columns: 1.1fr 1.1fr .7fr auto; align-items: end; gap: 8px; }
+.admin-assign-form select { width: 100%; height: 28px; border: 1px solid #e7d3ee; border-radius: 5px; background: white; padding: 0 8px; color: #432653; font-size: 9px; }
+.admin-subscription-note { display: flex; align-items: center; gap: 4px; margin: 6px 0 0; border-radius: 5px; background: #f5edfb; padding: 4px 7px; color: #6b5879; font-size: 8px; }
+.admin-subscription-table { overflow-x: auto; }
+.admin-subscription-empty { display: flex; min-height: 58px; flex-direction: column; align-items: center; justify-content: center; gap: 2px; border: 1px dashed #e4c3ef; border-radius: 7px; background: linear-gradient(135deg,#fffaff,#fdf4ff); color: #4c2865; }
+.admin-subscription-empty > span { display: grid; width: 35px; height: 30px; place-items: center; border-radius: 9px; background: #f1d8fb; color: #9827b2; }
+.admin-subscription-empty b { font-size: 10px; }
+.admin-subscription-empty p { margin: 0; color: #806c8c; font-size: 8px; }
+@media (max-width: 1000px) {
+  .admin-subscription-form { grid-template-columns: repeat(3,minmax(0,1fr)); }
+  .admin-subscription-form fieldset { grid-column: span 2; }
+}
+@media (max-width: 700px) {
+  .admin-plan-grid { grid-template-columns: 1fr; }
+  .admin-subscription-form { grid-template-columns: repeat(2,minmax(0,1fr)); }
+  .admin-subscription-form fieldset { grid-column: 1 / -1; }
+  .admin-assign-form { grid-template-columns: 1fr 1fr; }
+}
+@media (max-width: 430px) {
+  .admin-subscription-form,.admin-assign-form { grid-template-columns: 1fr; }
+}

@@ -1,564 +1,93 @@
-
-import { useMemo, useState } from "react";
+import { useState } from "react";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { toast } from "sonner";
-import {
-  Search,
-  Phone,
-  Check,
-  Ban,
-  UsersRound,
-  CircleCheck,
-  PauseCircle,
-  Store,
-  Unlink,
-  ChevronDown,
-  ChevronLeft,
-  ChevronRight,
-} from "lucide-react";
-
+import { Ban, Check, CircleCheck, Download, Phone, Store, Unlink, UsersRound, PauseCircle } from "lucide-react";
+import { ShopPageHero } from "../../components/ShopPageHero";
+import { ShopPageStats, type ShopPageStat } from "../../components/ShopPageStats";
+import { DataPagination } from "../../components/DataPagination";
+import { DataTable } from "../../components/DataTable";
 import { api, apiError } from "../../services/api";
-import {
-  EmptyState,
-  PageHeader,
-  SearchField,
-  Skeleton,
-  StatusBadge,
-} from "../../components/ui";
+import customerHero from "../../assets/admincustomer.png";
+import "./AdminCustomers.css";
 
-type ShopInfo = {
-  _id?: string;
-  id?: string;
-  name?: string;
-};
-
-type Customer = {
-  _id: string;
-  name: string;
-  mobile: string;
-  status: string;
-  associatedShops?: ShopInfo[];
-  shops?: ShopInfo[];
-  shopId?: ShopInfo | string | null;
-  shopName?: string;
-};
-
-type CustomerStats = {
-  total?: number;
-  active?: number;
-  inactive?: number;
-  linked?: number;
-  unlinked?: number;
-};
-
-type CustomersResponse = {
-  items: Customer[];
-  total?: number;
-  page?: number;
-  limit?: number;
-  totalPages?: number;
-  stats?: CustomerStats;
-};
+type ShopInfo = { _id?: string; id?: string; name?: string };
+type Customer = { _id: string; name: string; mobile: string; status: string; associatedShops?: ShopInfo[]; shops?: ShopInfo[]; shopId?: ShopInfo | string | null; shopName?: string };
+type CustomerStats = { total: number; active: number; inactive: number; linked: number; unlinked: number };
+type CustomersResponse = { items: Customer[]; total: number; page: number; limit: number; pages: number; stats: CustomerStats };
+type Shop = { _id: string; name: string };
 
 export function AdminCustomers() {
   const [search, setSearch] = useState("");
-  const [shopFilter, setShopFilter] = useState("all");
-  const [statusFilter, setStatusFilter] = useState("all");
+  const [shopFilter, setShopFilter] = useState("");
+  const [statusFilter, setStatusFilter] = useState("");
   const [page, setPage] = useState(1);
-
-  const limit = 4;
+  const [pageSize, setPageSize] = useState(4);
   const client = useQueryClient();
 
   const query = useQuery<CustomersResponse>({
-    queryKey: [
-      "admin-customers",
-      { search, statusFilter, page, limit },
-    ],
-    queryFn: async () => {
-      const response = await api.get("/admin/customers", {
-        params: {
-          search,
-          page,
-          limit,
-          ...(statusFilter !== "all"
-            ? { status: statusFilter }
-            : {}),
-        },
-      });
-
-      return response.data.data;
-    },
+    queryKey: ["admin-customers", { search, shopFilter, statusFilter, page, limit: pageSize }],
+    queryFn: async () => (await api.get("/admin/customers", { params: { search, page, limit: pageSize, ...(statusFilter ? { status: statusFilter } : {}), ...(shopFilter ? { shopId: shopFilter } : {}) } })).data.data,
+  });
+  const shopsQuery = useQuery<Shop[]>({
+    queryKey: ["admin-customer-shop-options"],
+    queryFn: async () => (await api.get("/admin/shops", { params: { limit: 100 } })).data.data.items,
   });
 
   const customers = query.data?.items ?? [];
-  const total = query.data?.total ?? customers.length;
-  const totalPages =
-    query.data?.totalPages ??
-    Math.max(1, Math.ceil(total / limit));
-
-  function getShopNames(customer: Customer): string[] {
-    const associated =
-      customer.associatedShops ??
-      customer.shops ??
-      [];
-
-    const names = associated
-      .map((shop) => shop?.name)
-      .filter((name): name is string => Boolean(name));
-
-    if (names.length > 0) {
-      return [...new Set(names)];
-    }
-
-    if (customer.shopId && typeof customer.shopId === "object") {
-      return customer.shopId.name
-        ? [customer.shopId.name]
-        : [];
-    }
-
-    if (customer.shopName) {
-      return [customer.shopName];
-    }
-
-    return [];
-  }
-
-  const shopOptions = useMemo(() => {
-    const names = customers.flatMap(getShopNames);
-    return [...new Set(names)].sort();
-  }, [customers]);
-
-  const visibleCustomers = customers.filter((customer) => {
-    if (shopFilter === "all") return true;
-
-    if (shopFilter === "unlinked") {
-      return getShopNames(customer).length === 0;
-    }
-
-    return getShopNames(customer).includes(shopFilter);
-  });
-
   const stats = query.data?.stats;
+  const metricCards: ShopPageStat[] = [
+    { label: "Total Customers", value: stats?.total ?? "—", icon: UsersRound, tone: "purple" },
+    { label: "Active Customers", value: stats?.active ?? "—", icon: CircleCheck, tone: "green" },
+    { label: "Inactive Customers", value: stats?.inactive ?? "—", icon: PauseCircle, tone: "orange" },
+    { label: "Shop-Linked Customers", value: stats?.linked ?? "—", icon: Store, tone: "purple" },
+    { label: "Not Linked to a Shop", value: stats?.unlinked ?? "—", icon: Unlink, tone: "pink" },
+  ];
 
-  async function setStatus(id: string, status: string) {
+  async function setCustomerStatus(customer: Customer) {
+    const nextStatus = customer.status.toLowerCase() === "active" ? "inactive" : "active";
     try {
-      await api.put(`/admin/customers/${id}`, { status });
-
-      toast.success(
-        status === "active"
-          ? "Customer activated successfully"
-          : "Customer deactivated successfully"
-      );
-
-      await client.invalidateQueries({
-        queryKey: ["admin-customers"],
-      });
+      await api.put(`/admin/customers/${customer._id}`, { status: nextStatus });
+      toast.success(nextStatus === "active" ? "Customer activated" : "Customer deactivated");
+      await client.invalidateQueries({ queryKey: ["admin-customers"] });
     } catch (error) {
       toast.error(apiError(error));
     }
   }
 
-  function changePage(nextPage: number) {
-    if (nextPage < 1 || nextPage > totalPages) return;
-    setPage(nextPage);
+  function exportCustomers() {
+    const escape = (value: unknown) => `"${String(value ?? "").replaceAll('"', '""')}"`;
+    const lines = [["Customer", "Mobile", "Associated Shops", "Status"], ...customers.map((customer) => [customer.name, customer.mobile, customer.associatedShops?.map((shop) => shop.name).join("; ") || "Not linked", customer.status])];
+    const file = new Blob([lines.map((row) => row.map(escape).join(",")).join("\n")], { type: "text/csv;charset=utf-8" });
+    const url = URL.createObjectURL(file);
+    const anchor = document.createElement("a");
+    anchor.href = url;
+    anchor.download = "customers.csv";
+    anchor.click();
+    URL.revokeObjectURL(url);
   }
 
-  function handleSearch(value: string) {
-    setSearch(value);
-    setPage(1);
-  }
+  return <div className="admin-customers-page">
+    <ShopPageHero title="Customers" description="Manage all registered customers, view their shop association and account status." image={customerHero} imageAlt="Customer community illustration" />
+    <ShopPageStats stats={metricCards} label="Customers" />
 
-  function handleStatusFilter(value: string) {
-    setStatusFilter(value);
-    setPage(1);
-  }
+    <section className="admin-customers-toolbar">
+      <label className="admin-customers-search"><span className="sr-only">Search customers by name or mobile</span><UsersRound size={15} /><input type="search" value={search} placeholder="Search by name or mobile..." onChange={(event) => { setSearch(event.target.value); setPage(1); }} /></label>
+      <div className="admin-customers-filters">
+        <label><Store size={14} /><select aria-label="Filter by shop" value={shopFilter} onChange={(event) => { setShopFilter(event.target.value); setPage(1); }}><option value="">All Shops</option><option value="unlinked">Not Linked</option>{(shopsQuery.data ?? []).map((shop) => <option key={shop._id} value={shop._id}>{shop.name}</option>)}</select></label>
+        <label><CircleCheck size={14} /><select aria-label="Filter by status" value={statusFilter} onChange={(event) => { setStatusFilter(event.target.value); setPage(1); }}><option value="">All Statuses</option><option value="active">Active</option><option value="inactive">Inactive</option><option value="pending">Pending</option></select></label>
+        <button type="button" className="admin-customers-export" onClick={exportCustomers}><Download size={14} />Export</button>
+      </div>
+    </section>
 
-  function handleShopFilter(value: string) {
-    setShopFilter(value);
-    setPage(1);
-  }
-
-  const metricCards = [
-    {
-      label: "Total Customers",
-      value: stats?.total ?? total,
-      icon: <UsersRound size={23} />,
-      iconStyle: "bg-[#f8dcfb] text-[#a20caf]",
-    },
-    {
-      label: "Active Customers",
-      value: stats?.active,
-      icon: <CircleCheck size={23} />,
-      iconStyle: "bg-[#def7e9] text-[#07864b]",
-    },
-    {
-      label: "Inactive Customers",
-      value: stats?.inactive,
-      icon: <PauseCircle size={23} />,
-      iconStyle: "bg-[#ffe8eb] text-[#d52d45]",
-    },
-    {
-      label: "Shop-Linked Customers",
-      value: stats?.linked,
-      icon: <Store size={23} />,
-      iconStyle: "bg-[#f2ddfc] text-[#8b16ad]",
-    },
-    {
-      label: "Not Linked to a Shop",
-      value: stats?.unlinked,
-      icon: <Unlink size={23} />,
-      iconStyle: "bg-[#f2eafa] text-[#75418c]",
-    },
-  ];
-
-  return (
-    <div className="w-full min-w-0 space-y-5">
-
-      <PageHeader
-        title="Customers"
-        subtitle="Manage all registered customers, view their shop association and account status."
-      />
-
-      {/* SUMMARY CARDS */}
-      <section className="grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-3 2xl:grid-cols-5">
-
-        {metricCards.map((card) => (
-          <div
-            key={card.label}
-            className="flex min-h-[95px] items-center gap-3 rounded-[17px] border border-[#f4e4f8] bg-white px-4 py-4 shadow-[0_6px_18px_rgba(105,55,120,0.07)]"
-          >
-            <div
-              className={`flex h-[48px] w-[48px] shrink-0 items-center justify-center rounded-[14px] ${card.iconStyle}`}
-            >
-              {card.icon}
-            </div>
-
-            <div className="min-w-0">
-              <p className="text-[12px] font-semibold leading-5 text-[#49305a]">
-                {card.label}
-              </p>
-
-              <p className="mt-0.5 text-[25px] font-extrabold leading-tight text-[#321044]">
-                {card.value === undefined
-                  ? "—"
-                  : card.value.toLocaleString("en-IN")}
-              </p>
-            </div>
-          </div>
-        ))}
-
-      </section>
-
-      {/* SEARCH AND FILTERS */}
-      <section className="flex flex-col gap-3 rounded-[18px] border border-[#f2e5f6] bg-white p-4 shadow-[0_6px_18px_rgba(105,55,120,0.05)] lg:flex-row lg:items-center lg:justify-between">
-
-        {/* Search */}
-        <SearchField
-            icon={<Search size={20} />}
-            wrapperClassName="flex h-[48px] w-full items-center gap-3 rounded-[12px] border border-[#e8d5ef] bg-white px-4 transition focus-within:border-[#b43ac0] lg:max-w-[500px]"
-            iconClassName="static shrink-0 translate-y-0 text-[#55236c]"
-            placeholder="Search by name or mobile..."
-            value={search}
-            onChange={(event) => handleSearch(event.target.value)}
-            className="h-full w-full bg-transparent pl-0 text-[14px] text-[#321044] outline-none placeholder:text-[#9b8ba3]"
-          />
-
-        <div className="flex flex-col gap-3 sm:flex-row">
-
-          {/* Shop filter */}
-          <div className="relative min-w-0 sm:w-[215px]">
-            <Store
-              size={19}
-              className="pointer-events-none absolute left-4 top-1/2 -translate-y-1/2 text-[#55236c]"
-            />
-
-            <select
-              value={shopFilter}
-              onChange={(event) =>
-                handleShopFilter(event.target.value)
-              }
-              className="h-[48px] w-full appearance-none rounded-[12px] border border-[#e8d5ef] bg-white pl-11 pr-10 text-[13px] font-semibold text-[#321044] outline-none focus:border-[#b43ac0]"
-            >
-              <option value="all">All Shops</option>
-              <option value="unlinked">Not Linked to a Shop</option>
-              {shopOptions.map((shop) => (
-                <option key={shop} value={shop}>
-                  {shop}
-                </option>
-              ))}
-            </select>
-
-            <ChevronDown
-              size={18}
-              className="pointer-events-none absolute right-4 top-1/2 -translate-y-1/2 text-[#321044]"
-            />
-          </div>
-
-          {/* Status filter */}
-          <div className="relative min-w-0 sm:w-[190px]">
-            <CircleCheck
-              size={18}
-              className="pointer-events-none absolute left-4 top-1/2 -translate-y-1/2 text-[#55236c]"
-            />
-
-            <select
-              value={statusFilter}
-              onChange={(event) =>
-                handleStatusFilter(event.target.value)
-              }
-              className="h-[48px] w-full appearance-none rounded-[12px] border border-[#e8d5ef] bg-white pl-11 pr-10 text-[13px] font-semibold text-[#321044] outline-none focus:border-[#b43ac0]"
-            >
-              <option value="all">All Status</option>
-              <option value="active">Active</option>
-              <option value="inactive">Inactive</option>
-              <option value="pending">Pending</option>
-              <option value="deletion_requested">Deletion Requested</option>
-            </select>
-
-            <ChevronDown
-              size={18}
-              className="pointer-events-none absolute right-4 top-1/2 -translate-y-1/2 text-[#321044]"
-            />
-          </div>
-        </div>
-      </section>
-
-      {/* LOADING */}
-      {query.isLoading && (
-        <div className="rounded-[18px] border border-purple-100 bg-white p-5 shadow-sm">
-          <Skeleton className="h-48 w-full" />
-        </div>
-      )}
-
-      {/* ERROR */}
-      {query.isError && (
-        <div className="rounded-[18px] border border-red-100 bg-white p-6 text-center">
-          <p className="text-sm font-semibold text-red-600">
-            {apiError(query.error)}
-          </p>
-
-          <button
-            type="button"
-            onClick={() => query.refetch()}
-            className="mt-3 rounded-lg bg-[#8616a8] px-4 py-2 text-sm font-semibold text-white"
-          >
-            Retry
-          </button>
-        </div>
-      )}
-
-      {/* EMPTY STATE */}
-      {!query.isLoading &&
-        !query.isError &&
-        visibleCustomers.length === 0 && (
-          <EmptyState
-            title="No customers found"
-            body="Try changing your search or filter to find customers."
-          />
-        )}
-
-      {/* CUSTOMER TABLE */}
-      {!query.isLoading &&
-        !query.isError &&
-        visibleCustomers.length > 0 && (
-          <section className="w-full overflow-hidden rounded-[19px] border border-[#f0e1f5] bg-white shadow-[0_8px_22px_rgba(105,55,120,0.07)]">
-
-            <div className="w-full overflow-x-auto">
-              <table className="w-full min-w-[950px] table-auto text-left">
-
-                <thead className="bg-[#f4defa]">
-                  <tr className="text-[12px] font-extrabold uppercase tracking-wide text-[#76218c]">
-                    <th className="w-[65px] px-5 py-4">#</th>
-                    <th className="px-5 py-4">Name</th>
-                    <th className="px-5 py-4">Mobile</th>
-                    <th className="px-5 py-4">Associated Shop(s)</th>
-                    <th className="px-5 py-4">Status</th>
-                    <th className="px-5 py-4">Actions</th>
-                  </tr>
-                </thead>
-
-                <tbody>
-                  {visibleCustomers.map((item, index) => {
-                    const shops = getShopNames(item);
-                    const isActive = item.status === "active";
-
-                    return (
-                      <tr
-                        key={item._id}
-                        className="border-t border-[#f3e9f6] transition-colors hover:bg-[#fff9ff]"
-                      >
-                        {/* Number */}
-                        <td className="px-5 py-3.5 text-[14px] font-semibold text-[#321044]">
-                          {(page - 1) * limit + index + 1}
-                        </td>
-
-                        {/* Customer name */}
-                        <td className="whitespace-nowrap px-5 py-3.5">
-                          <div className="flex items-center gap-3">
-                            <div className="flex h-[42px] w-[42px] shrink-0 items-center justify-center rounded-full bg-[#f3d9f8] text-[15px] font-extrabold text-[#9416ad]">
-                              {item.name?.charAt(0)?.toUpperCase() || "C"}
-                            </div>
-
-                            <span className="text-[14px] font-bold text-[#321044]">
-                              {item.name}
-                            </span>
-                          </div>
-                        </td>
-
-                        {/* Mobile */}
-                        <td className="whitespace-nowrap px-5 py-3.5">
-                          <div className="flex items-center gap-2.5 text-[14px] text-[#62536b]">
-                            <Phone
-                              size={18}
-                              className="text-[#8e1a9f]"
-                            />
-                            {item.mobile}
-                          </div>
-                        </td>
-
-                        {/* Associated shops */}
-                        <td className="px-5 py-3.5">
-                          <div className="flex min-w-[150px] flex-wrap gap-2">
-                            {shops.length > 0 ? (
-                              shops.map((shop) => (
-                                <span
-                                  key={shop}
-                                  className="inline-flex items-center gap-2 whitespace-nowrap rounded-full bg-[#f8e5fc] px-3 py-2 text-[12px] font-bold text-[#64127e]"
-                                >
-                                  <Store size={15} />
-                                  {shop}
-                                </span>
-                              ))
-                            ) : (
-                              <span className="inline-flex items-center gap-2 whitespace-nowrap rounded-full bg-[#f0ebf3] px-3 py-2 text-[12px] font-semibold text-[#594663]">
-                                <Unlink size={15} />
-                                Not linked
-                              </span>
-                            )}
-                          </div>
-                        </td>
-
-                        {/* Status */}
-                        <td className="whitespace-nowrap px-5 py-3.5">
-                          <StatusBadge status={item.status} />
-                        </td>
-
-                        {/* Actions */}
-                        <td className="whitespace-nowrap px-5 py-3.5">
-                          <div className="flex items-center gap-2.5">
-
-                            <button
-                              type="button"
-                              onClick={() =>
-                                setStatus(item._id, isActive ? "inactive" : "active")
-                              }
-                              className={`inline-flex h-[38px] items-center justify-center gap-2 rounded-[11px] px-4 text-[12px] font-bold text-white shadow-sm transition hover:brightness-95 ${
-                                isActive
-                                  ? "bg-gradient-to-r from-[#e50065] to-[#c90079]"
-                                  : "bg-gradient-to-r from-[#159447] to-[#08763a]"
-                              }`}
-                            >
-                              {isActive ? <Ban size={16} /> : <Check size={16} />}
-                              {isActive ? "Deactivate" : "Activate"}
-                            </button>
-
-                          </div>
-                        </td>
-                      </tr>
-                    );
-                  })}
-                </tbody>
-              </table>
-            </div>
-
-            {/* PAGINATION */}
-            <div className="flex flex-col gap-4 border-t border-[#f2e5f6] px-5 py-5 sm:flex-row sm:items-center sm:justify-between">
-
-              <p className="text-[13px] font-medium text-[#55376a]">
-                Showing{" "}
-                <span className="font-bold">
-                  {total === 0 ? 0 : (page - 1) * limit + 1}
-                </span>
-                {" - "}
-                <span className="font-bold">
-                  {Math.min(page * limit, total)}
-                </span>
-                {" "}of{" "}
-                <span className="font-bold">
-                  {total.toLocaleString("en-IN")}
-                </span>
-                {" "}customers
-              </p>
-
-              <div className="flex items-center gap-2">
-
-                <button
-                  type="button"
-                  disabled={page <= 1}
-                  onClick={() => changePage(page - 1)}
-                  className="flex h-[40px] w-[40px] items-center justify-center rounded-[11px] border border-[#ead9f0] bg-white text-[#7a328f] transition hover:bg-[#faf0ff] disabled:cursor-not-allowed disabled:opacity-40"
-                  aria-label="Previous page"
-                >
-                  <ChevronLeft size={20} />
-                </button>
-
-                {Array.from(
-                  { length: Math.min(totalPages, 3) },
-                  (_, index) => {
-                    const pageNumber =
-                      totalPages <= 3
-                        ? index + 1
-                        : page <= 2
-                          ? index + 1
-                          : page >= totalPages - 1
-                            ? totalPages - 2 + index
-                            : page - 1 + index;
-
-                    return (
-                      <button
-                        key={pageNumber}
-                        type="button"
-                        onClick={() => changePage(pageNumber)}
-                        className={`h-[40px] min-w-[40px] rounded-[11px] px-3 text-[13px] font-bold transition ${
-                          page === pageNumber
-                            ? "bg-[#8616a8] text-white shadow-sm"
-                            : "border border-[#f0e3f4] bg-[#fbf5fd] text-[#462153] hover:bg-[#f3e2fa]"
-                        }`}
-                      >
-                        {pageNumber}
-                      </button>
-                    );
-                  }
-                )}
-
-                {totalPages > 3 && page < totalPages - 1 && (
-                  <>
-                    <span className="px-1 text-[#765484]">...</span>
-
-                    <button
-                      type="button"
-                      onClick={() => changePage(totalPages)}
-                      className="h-[40px] min-w-[45px] rounded-[11px] border border-[#f0e3f4] bg-[#fbf5fd] px-3 text-[13px] font-bold text-[#462153] hover:bg-[#f3e2fa]"
-                    >
-                      {totalPages}
-                    </button>
-                  </>
-                )}
-
-                <button
-                  type="button"
-                  disabled={page >= totalPages}
-                  onClick={() => changePage(page + 1)}
-                  className="flex h-[40px] w-[40px] items-center justify-center rounded-[11px] border border-[#ead9f0] bg-white text-[#7a328f] transition hover:bg-[#faf0ff] disabled:cursor-not-allowed disabled:opacity-40"
-                  aria-label="Next page"
-                >
-                  <ChevronRight size={20} />
-                </button>
-
-              </div>
-            </div>
-          </section>
-        )}
-    </div>
-  );
+    <section className="admin-customers-records">
+      {query.isLoading ? <div className="admin-customers-message">Loading customers...</div>
+        : query.isError ? <div className="admin-customers-message is-error">{apiError(query.error)}</div>
+        : customers.length ? <DataTable compact bare wrapperClassName="admin-customers-table-scroll" tableClassName="admin-customers-table" columns={[{ label: "#", className: "number-column", align: "center" }, "Customer", "Mobile", "Associated Shop(s)", "Status", { label: "Actions", className: "actions-column", align: "center" }]} rows={customers.map((customer, index) => {
+            const associated = customer.associatedShops ?? customer.shops ?? [];
+            const active = customer.status.toLowerCase() === "active";
+            return [<span className="admin-customer-index">{(page - 1) * pageSize + index + 1}</span>, <span className="admin-customer-name"><i>{customer.name?.slice(0, 1).toUpperCase() || "C"}</i><b>{customer.name}</b></span>, <span className="admin-customer-mobile"><Phone size={14} />{customer.mobile}</span>, associated.length ? <span className="admin-customer-shop"><Store size={12} />{associated.map((shop) => shop.name).filter(Boolean).join(", ")}</span> : <span className="admin-customer-shop is-unlinked"><Unlink size={12} />Not linked</span>, <span className={`admin-customer-status ${active ? "is-active" : customer.status.toLowerCase() === "pending" ? "is-pending" : "is-inactive"}`}><i />{customer.status.charAt(0).toUpperCase() + customer.status.slice(1).replaceAll("_", " ")}</span>, <button type="button" onClick={() => setCustomerStatus(customer)} className={`admin-customer-action ${active ? "is-deactivate" : "is-activate"}`}>{active ? <Ban size={14} /> : <Check size={14} />}{active ? "Deactivate" : "Activate"}</button>];
+          })} /> : <div className="admin-customers-message">No customers found. Try changing your search or filters.</div>}
+    </section>
+    <DataPagination page={page} pageCount={query.data?.pages ?? 1} pageSize={pageSize} pageSizeOptions={[4, 8, 12]} itemLabel="Customers" onPageChange={setPage} onPageSizeChange={(size) => { setPageSize(size); setPage(1); }} />
+  </div>;
 }

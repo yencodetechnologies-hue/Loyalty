@@ -11,6 +11,7 @@ import { badRequest, forbidden, notFound, unauthorized } from "../utils/errors";
 import { signQrToken, signScanTicket, verifyQrToken } from "./tokens";
 import { AdminSettings } from "../models/AdminSettings";
 import { writeAudit } from "./audit";
+import { assertCustomerActiveAtShop } from "./shopCustomerStatus";
 import { Request } from "express";
 
 export async function generateQr(customerId: string, offerId?: string) {
@@ -19,15 +20,19 @@ export async function generateQr(customerId: string, offerId?: string) {
   if (customer.status !== "active") throw forbidden("Customer account is not active");
 
   const settings = await AdminSettings.findOne({ key: "platform" });
+  let shopTokenValidityMinutes: number | undefined;
   if (offerId) {
-    const offer = await Offer.findById(offerId).populate("shopId", "status");
-    const shop = offer?.shopId as unknown as { status?: string } | undefined;
+    const offer = await Offer.findById(offerId);
+    const shop = offer ? await Shop.findById(offer.shopId) : null;
     if (!offer || !offerIsLive(offer) || shop?.status !== "active") {
       throw badRequest("This offer is not currently available");
     }
+    shopTokenValidityMinutes = shop.settings?.qr?.tokenValidityMinutes;
   }
 
-  const ttl = settings?.qrTtlSeconds || env.qrTtlSeconds;
+  const ttl = shopTokenValidityMinutes
+    ? shopTokenValidityMinutes * 60
+    : settings?.qrTtlSeconds || env.qrTtlSeconds;
   const jti = randomId();
   const alphabet = "23456789ABCDEFGHJKLMNPQRSTUVWXYZ";
   let accessCode = "";
@@ -73,10 +78,13 @@ export async function verifyQr(req: Request, input: { token?: string; accessCode
   if (!customer || customer.role !== "customer" || customer.status !== "active") {
     throw forbidden("Customer account is not active");
   }
+  await assertCustomerActiveAtShop(String(customer._id), shopId);
   const shop = await Shop.findById(shopId);
   if (!shop || shop.status !== "active") throw forbidden("Shop is not active");
 
   const offers = await Offer.find({ shopId: shop._id, status: "active" });
+  const shopSettings = shop.settings?.loyalty;
+  const showRewardDetailsToStaff = shopSettings?.showRewardDetailsToStaff !== false;
   const liveOffers = offers.filter(
     (offer) =>
       offerIsLive(offer) &&
@@ -107,6 +115,14 @@ export async function verifyQr(req: Request, input: { token?: string; accessCode
 
   return {
     scanTicket,
+    settings: {
+      requirePurchaseConfirmation:
+        shopSettings?.requirePurchaseConfirmation !== false,
+      allowRewardRedemption:
+        shopSettings?.allowRewardRedemption !== false,
+      minimumPurchaseAmount:
+        shopSettings?.minimumPurchaseAmount ?? 0,
+    },
     customer: {
       id: String(customer._id),
       name: customer.privacySettings?.showNameToShops === false ? "Customer" : customer.name,
@@ -121,7 +137,9 @@ export async function verifyQr(req: Request, input: { token?: string; accessCode
         id: String(offer._id),
         title: offer.title,
         rewardType: offer.rewardType,
-        rewardDescription: offer.rewardDescription,
+        rewardDescription: showRewardDetailsToStaff
+          ? offer.rewardDescription
+          : "",
         required,
         current,
         remaining: Math.max(0, required - current),

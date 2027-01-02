@@ -6,6 +6,7 @@ import { Shop } from "../models/Shop";
 import { LoyaltyCard } from "../models/LoyaltyCard";
 import { LoyaltyTransaction } from "../models/LoyaltyTransaction";
 import { Notification } from "../models/Notification";
+import { expireEndedSubscriptions } from "../services/subscriptionLifecycle";
 import {
   notifyUser,
   notifyShopOwner,
@@ -76,9 +77,6 @@ async function sendOfferExpiryNotifications() {
 
 async function sendDailySummaries() {
   const now = new Date();
-
-  // Send summaries during the first maintenance run after UTC midnight.
-  if (now.getUTCHours() !== 0) return;
 
   const dayKey = now.toISOString().slice(0, 10);
 
@@ -160,6 +158,8 @@ async function sendDailySummaries() {
 
 export async function runMaintenance() {
   const now = new Date();
+
+  await expireEndedSubscriptions(undefined, now);
 
   await Offer.updateMany(
     {

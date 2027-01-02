@@ -1,6 +1,7 @@
 
-import { useState } from "react";
+import { useRef, useState } from "react";
 import { useQuery } from "@tanstack/react-query";
+import { toast } from "sonner";
 import {
   Users,
   Gift,
@@ -26,6 +27,8 @@ type ReportType = "customers" | "redemptions";
 export function ShopReports() {
   const [selectedReport, setSelectedReport] =
     useState<ReportType | null>(null);
+  const [exporting, setExporting] = useState<"csv" | "xlsx" | null>(null);
+  const exportInFlight = useRef(false);
 
   const query = useQuery({
     queryKey: ["shop-reports", selectedReport],
@@ -52,13 +55,22 @@ export function ShopReports() {
     setSelectedReport(type);
   };
 
-  const exportReport = (format: "csv" | "xlsx") => {
-    if (!selectedReport) return;
+  const exportReport = async (format: "csv" | "xlsx") => {
+    if (!selectedReport || !query.isSuccess || rows.length === 0 || exportInFlight.current) return;
 
-    downloadExport(
-      `/shop/reports/export?type=${selectedReport}&format=${format}`,
-      `${selectedReport}.${format}`
-    );
+    exportInFlight.current = true;
+    setExporting(format);
+    try {
+      await downloadExport(
+        `/shop/reports/export?type=${selectedReport}&format=${format}`
+      );
+      toast.success(`${reportTitle} downloaded`);
+    } catch (error) {
+      toast.error(`Unable to download report: ${apiError(error)}`);
+    } finally {
+      exportInFlight.current = false;
+      setExporting(null);
+    }
   };
 
   return (
@@ -167,18 +179,20 @@ export function ShopReports() {
             <div className="flex gap-2">
               <Button
                 variant="secondary"
-                onClick={() => exportReport("csv")}
+                disabled={!query.isSuccess || rows.length === 0 || exporting !== null}
+                onClick={() => void exportReport("csv")}
               >
                 <Download size={16} />
-                CSV
+                {exporting === "csv" ? "Preparing..." : "CSV"}
               </Button>
 
               <Button
                 className="!bg-gradient-to-r !from-purple-600 !to-fuchsia-600 !text-white hover:!from-purple-700 hover:!to-fuchsia-700"
-                onClick={() => exportReport("xlsx")}
+                disabled={!query.isSuccess || rows.length === 0 || exporting !== null}
+                onClick={() => void exportReport("xlsx")}
               >
                 <FileSpreadsheet size={16} />
-                Excel
+                {exporting === "xlsx" ? "Preparing..." : "Excel"}
               </Button>
             </div>
           </div>

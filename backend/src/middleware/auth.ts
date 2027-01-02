@@ -120,7 +120,12 @@ export function requireStaffPermission(permission: StaffPermission) {
         return next(forbidden("Staff access is inactive"));
       }
 
-      if (!staff.permissions.includes(permission)) {
+      const hasLegacyStampPermission =
+        permission === "add_stamps" &&
+        staff.permissionsVersion !== 2 &&
+        staff.permissions.includes("scan");
+
+      if (!staff.permissions.includes(permission) && !hasLegacyStampPermission) {
         return next(
           forbidden(
             "You do not have permission to perform this action"

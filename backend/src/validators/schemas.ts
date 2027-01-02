@@ -263,16 +263,32 @@ export const subscriptionAssignSchema = z.object({
   durationMonths: z.coerce.number().int().min(1).max(24).default(1),
 });
 
-export const subscriptionVerifySchema = z.object({
-  paymentId: z.string().min(5),
-  subscriptionId: z.string().min(5),
-  signature: z.string().min(20),
+export const subscriptionVerifySchema = z
+  .object({
+    paymentId: z.string().min(5),
+    orderId: z.string().min(5).optional(),
+    subscriptionId: z.string().min(5).optional(),
+    signature: z.string().min(20),
+  })
+  .refine((value) => Boolean(value.orderId) !== Boolean(value.subscriptionId), {
+    message: "Provide either a Razorpay order ID or subscription ID.",
+  });
+
+export const subscriptionPaymentFailureSchema = z.object({
+  orderId: z.string().min(5),
+  paymentId: z.string().min(5).optional(),
+  status: z.enum(["failed", "cancelled"]),
+  reason: z.string().max(500).optional(),
 });
 
 export const customerUpdateSchema = z.object({
   name: z.string().min(2).optional(),
   status: z.enum(["active", "inactive", "pending", "deletion_requested"]).optional(),
   email: z.string().email().optional(),
+});
+
+export const shopCustomerStatusSchema = z.object({
+  status: z.enum(["active", "inactive"]),
 });
 
 export const profileSchema = z.object({
@@ -308,15 +324,25 @@ export const staffSchema = z.object({
   mobile: z.string().min(8),
   email: z.string().email(),
   password: z.string().min(8),
+  staffRole: z.enum(["manager", "cashier", "custom"]).optional(),
+  permissions: z
+    .array(z.enum(["scan", "add_stamps", "redeem", "view_customers", "view_transactions", "manage_offers", "view_reports"]))
+    .optional(),
 });
 
 // Staff permissions and account status update.
 export const staffUpdateSchema = z
   .object({
+    name: z.string().min(2).optional(),
+    mobile: z.string().min(8).optional(),
+    email: z.string().email().optional(),
+    password: z.string().min(8).optional(),
+    staffRole: z.enum(["manager", "cashier", "custom"]).optional(),
     permissions: z
       .array(
         z.enum([
           "scan",
+          "add_stamps",
           "redeem",
           "view_customers",
           "view_transactions",
@@ -331,7 +357,12 @@ export const staffUpdateSchema = z
   .refine(
     (data) =>
       data.permissions !== undefined ||
-      data.status !== undefined,
+      data.status !== undefined ||
+      data.name !== undefined ||
+      data.mobile !== undefined ||
+      data.email !== undefined ||
+      data.password !== undefined ||
+      data.staffRole !== undefined,
     {
       message: "At least one staff field must be provided",
     }

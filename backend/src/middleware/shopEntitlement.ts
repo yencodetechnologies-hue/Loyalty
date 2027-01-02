@@ -9,11 +9,20 @@ export function requireShopEntitlement(entitlement: string, onlyWhenFile = false
     const subscription = shopId
       ? await ShopSubscription.findOne({
           shopId,
-          status: { $in: ["authenticated", "active"] },
           $or: [
-            { currentPeriodEnd: { $exists: false } },
-            { currentPeriodEnd: null },
-            { currentPeriodEnd: { $gt: new Date() } },
+            {
+              status: { $in: ["authenticated", "active"] },
+              $or: [
+                { currentPeriodEnd: { $exists: false } },
+                { currentPeriodEnd: null },
+                { currentPeriodEnd: { $gt: new Date() } },
+              ],
+            },
+            {
+              status: "cancelled",
+              cancelAtCycleEnd: true,
+              currentPeriodEnd: { $gt: new Date() },
+            },
           ],
         }).sort({ createdAt: -1 })
       : null;

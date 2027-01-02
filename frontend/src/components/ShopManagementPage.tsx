@@ -2,6 +2,7 @@ import type { ReactNode } from "react";
 import type { LucideIcon } from "lucide-react";
 import { Search } from "lucide-react";
 import { DataPagination } from "./DataPagination";
+import { DataTable } from "./DataTable";
 import { ShopPageHero } from "./ShopPageHero";
 import { ShopPageStats, type ShopPageStat } from "./ShopPageStats";
 import "./ShopManagementPage.css";
@@ -11,6 +12,7 @@ export type ShopPageColumn = {
   label: string;
   icon?: LucideIcon;
   align?: "left" | "center" | "right";
+  className?: string;
 };
 
 export type ShopPageRow = { key: string; cells: ReactNode[] };
@@ -68,16 +70,14 @@ export function ShopManagementPage({
         {loading ? <div className="shop-management-message">Loading {loadingLabel}...</div>
           : error ? <div className="shop-management-message is-error">Couldn't load {loadingLabel}. {errorLabel}</div>
           : rows.length ? (
-            <div className="shop-management-table-scroll">
-              <table className="shop-management-table">
-                <thead><tr>{columns.map(({ label, icon: Icon, align = "left" }, index) => (
-                  <th className={`align-${align} ${index === 0 ? "first-column" : ""} ${index === columns.length - 1 ? "last-column" : ""}`} key={label}>
-                    <span>{Icon && <Icon size={14} aria-hidden="true" />}{label}</span>
-                  </th>
-                ))}</tr></thead>
-                <tbody>{rows.map((row) => <tr key={row.key}>{row.cells.map((cell, index) => <td className={`align-${columns[index]?.align ?? "left"}`} key={`${row.key}-${index}`}>{cell}</td>)}</tr>)}</tbody>
-              </table>
-            </div>
+            <DataTable
+              columns={columns}
+              rows={rows.map((row) => row.cells)}
+              tableClassName="shop-management-table"
+              wrapperClassName="shop-management-table-scroll"
+              compact
+              bare
+            />
           ) : <div className="shop-management-empty"><h2>{emptyTitle}</h2><p>{emptyDescription}</p></div>}
       </section>
 

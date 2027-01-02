@@ -1,10 +1,11 @@
-import { useMemo, useState } from "react";
+import { useState } from "react";
 import { Link } from "react-router-dom";
 import { useQuery } from "@tanstack/react-query";
-import { Activity, CalendarClock, CirclePlay, Clock3, Eye, Filter, Gift, Layers3, Plus, Tag, UsersRound } from "lucide-react";
+import { Activity, CalendarClock, CirclePlay, Clock3, Filter, Gift, Layers3, Plus, Tag, UsersRound } from "lucide-react";
 
 import offersHero from "../../assets/offershero.png";
 import { ShopManagementPage, type ShopPageRow } from "../../components/ShopManagementPage";
+import { ViewActionButton } from "../../components/ViewActionButton";
 import { api } from "../../services/api";
 
 type ShopOffer = { _id: string; title: string; rewardType: string; requiredStamps: number; status: string };
@@ -17,8 +18,8 @@ export function ShopOffers() {
   const [pageSize, setPageSize] = useState(50);
 
   const query = useQuery({
-    queryKey: ["shop-offers", { search, page, limit: pageSize }],
-    queryFn: async () => (await api.get("/shop/offers", { params: { search, page, limit: pageSize } })).data.data,
+    queryKey: ["shop-offers", { search, status, page, limit: pageSize }],
+    queryFn: async () => (await api.get("/shop/offers", { params: { search, status: status === "all" ? undefined : status, page, limit: pageSize } })).data.data,
   });
   const summaryQuery = useQuery({
     queryKey: ["shop-offers-summary"],
@@ -34,18 +35,13 @@ export function ShopOffers() {
     },
   });
 
-  const offers: ShopOffer[] = query.data?.items ?? [];
-  const visibleOffers = useMemo(() => offers.filter((offer) => {
-    if (status === "all") return true;
-    if (status === "inactive") return ["inactive", "draft"].includes(offer.status?.toLowerCase());
-    return offer.status?.toLowerCase() === status;
-  }), [offers, status]);
+  const visibleOffers: ShopOffer[] = query.data?.items ?? [];
   const summary = summaryQuery.data ?? { total: 0, active: 0, inactive: 0, expired: 0 };
   const stats = [
-    { label: "Total Offers", value: summaryQuery.isLoading ? "–" : summary.total, icon: Tag, tone: "purple" as const },
-    { label: "Active Offers", value: summaryQuery.isLoading ? "–" : summary.active, icon: CirclePlay, tone: "green" as const },
-    { label: "Inactive Offers", value: summaryQuery.isLoading ? "–" : summary.inactive, icon: CalendarClock, tone: "orange" as const },
-    { label: "Expired Offers", value: summaryQuery.isLoading ? "–" : summary.expired, icon: Clock3, tone: "pink" as const },
+    { label: "Total Offers", value: summaryQuery.isLoading || summaryQuery.isError ? "–" : summary.total, icon: Tag, tone: "purple" as const, onClick: () => { setStatus("all"); setPage(1); } },
+    { label: "Active Offers", value: summaryQuery.isLoading || summaryQuery.isError ? "–" : summary.active, icon: CirclePlay, tone: "green" as const, onClick: () => { setStatus("active"); setPage(1); } },
+    { label: "Inactive Offers", value: summaryQuery.isLoading || summaryQuery.isError ? "–" : summary.inactive, icon: CalendarClock, tone: "orange" as const, onClick: () => { setStatus("inactive"); setPage(1); } },
+    { label: "Expired Offers", value: summaryQuery.isLoading || summaryQuery.isError ? "–" : summary.expired, icon: Clock3, tone: "pink" as const, onClick: () => { setStatus("expired"); setPage(1); } },
   ];
   const rows: ShopPageRow[] = visibleOffers.map((offer) => {
     const offerStatus = offer.status?.toLowerCase() === "draft" ? "inactive" : offer.status?.toLowerCase();
@@ -57,7 +53,7 @@ export function ShopOffers() {
         <span className="inline-flex rounded-md bg-[#f0dafa] px-2.5 py-1 text-[10px] font-semibold text-[#8c20ae]">{offer.rewardType}</span>,
         <span className="text-xs font-semibold">{offer.requiredStamps}</span>,
         <span className={`inline-flex items-center gap-1.5 rounded-md px-2.5 py-1 text-[10px] font-semibold ${statusTone}`}><i className={`h-1.5 w-1.5 rounded-full ${offerStatus === "active" ? "bg-[#35a853]" : "bg-[#93899c]"}`} />{offerStatus === "inactive" ? "Inactive" : offer.status}</span>,
-        <Link to={`/shop/offers/${offer._id}`} className="inline-flex h-7 items-center gap-1 rounded-md border border-[#edc9f5] px-2 text-[10px] font-semibold text-[#850caf] hover:bg-[#fcf2ff]"><Eye size={13} />Open</Link>,
+        <ViewActionButton label={`offer ${offer.title}`} to={`/shop/offers/${offer._id}`} />,
       ],
     };
   });

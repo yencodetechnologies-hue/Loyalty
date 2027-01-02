@@ -1,6 +1,6 @@
 
 import { Link, NavLink, Outlet, useNavigate } from "react-router-dom";
-import { useState, type ReactNode } from "react";
+import { useCallback, useEffect, useState, type ReactNode } from "react";
 import {
   BarChart3,
   Bell,
@@ -92,7 +92,7 @@ export function DashboardLayout({
     ? "/admin/notifications"
     : "/shop/notifications";
 
-  const loadNotifications = async () => {
+  const loadNotifications = useCallback(async () => {
     if (!canAccessNotifications) return;
 
     setNotificationLoading(true);
@@ -123,7 +123,14 @@ export function DashboardLayout({
     } finally {
       setNotificationLoading(false);
     }
-  };
+  }, [canAccessNotifications, notificationEndpoint]);
+
+  useEffect(() => {
+    if (!canAccessNotifications) return;
+    void loadNotifications();
+    const interval = window.setInterval(() => void loadNotifications(), 60_000);
+    return () => window.clearInterval(interval);
+  }, [canAccessNotifications, loadNotifications]);
 
   const toggleNotifications = async () => {
     const nextState = !notificationOpen;
@@ -232,7 +239,7 @@ export function DashboardLayout({
         sidebar:
           "bg-[linear-gradient(180deg,#81118f_0%,#86149b_48%,#711080_100%)] text-white shadow-[6px_0_20px_rgba(91,15,111,0.16)]",
         logo:
-          "bg-gradient-to-br from-pink-300/50 to-purple-300/30 text-white",
+          "bg-gradient-to-b from-white/40 to-purple-300/30 text-white",
         subtitle: "text-purple-100/80",
         close: "text-white",
         active:
@@ -323,29 +330,6 @@ export function DashboardLayout({
           ))}
         </nav>
 
-        {!isShopTheme && (
-          <div className="border-t border-white/15 px-2 py-2.5">
-            <div
-              className={`flex items-center gap-2 rounded-lg px-2 py-2 ${colors.profile}`}
-            >
-              <span
-                className={`flex h-7 w-7 shrink-0 items-center justify-center rounded-full text-[11px] font-bold ${colors.avatar}`}
-              >
-                {initial}
-              </span>
-
-              <div className="min-w-0">
-                <p className="truncate text-[11px] font-bold">
-                  {user?.name}
-                </p>
-
-                <p className={`truncate text-[9px] ${colors.subtitle}`}>
-                  {user?.email || user?.mobile || user?.role}
-                </p>
-              </div>
-            </div>
-          </div>
-        )}
       </aside>
 
       {/* MAIN CONTENT */}

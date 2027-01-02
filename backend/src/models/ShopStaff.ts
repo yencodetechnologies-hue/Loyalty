@@ -3,6 +3,7 @@ import mongoose, { Schema, Types } from "mongoose";
 
 export const STAFF_PERMISSIONS = [
   "scan",
+  "add_stamps",
   "redeem",
   "view_customers",
   "view_transactions",
@@ -10,12 +11,16 @@ export const STAFF_PERMISSIONS = [
   "view_reports",
 ] as const;
 
+export const STAFF_ROLES = ["manager", "cashier", "custom"] as const;
+export type ShopStaffRole = (typeof STAFF_ROLES)[number];
 export type StaffPermission = (typeof STAFF_PERMISSIONS)[number];
 
 export interface IShopStaff {
   shopId: Types.ObjectId;
   userId: Types.ObjectId;
+  staffRole?: ShopStaffRole;
   permissions: StaffPermission[];
+  permissionsVersion?: number;
   status: "active" | "inactive";
 }
 
@@ -32,11 +37,17 @@ const schema = new Schema<IShopStaff>(
       ref: "User",
       required: true,
     },
+    staffRole: {
+      type: String,
+      enum: STAFF_ROLES,
+      default: "cashier",
+    },
     permissions: {
       type: [String],
       enum: STAFF_PERMISSIONS,
-      default: ["scan", "redeem"],
+      default: ["scan", "add_stamps", "redeem"],
     },
+    permissionsVersion: { type: Number },
     status: {
       type: String,
       enum: ["active", "inactive"],

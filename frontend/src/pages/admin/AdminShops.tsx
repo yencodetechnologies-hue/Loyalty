@@ -2,253 +2,133 @@ import { useState } from "react";
 import { Link } from "react-router-dom";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { toast } from "sonner";
-import {
-  Search,
-  Plus,
-  Store,
-  UserRound,
-  MapPin,
-  Ban,
-} from "lucide-react";
-import { SearchField } from "../../components/ui";
-
+import { Building2, CalendarDays, Check, CircleSlash, Download, Eye, MapPin, Plus, Store, Users } from "lucide-react";
+import { ShopManagementPage, type ShopPageRow } from "../../components/ShopManagementPage";
+import type { ShopPageStat } from "../../components/ShopPageStats";
 import { api, apiError } from "../../services/api";
-import { PageHeader } from "../../components/ui";
+import shopsHero from "../../assets/shopadmin-hero.png";
+import "./AdminShops.css";
 
-function useList(
-  key: string,
-  url: string,
-  params?: Record<string, string>
-) {
-  return useQuery({
-    queryKey: [key, params],
-    queryFn: async () =>
-      (await api.get(url, { params })).data.data,
-  });
-}
+type AdminShop = {
+  _id: string;
+  name: string;
+  ownerName?: string;
+  city?: string;
+  category?: string;
+  status: string;
+  createdAt?: string;
+};
+type ShopPageData = { items: AdminShop[]; total: number; pages: number };
+type StatusFilter = "" | "active" | "inactive" | "pending" | "rejected";
 
 export function AdminShops() {
   const [search, setSearch] = useState("");
-  const [status, setStatus] = useState("");
+  const [city, setCity] = useState("");
+  const [status, setStatus] = useState<StatusFilter>("");
+  const [page, setPage] = useState(1);
+  const [pageSize, setPageSize] = useState(50);
+  const client = useQueryClient();
 
-  const query = useList("admin-shops", "/admin/shops", {
-    search,
-    status,
-    limit: "50",
+  const query = useQuery<ShopPageData>({
+    queryKey: ["admin-shops", { search, city, status, page, limit: pageSize }],
+    queryFn: async () => (await api.get("/admin/shops", { params: { search, city, status, page, limit: pageSize } })).data.data,
+  });
+  const summaryQuery = useQuery({
+    queryKey: ["admin-shops-summary"],
+    queryFn: async () => {
+      const [all, active, inactive, pending] = await Promise.all([
+        api.get("/admin/shops", { params: { limit: 1 } }),
+        api.get("/admin/shops", { params: { status: "active", limit: 1 } }),
+        api.get("/admin/shops", { params: { status: "inactive", limit: 1 } }),
+        api.get("/admin/shops", { params: { status: "pending", limit: 1 } }),
+      ]);
+      return {
+        total: all.data.data.total,
+        active: active.data.data.total,
+        inactive: inactive.data.data.total,
+        pending: pending.data.data.total,
+        cities: [...new Set((all.data.data.items as AdminShop[]).map((shop) => shop.city).filter((value): value is string => Boolean(value)))].sort(),
+      };
+    },
   });
 
-  const client = useQueryClient();
+  const shops = query.data?.items ?? [];
+  const cities = summaryQuery.data?.cities ?? [];
+  const visibleShops = shops;
+  const stats: ShopPageStat[] = [
+    { label: "Total Shops", value: summaryQuery.isLoading ? "—" : summaryQuery.data?.total ?? 0, icon: Store, tone: "purple" },
+    { label: "Active Shops", value: summaryQuery.isLoading ? "—" : summaryQuery.data?.active ?? 0, icon: Check, tone: "green" },
+    { label: "Inactive Shops", value: summaryQuery.isLoading ? "—" : summaryQuery.data?.inactive ?? 0, icon: CircleSlash, tone: "orange" },
+    { label: "Pending Shops", value: summaryQuery.isLoading ? "—" : summaryQuery.data?.pending ?? 0, icon: Users, tone: "pink" },
+  ];
 
   async function setShopActive(id: string, active: boolean) {
     try {
-      if (active) {
-        await api.post(`/admin/shops/${id}/approve`);
-      } else {
-        await api.delete(`/admin/shops/${id}`);
-      }
-
+      if (active) await api.post(`/admin/shops/${id}/approve`);
+      else await api.delete(`/admin/shops/${id}`);
       toast.success(active ? "Shop activated" : "Shop deactivated");
-
-      client.invalidateQueries({
-        queryKey: ["admin-shops"],
-      });
+      await Promise.all([
+        client.invalidateQueries({ queryKey: ["admin-shops"] }),
+        client.invalidateQueries({ queryKey: ["admin-shops-summary"] }),
+      ]);
     } catch (error) {
       toast.error(apiError(error));
     }
   }
 
-  return (
-    <div className="min-h-full space-y-5 pb-2">
+  function exportShops() {
+    const columns = ["Shop", "Owner", "City", "Category", "Status", "Joined"];
+    const escape = (value: unknown) => `"${String(value ?? "").replaceAll('"', '""')}"`;
+    const lines = [columns, ...visibleShops.map((shop) => [shop.name, shop.ownerName, shop.city, shop.category, shop.status, shop.createdAt ? new Date(shop.createdAt).toLocaleDateString("en-IN") : ""])];
+    const file = new Blob([lines.map((row) => row.map(escape).join(",")).join("\n")], { type: "text/csv;charset=utf-8" });
+    const url = URL.createObjectURL(file);
+    const anchor = document.createElement("a");
+    anchor.href = url;
+    anchor.download = "shops.csv";
+    anchor.click();
+    URL.revokeObjectURL(url);
+  }
 
-      <PageHeader
-        title="Shops"
-        subtitle="Manage, edit, and deactivate shops."
-      />
+  const rows: ShopPageRow[] = visibleShops.map((shop) => {
+    const active = shop.status.toLowerCase() === "active";
+    const date = shop.createdAt ? new Date(shop.createdAt).toLocaleDateString("en-IN", { day: "2-digit", month: "short", year: "numeric" }) : "—";
+    return {
+      key: shop._id,
+      cells: [
+        <Link to={`/admin/shops/${shop._id}`} className="admin-shop-name"><span className="admin-shop-avatar"><Store size={17} /></span><span><b>{shop.name}</b><small>{shop.category || "Shop"}</small></span></Link>,
+        <span className="admin-shop-owner"><i>{(shop.ownerName || "O").slice(0, 1).toUpperCase()}</i>{shop.ownerName || "—"}</span>,
+        <span className="admin-shop-city"><MapPin size={14} />{shop.city || "—"}</span>,
+        <span className={`admin-shop-status ${active ? "is-active" : shop.status.toLowerCase() === "pending" ? "is-pending" : "is-inactive"}`}><i />{shop.status.charAt(0).toUpperCase() + shop.status.slice(1)}</span>,
+        <span className="admin-shop-date"><CalendarDays size={13} />{date}</span>,
+        <span className="admin-shop-actions"><Link to={`/admin/shops/${shop._id}`} aria-label={`View ${shop.name}`} title="View shop"><Eye size={14} /></Link><button type="button" onClick={() => setShopActive(shop._id, !active)} aria-label={`${active ? "Deactivate" : "Activate"} ${shop.name}`} title={`${active ? "Deactivate" : "Activate"} shop`}><CircleSlash size={14} /></button></span>,
+      ],
+    };
+  });
 
-      {/* Search and Filters */}
-      <section className="flex flex-wrap items-center gap-3 rounded-[20px] border border-white bg-white/85 p-3.5 shadow-[0_7px_20px_rgba(126,34,206,0.08)]">
-
-        <SearchField
-            icon={<Search size={19} />}
-            wrapperClassName="w-full max-w-[350px]"
-            iconClassName="text-[#71358b]"
-            placeholder="Search shops..."
-            value={search}
-            onChange={(e) => setSearch(e.target.value)}
-            className="h-[48px] w-full rounded-[15px] border border-[#e4c9ed] bg-white pl-12 pr-4 text-sm text-[#321044] outline-none transition placeholder:text-[#898092] focus:border-[#a21caf] focus:ring-2 focus:ring-purple-100"
-          />
-
-        <select
-          value={status}
-          onChange={(e) => setStatus(e.target.value)}
-          className="h-[48px] w-full max-w-[270px] rounded-[15px] border border-[#e4c9ed] bg-white px-4 text-sm font-medium text-[#321044] outline-none focus:border-[#a21caf] focus:ring-2 focus:ring-purple-100"
-        >
-          <option value="">All statuses</option>
-          <option value="active">Active</option>
-          <option value="pending">Pending</option>
-          <option value="inactive">Inactive</option>
-          <option value="rejected">Rejected</option>
-        </select>
-
-        <Link
-          to="/admin/shops/add"
-          className="ml-0 inline-flex h-[48px] shrink-0 items-center justify-center gap-2 rounded-[15px] bg-gradient-to-r from-[#8420a0] to-[#65117f] px-6 text-sm font-bold text-white shadow-[0_5px_12px_rgba(126,34,206,0.2)] transition hover:-translate-y-0.5 hover:shadow-lg sm:ml-auto"
-        >
-          <Plus size={21} />
-          Add shop
-        </Link>
-      </section>
-
-      {/* Shops Table */}
-      <section className="overflow-hidden rounded-[21px] border border-purple-100 bg-white/90 shadow-[0_8px_24px_rgba(126,34,206,0.09)]">
-
-        {query.isLoading ? (
-          <div className="space-y-4 p-6">
-            <div className="h-10 animate-pulse rounded-xl bg-purple-50" />
-            <div className="h-16 animate-pulse rounded-xl bg-purple-50" />
-          </div>
-        ) : query.isError ? (
-          <div className="p-8 text-center text-sm font-medium text-red-600">
-            {apiError(query.error)}
-          </div>
-        ) : query.data?.items?.length ? (
-          <div className="overflow-x-auto">
-            <table className="w-full min-w-[900px] border-collapse text-left">
-
-              <thead>
-                <tr className="bg-[#f4ddfb] text-[12px] font-extrabold uppercase tracking-wide text-[#8516a0]">
-                  <th className="px-7 py-5">Shop</th>
-                  <th className="px-5 py-5">Owner</th>
-                  <th className="px-5 py-5">City</th>
-                  <th className="px-5 py-5">Status</th>
-                  <th className="px-5 py-5">Actions</th>
-                </tr>
-              </thead>
-
-              <tbody>
-                {query.data.items.map(
-                  (shop: {
-                    _id: string;
-                    name: string;
-                    ownerName: string;
-                    city: string;
-                    status: string;
-                  }) => (
-                    <tr
-                      key={shop._id}
-                      className="border-t border-[#f0e3f4] transition hover:bg-[#fffaff]"
-                    >
-                      <td className="px-7 py-5">
-                        <Link
-                          to={`/admin/shops/${shop._id}`}
-                          className="flex items-center gap-4 font-bold text-[#321044] hover:text-[#a21caf]"
-                        >
-                          <span className="flex h-11 w-11 shrink-0 items-center justify-center rounded-[13px] bg-[#f9dafa] text-[#9d1caf]">
-                            <Store size={22} />
-                          </span>
-
-                          <span className="text-sm">
-                            {shop.name}
-                          </span>
-                        </Link>
-                      </td>
-
-                      <td className="px-5 py-5">
-                        <div className="flex items-center gap-2.5 text-sm font-medium text-[#50345e]">
-                          <UserRound
-                            size={21}
-                            className="text-[#9415ad]"
-                          />
-                          {shop.ownerName}
-                        </div>
-                      </td>
-
-                      <td className="px-5 py-5">
-                        <div className="flex items-center gap-2 text-sm font-medium text-[#50345e]">
-                          <MapPin
-                            size={21}
-                            className="text-[#9415ad]"
-                          />
-                          {shop.city}
-                        </div>
-                      </td>
-
-                      <td className="px-5 py-5">
-                        <span
-                          className={`inline-flex items-center gap-2 rounded-full px-3.5 py-2 text-xs font-bold ${
-                            shop.status === "active"
-                              ? "bg-[#d8f9e8] text-[#07833e]"
-                              : shop.status === "pending"
-                              ? "bg-amber-100 text-amber-700"
-                              : shop.status === "rejected"
-                              ? "bg-rose-100 text-rose-700"
-                              : "bg-gray-100 text-gray-600"
-                          }`}
-                        >
-                          <span
-                            className={`h-2.5 w-2.5 rounded-full ${
-                              shop.status === "active"
-                                ? "bg-green-600"
-                                : shop.status === "pending"
-                                ? "bg-amber-500"
-                                : shop.status === "rejected"
-                                ? "bg-rose-500"
-                                : "bg-gray-500"
-                            }`}
-                          />
-                          {shop.status.charAt(0).toUpperCase() +
-                            shop.status.slice(1)}
-                        </span>
-                      </td>
-
-                      <td className="px-5 py-5">
-                        <div className="flex items-center gap-2.5">
-
-                          {shop.status === "active" ? (
-                            <button
-                              type="button"
-                              onClick={() => setShopActive(shop._id, false)}
-                              className="inline-flex h-10 items-center gap-2 rounded-[13px] bg-gradient-to-r from-[#f41470] to-[#dc0757] px-4 text-xs font-bold text-white shadow-[0_4px_9px_rgba(225,0,85,0.18)] transition hover:-translate-y-0.5 hover:shadow-md"
-                            >
-                              <Ban size={17} />
-                              Deactivate
-                            </button>
-                          ) : (
-                            <button
-                              type="button"
-                              onClick={() => setShopActive(shop._id, true)}
-                              className="inline-flex h-10 items-center gap-2 rounded-[13px] bg-gradient-to-r from-[#159447] to-[#08763a] px-4 text-xs font-bold text-white shadow-[0_4px_9px_rgba(10,120,60,0.18)] transition hover:-translate-y-0.5 hover:shadow-md"
-                            >
-                              <Store size={17} />
-                              Activate
-                            </button>
-                          )}
-
-                        </div>
-                      </td>
-                    </tr>
-                  )
-                )}
-              </tbody>
-            </table>
-          </div>
-        ) : (
-          <div className="px-6 py-14 text-center">
-            <div className="mx-auto mb-3 flex h-14 w-14 items-center justify-center rounded-2xl bg-purple-100 text-purple-700">
-              <Store size={26} />
-            </div>
-
-            <h3 className="text-base font-bold text-[#321044]">
-              No shops yet
-            </h3>
-
-            <p className="mt-1 text-sm text-[#81718c]">
-              Create the first shop to start issuing loyalty cards.
-            </p>
-          </div>
-        )}
-
-      </section>
-    </div>
-  );
+  return <div className="admin-shops-page"><ShopManagementPage
+    title="Shops"
+    description="Manage, edit, and deactivate shops."
+    heroImage={shopsHero}
+    heroAlt="Shop storefront illustration"
+    stats={stats}
+    search={search}
+    searchPlaceholder="Search shops..."
+    onSearchChange={(value) => { setSearch(value); setPage(1); }}
+    filters={<><label><Building2 size={14} /><select aria-label="Filter shops by city" value={city} onChange={(event) => { setCity(event.target.value); setPage(1); }}><option value="">All Cities</option>{cities.map((item) => <option key={item}>{item}</option>)}</select></label><label><select aria-label="Filter shops by status" value={status} onChange={(event) => { setStatus(event.target.value as StatusFilter); setPage(1); }}><option value="">All Statuses</option><option value="active">Active</option><option value="inactive">Inactive</option><option value="pending">Pending</option><option value="rejected">Rejected</option></select></label></>}
+    actions={<><button type="button" className="admin-shops-export" onClick={exportShops}><Download size={14} />Export</button><Link to="/admin/shops/add" className="admin-shops-add"><Plus size={16} />Add Shop</Link></>}
+    columns={[{ label: "Shop", icon: Store }, { label: "Owner", icon: Users }, { label: "City", icon: MapPin }, { label: "Status", icon: Check }, { label: "Joined On", icon: CalendarDays }, { label: "Actions", align: "center" }]}
+    rows={rows}
+    loading={query.isLoading}
+    loadingLabel="shops"
+    error={query.isError}
+    errorLabel={query.error ? apiError(query.error) : undefined}
+    emptyTitle="No shops found"
+    emptyDescription={search || status || city ? "Try changing your search or filters." : "Create the first shop to start issuing loyalty cards."}
+    page={page}
+    pageCount={query.data?.pages ?? 1}
+    pageSize={pageSize}
+    itemLabel="Shops"
+    onPageChange={setPage}
+    onPageSizeChange={(size) => { setPageSize(size); setPage(1); }}
+  /></div>;
 }

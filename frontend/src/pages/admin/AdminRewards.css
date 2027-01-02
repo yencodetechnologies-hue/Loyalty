@@ -1,0 +1,43 @@
+.admin-rewards-page { display: flex; min-width: 0; flex-direction: column; gap: 10px; padding-bottom: 12px; }
+.admin-rewards-page .shop-management-stats { grid-template-columns: repeat(3,minmax(0,1fr)); }
+.admin-rewards-page .shop-management-stat-copy > span { font-size: 10px; }
+.admin-reward-section { min-width: 0; overflow: hidden; border: 1px solid #f0d8f4; border-radius: 9px; background: #fffffff0; padding: 8px; box-shadow: 0 4px 14px #6820800f; }
+.admin-reward-section-header { display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 1px 2px 8px; }
+.admin-reward-section-title { display: flex; min-width: 0; align-items: center; gap: 8px; }
+.admin-reward-section-title > span { display: grid; width: 29px; height: 29px; flex: 0 0 29px; place-items: center; border-radius: 7px; background: #f3dcfa; color: #9924b5; }
+.admin-reward-section-title h2 { margin: 0; color: #321044; font-size: 13px; font-weight: 850; }
+.admin-reward-section-title p { margin: 1px 0 0; color: #826e8b; font-size: 10px; }
+.admin-reward-filters { display: flex; align-items: center; gap: 8px; }
+.admin-reward-search,.admin-reward-shop-filter { display: flex; width: 185px; height: 32px; min-width: 0; align-items: center; gap: 7px; border: 1px solid #ead2f0; border-radius: 7px; background: #fff; padding: 0 8px; color: #4a1268; }
+.admin-reward-search:focus-within,.admin-reward-shop-filter:focus-within { border-color: #b52bd0; box-shadow: 0 0 0 2px #fae8ff; }
+.admin-reward-search input,.admin-reward-shop-filter select { width: 100%; min-width: 0; border: 0; outline: 0; background: transparent; color: #321044; font-size: 10px; }
+.admin-reward-search input::placeholder { color: #9a8ba8; }
+.admin-reward-shop-filter select { font-weight: 700; }
+.admin-reward-table-scroll { overflow-x: auto; }
+.admin-reward-table { width: 100%; min-width: 570px; border-spacing: 0; text-align: left; }
+.admin-reward-table thead { background: linear-gradient(90deg,#f2dafa,#f5def8); color: #4a1268; }
+.admin-reward-table th { padding: 7px 10px; font-size: 10px; font-weight: 800; white-space: nowrap; }
+.admin-reward-table td { padding: 6px 10px; border-top: 1px solid #f4e7f5; color: #281143; font-size: 11px; vertical-align: middle; }
+.admin-reward-table tbody tr:hover { background: #fff9ff; }
+.admin-reward-cell { display: inline-flex; align-items: center; gap: 7px; white-space: nowrap; }
+.admin-reward-cell > svg { color: #8e20a9; }
+.admin-reward-cell > i { display: grid; width: 22px; height: 22px; place-items: center; border-radius: 6px; background: #fbe1ef; color: #d72a8a; font-style: normal; }
+.admin-reward-cell > b { color: #321044; font-size: 11px; }
+.admin-reward-date { font-size: 10px; }
+.admin-reward-status { display: inline-flex; align-items: center; gap: 5px; border-radius: 999px; background: #e1f5e7; padding: 3px 8px; color: #16823e; font-size: 10px; font-weight: 750; white-space: nowrap; }
+.admin-reward-status i { width: 6px; height: 6px; border-radius: 50%; background: currentColor; }
+.admin-reward-status.available { background: #fff0db; color: #b65b14; }
+.admin-reward-status.expired { background: #efedf2; color: #746b7c; }
+.admin-reward-message { display: grid; min-height: 46px; place-items: center; border-top: 1px solid #f4e7f5; color: #79518a; font-size: 11px; }
+.admin-reward-message.is-error { color: #9c3554; }
+.admin-reward-section > nav[aria-label$="pagination"] { margin-top: 7px; }
+@media (max-width: 760px) {
+  .admin-reward-section-header { align-items: stretch; flex-direction: column; }
+  .admin-reward-filters { width: 100%; }
+  .admin-reward-search,.admin-reward-shop-filter { flex: 1; width: auto; }
+}
+@media (max-width: 520px) {
+  .admin-rewards-page .shop-management-stats { grid-template-columns: 1fr; }
+  .admin-reward-filters { align-items: stretch; flex-direction: column; }
+  .admin-reward-search,.admin-reward-shop-filter { flex: none; width: 100%; }
+}

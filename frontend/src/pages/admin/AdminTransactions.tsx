@@ -1,323 +1,106 @@
+import { useState } from "react";
 import { useQuery } from "@tanstack/react-query";
+import { Activity, ArrowLeftRight, CalendarDays, CircleDollarSign, Clock3, Gift, Layers3, QrCode, RefreshCw, Store, Ticket, UserRound } from "lucide-react";
+import { ShopPageHero } from "../../components/ShopPageHero";
+import { ShopPageStats, type ShopPageStat } from "../../components/ShopPageStats";
+import { DataPagination } from "../../components/DataPagination";
+import { DataTable } from "../../components/DataTable";
 import { api } from "../../services/api";
-import { PageHeader } from "../../components/ui";
+import transactionHero from "../../assets/admintransaction.png";
+import "./AdminTransactions.css";
 
-function useList(key: string, url: string, params?: Record<string, string>) {
-  return useQuery({
-    queryKey: [key, params],
-    queryFn: async () => (await api.get(url, { params })).data.data,
-  });
-}
+type Transaction = {
+  _id?: string;
+  type: string;
+  shopId?: { _id?: string; name?: string };
+  customerId?: { name?: string; mobile?: string };
+  offerId?: { title?: string };
+  stampsEarned: number;
+  createdAt: string;
+};
+type Shop = { _id: string; name: string };
+type QrActivity = { _id?: string; customerId?: { name?: string }; verifiedByShopId?: { name?: string }; consumed: boolean; createdAt: string };
+type PageData<T> = { items: T[]; total: number; pages: number };
 
-function TransactionsIllustration() {
-  return (
-    <svg viewBox="0 0 260 150" className="h-[125px] w-[220px]" fill="none">
-      <path
-        d="M25 120C25 92 52 77 79 83C88 53 126 44 151 65C179 43 224 65 222 99C244 104 246 130 225 135H48C34 135 25 130 25 120Z"
-        fill="#F4D9FA"
-      />
-      <rect
-        x="90"
-        y="12"
-        width="88"
-        height="112"
-        rx="10"
-        fill="#FFF8FF"
-        stroke="#B44BC1"
-        strokeWidth="3"
-      />
-      <path
-        d="M107 37H160M107 54H160M107 71H145"
-        stroke="#C65ACB"
-        strokeWidth="6"
-        strokeLinecap="round"
-      />
-      <circle
-        cx="174"
-        cy="95"
-        r="24"
-        fill="#F5C6F1"
-        stroke="#9C27B0"
-        strokeWidth="4"
-      />
-      <path
-        d="M191 112L210 132"
-        stroke="#9C27B0"
-        strokeWidth="11"
-        strokeLinecap="round"
-      />
-      <path
-        d="M65 35L55 24M73 25L70 10"
-        stroke="#E72B9B"
-        strokeWidth="5"
-        strokeLinecap="round"
-      />
-    </svg>
-  );
-}
-
-function QRIllustration() {
-  return (
-    <svg viewBox="0 0 260 150" className="h-[125px] w-[220px]" fill="none">
-      <path
-        d="M23 120C23 92 51 78 78 83C91 51 126 47 151 66C179 45 222 66 222 99C245 104 246 132 222 135H47C32 135 23 130 23 120Z"
-        fill="#F4D9FA"
-      />
-      <rect
-        x="83"
-        y="23"
-        width="94"
-        height="94"
-        rx="8"
-        stroke="#B44BC1"
-        strokeWidth="6"
-      />
-      <path
-        d="M83 49V23H109M151 23H177V49M83 91V117H109M151 117H177V91"
-        stroke="#B44BC1"
-        strokeWidth="7"
-        strokeLinecap="round"
-      />
-      <rect
-        x="101"
-        y="41"
-        width="18"
-        height="18"
-        rx="2"
-        stroke="#55216F"
-        strokeWidth="5"
-      />
-      <rect
-        x="141"
-        y="41"
-        width="18"
-        height="18"
-        rx="2"
-        stroke="#55216F"
-        strokeWidth="5"
-      />
-      <rect
-        x="101"
-        y="81"
-        width="18"
-        height="18"
-        rx="2"
-        stroke="#55216F"
-        strokeWidth="5"
-      />
-      <path
-        d="M137 79H147V89H137V101H151V93H163V105H151"
-        stroke="#55216F"
-        strokeWidth="5"
-        strokeLinecap="round"
-        strokeLinejoin="round"
-      />
-      <path
-        d="M197 43L207 32M207 56L220 52"
-        stroke="#E72B9B"
-        strokeWidth="5"
-        strokeLinecap="round"
-      />
-    </svg>
-  );
-}
-
-function EmptyTransactionCard({
-  type,
-  title,
-  description,
-}: {
-  type: "transactions" | "qr";
-  title: string;
-  description: string;
-}) {
-  return (
-    <section className="flex min-h-[245px] flex-col items-center justify-center rounded-[20px] border border-purple-100 bg-gradient-to-b from-white to-[#fff9fe] px-5 py-6 text-center shadow-[0_10px_28px_rgba(105,55,120,0.09)]">
-      {type === "transactions" ? (
-        <TransactionsIllustration />
-      ) : (
-        <QRIllustration />
-      )}
-
-      <h3 className="mt-1 text-[25px] font-extrabold tracking-tight text-[#321344]">
-        {title}
-      </h3>
-
-      <p className="mt-1 text-[16px] text-[#6f5c78]">
-        {description}
-      </p>
-    </section>
-  );
+function getDateRange(range: string) {
+  if (range === "all") return {};
+  const now = new Date();
+  const from = new Date(now);
+  if (range === "today") from.setHours(0, 0, 0, 0);
+  else if (range === "month") from.setDate(1), from.setHours(0, 0, 0, 0);
+  else if (range === "year") from.setMonth(0, 1), from.setHours(0, 0, 0, 0);
+  return { from: from.toISOString(), to: now.toISOString() };
 }
 
 export function AdminTransactions() {
-  const query = useList("admin-transactions", "/admin/transactions", {
-    limit: "50",
+  const [search, setSearch] = useState("");
+  const [type, setType] = useState("");
+  const [shopId, setShopId] = useState("");
+  const [range, setRange] = useState("all");
+  const [page, setPage] = useState(1);
+  const [pageSize, setPageSize] = useState(50);
+  const dateParams = getDateRange(range);
+
+  const query = useQuery<PageData<Transaction>>({
+    queryKey: ["admin-transactions", { search, type, shopId, range, page, limit: pageSize }],
+    queryFn: async () => (await api.get("/admin/transactions", { params: { search, page, limit: pageSize, ...(type ? { type } : {}), ...(shopId ? { shopId } : {}), ...dateParams } })).data.data,
+  });
+  const qr = useQuery<PageData<QrActivity>>({
+    queryKey: ["admin-qr"],
+    queryFn: async () => (await api.get("/admin/qr-activity", { params: { limit: 20 } })).data.data,
+  });
+  const shopsQuery = useQuery<Shop[]>({
+    queryKey: ["admin-transaction-shops"],
+    queryFn: async () => (await api.get("/admin/shops", { params: { limit: 100 } })).data.data.items,
+  });
+  const summaryQuery = useQuery({
+    queryKey: ["admin-transaction-summary"],
+    queryFn: async () => {
+      const [all, stamps, redemptions, activeShops] = await Promise.all([
+        api.get("/admin/transactions", { params: { limit: 1 } }),
+        api.get("/admin/transactions", { params: { type: "stamp", limit: 1 } }),
+        api.get("/admin/transactions", { params: { type: "redemption", limit: 1 } }),
+        api.get("/admin/shops", { params: { status: "active", limit: 1 } }),
+      ]);
+      return { total: all.data.data.total, stamps: stamps.data.data.total, redemptions: redemptions.data.data.total, activeShops: activeShops.data.data.total };
+    },
   });
 
-  const qr = useList("admin-qr", "/admin/qr-activity", {
-    limit: "20",
-  });
+  const stats: ShopPageStat[] = [
+    { label: "Total Transactions", value: summaryQuery.data?.total ?? "—", icon: ArrowLeftRight, tone: "purple" },
+    { label: "Stamp Transactions", value: summaryQuery.data?.stamps ?? "—", icon: UserRound, tone: "green" },
+    { label: "Redemptions", value: summaryQuery.data?.redemptions ?? "—", icon: Gift, tone: "orange" },
+    { label: "Active Shops", value: summaryQuery.data?.activeShops ?? "—", icon: Store, tone: "pink" },
+  ];
+  const transactions = query.data?.items ?? [];
+  const formatDate = (value: string) => new Date(value).toLocaleString("en-IN", { day: "2-digit", month: "2-digit", year: "numeric", hour: "2-digit", minute: "2-digit", second: "2-digit", hour12: false });
 
-  return (
-    <div className="mx-auto w-full max-w-[1500px] space-y-7 px-6 py-6 text-[#321344] max-md:px-4">
+  return <div className="admin-transactions-page">
+    <ShopPageHero title="Transactions" description="Loyalty stamps, adjustments, and redemptions across all shops." image={transactionHero} imageAlt="Transaction and QR code illustration" />
+    <ShopPageStats stats={stats} label="Transactions" />
 
-      <PageHeader
-        title="Transactions"
-        subtitle="Loyalty stamps, adjustments, and redemptions across all shops."
-      />
-
-      {/* Transactions */}
-      {query.data?.items?.length ? (
-        <div className="overflow-x-auto rounded-[18px] border border-purple-100 bg-white shadow-[0_8px_24px_rgba(105,55,120,0.08)]">
-          <table className="w-full min-w-[750px] text-left text-sm">
-            <thead className="bg-[#f2dafa] text-xs font-bold uppercase tracking-wide text-[#8523a0]">
-              <tr>
-                {["Type", "Shop", "Customer", "Offer", "Stamps", "When"].map(
-                  (column) => (
-                    <th key={column} className="px-5 py-4">
-                      {column}
-                    </th>
-                  )
-                )}
-              </tr>
-            </thead>
-
-            <tbody>
-              {query.data.items.map(
-                (
-                  item: {
-                    _id?: string;
-                    type: string;
-                    shopId?: { name?: string };
-                    customerId?: { name?: string; mobile?: string };
-                    offerId?: { title?: string };
-                    stampsEarned: number;
-                    createdAt: string;
-                  },
-                  index: number
-                ) => (
-                  <tr
-                    key={item._id ?? index}
-                    className="border-t border-purple-50 hover:bg-[#fff5fd]"
-                  >
-                    <td className="px-5 py-4">
-                      <span className="rounded-full bg-purple-100 px-3 py-1 text-xs font-semibold text-purple-800">
-                        {item.type}
-                      </span>
-                    </td>
-
-                    <td className="px-5 py-4">
-                      {item.shopId?.name ?? ""}
-                    </td>
-
-                    <td className="px-5 py-4">
-                      {item.customerId?.name ?? ""}{" "}
-                      {item.customerId?.mobile ?? ""}
-                    </td>
-
-                    <td className="px-5 py-4">
-                      {item.offerId?.title ?? ""}
-                    </td>
-
-                    <td className="px-5 py-4">
-                      {item.stampsEarned}
-                    </td>
-
-                    <td className="whitespace-nowrap px-5 py-4">
-                      {new Date(item.createdAt).toLocaleString()}
-                    </td>
-                  </tr>
-                )
-              )}
-            </tbody>
-          </table>
-        </div>
-      ) : (
-        <EmptyTransactionCard
-          type="transactions"
-          title="No transactions"
-          description="Stamp and redemption activity will appear here."
-        />
-      )}
-
-      {/* QR activity heading */}
-      <div className="px-1 pt-2">
-        <p className="mb-1 text-sm font-extrabold tracking-wide text-[#c21b91]">
-          LOYALTY REWARDS
-        </p>
-
-        <h2 className="text-[30px] font-extrabold tracking-tight text-[#321344] max-md:text-[24px]">
-          QR scanning activity
-        </h2>
+    <section className="admin-transactions-toolbar">
+      <label className="admin-transactions-search"><span className="sr-only">Search transactions</span><Layers3 size={15} /><input type="search" placeholder="Search transactions..." value={search} onChange={(event) => { setSearch(event.target.value); setPage(1); }} /></label>
+      <div className="admin-transactions-filters">
+        <label><Activity size={14} /><select aria-label="Filter by transaction type" value={type} onChange={(event) => { setType(event.target.value); setPage(1); }}><option value="">All Types</option><option value="stamp">Stamp</option><option value="redemption">Redemption</option><option value="adjustment">Adjustment</option></select></label>
+        <label><Store size={14} /><select aria-label="Filter by shop" value={shopId} onChange={(event) => { setShopId(event.target.value); setPage(1); }}><option value="">All Shops</option>{(shopsQuery.data ?? []).map((shop) => <option key={shop._id} value={shop._id}>{shop.name}</option>)}</select></label>
+        <label><CalendarDays size={14} /><select aria-label="Filter by date" value={range} onChange={(event) => { setRange(event.target.value); setPage(1); }}><option value="all">All Time</option><option value="today">Today</option><option value="month">This Month</option><option value="year">This Year</option></select></label>
       </div>
+    </section>
 
-      {/* QR activity */}
-      {qr.data?.items?.length ? (
-        <div className="overflow-x-auto rounded-[18px] border border-purple-100 bg-white shadow-[0_8px_24px_rgba(105,55,120,0.08)]">
-          <table className="w-full min-w-[600px] text-left text-sm">
-            <thead className="bg-[#f2dafa] text-xs font-bold uppercase tracking-wide text-[#8523a0]">
-              <tr>
-                {["Customer", "Shop", "Used", "Created"].map((column) => (
-                  <th key={column} className="px-5 py-4">
-                    {column}
-                  </th>
-                ))}
-              </tr>
-            </thead>
+    <section className="admin-transactions-records">
+      {query.isLoading ? <div className="admin-transactions-message">Loading transactions...</div>
+        : query.isError ? <div className="admin-transactions-message is-error">Couldn't load transactions.</div>
+        : transactions.length ? <DataTable compact bare wrapperClassName="admin-transactions-table-scroll" tableClassName="admin-transactions-table" columns={["Type", "Shop", "Customer", "Offer", "Stamps", "When"]} rows={transactions.map((item) => [<span className={`admin-transaction-type ${item.type}`}><i>{item.type === "redemption" ? <Gift size={12} /> : item.type === "adjustment" ? <CircleDollarSign size={12} /> : <Ticket size={12} />}</i>{item.type.charAt(0).toUpperCase() + item.type.slice(1)}</span>, <span className="admin-transaction-shop"><Store size={13} />{item.shopId?.name || "—"}</span>, <span className="admin-transaction-customer"><UserRound size={13} />{item.customerId?.name || "—"} {item.customerId?.mobile || ""}</span>, <span className="admin-transaction-offer"><span />{item.offerId?.title || "—"}</span>, <span className="admin-transaction-stamps">{item.stampsEarned ?? 0}</span>, <span className="admin-transaction-date"><CalendarDays size={13} />{formatDate(item.createdAt)}</span>])} /> : <div className="admin-transactions-message">No transactions found.</div>}
+    </section>
+    <DataPagination page={page} pageCount={query.data?.pages ?? 1} pageSize={pageSize} itemLabel="Transactions" onPageChange={setPage} onPageSizeChange={(size) => { setPageSize(size); setPage(1); }} />
 
-            <tbody>
-              {qr.data.items.map(
-                (
-                  item: {
-                    _id?: string;
-                    customerId?: { name?: string };
-                    verifiedByShopId?: { name?: string };
-                    consumed: boolean;
-                    createdAt: string;
-                  },
-                  index: number
-                ) => (
-                  <tr
-                    key={item._id ?? index}
-                    className="border-t border-purple-50 hover:bg-[#fff5fd]"
-                  >
-                    <td className="px-5 py-4">
-                      {item.customerId?.name ?? ""}
-                    </td>
-
-                    <td className="px-5 py-4">
-                      {item.verifiedByShopId?.name ?? "—"}
-                    </td>
-
-                    <td className="px-5 py-4">
-                      <span
-                        className={`rounded-full px-3 py-1 text-xs font-semibold ${
-                          item.consumed
-                            ? "bg-emerald-100 text-emerald-700"
-                            : "bg-amber-100 text-amber-700"
-                        }`}
-                      >
-                        {item.consumed ? "Yes" : "No"}
-                      </span>
-                    </td>
-
-                    <td className="whitespace-nowrap px-5 py-4">
-                      {new Date(item.createdAt).toLocaleString()}
-                    </td>
-                  </tr>
-                )
-              )}
-            </tbody>
-          </table>
-        </div>
-      ) : (
-        <EmptyTransactionCard
-          type="qr"
-          title="No QR activity"
-          description="Generated customer QR codes appear here."
-        />
-      )}
-    </div>
-  );
+    <section className="admin-qr-panel">
+      <header><div className="admin-qr-title"><span><QrCode size={19} /></span><div><h2>QR Scanning Activity</h2><p>Real-time record of customer QR scans.</p></div></div><button type="button" onClick={() => qr.refetch()} disabled={qr.isFetching}><RefreshCw size={13} className={qr.isFetching ? "is-spinning" : ""} />Refresh</button></header>
+      {qr.isLoading ? <div className="admin-qr-empty"><Clock3 size={28} /><b>Loading QR activity...</b></div>
+        : qr.isError ? <div className="admin-qr-empty"><b>Couldn't load QR activity.</b></div>
+        : qr.data?.items.length ? <DataTable compact bare wrapperClassName="admin-qr-table-scroll" tableClassName="admin-transactions-table" columns={["Customer", "Shop", "Used", "Created"]} rows={qr.data.items.map((item) => [item.customerId?.name || "—", item.verifiedByShopId?.name || "—", item.consumed ? "Yes" : "No", formatDate(item.createdAt)])} />
+        : <div className="admin-qr-empty"><span><QrCode size={34} /></span><b>No QR activity</b><p>Generated customer QR codes appear here.</p></div>}
+    </section>
+  </div>;
 }

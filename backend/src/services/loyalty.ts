@@ -19,6 +19,7 @@ import {
   emitRealtime,
 } from "./notifications";
 import { writeAudit } from "./audit";
+import { assertCustomerActiveAtShop } from "./shopCustomerStatus";
 
 function liveOffer(offer: {
   status: string;
@@ -54,6 +55,11 @@ async function presentCard(cardId: string) {
   const shop = card.shopId as unknown as {
     name: string;
     _id: mongoose.Types.ObjectId;
+    settings?: {
+      loyalty?: {
+        showRewardDetailsToStaff?: boolean;
+      };
+    };
   };
 
   const reward = await Reward.findOne({
@@ -78,7 +84,10 @@ async function presentCard(cardId: string) {
     offerId: String(offer._id),
     offerTitle: offer.title,
     rewardType: offer.rewardType,
-    rewardDescription: offer.rewardDescription,
+    rewardDescription:
+      shop.settings?.loyalty?.showRewardDetailsToStaff === false
+        ? ""
+        : offer.rewardDescription,
     currentStamps: card.currentStamps,
     spendProgress: card.spendProgress,
     required,
@@ -103,10 +112,6 @@ export async function awardStamp(
     idempotencyKey: string;
   }
 ) {
-  if (!input.confirmed) {
-    throw badRequest("Confirmation is required before recording a stamp");
-  }
-
   if (!input.idempotencyKey) {
     throw badRequest("Idempotency-Key is required");
   }
@@ -146,11 +151,34 @@ export async function awardStamp(
   if (!customer || customer.status !== "active") {
     throw forbidden("Customer account is not active");
   }
+  await assertCustomerActiveAtShop(String(customer._id), shopId);
 
   const shop = await Shop.findById(shopId);
 
   if (!shop || shop.status !== "active") {
     throw forbidden("Shop is not active");
+  }
+
+  if (
+    shop.settings?.loyalty?.requirePurchaseConfirmation !== false &&
+    !input.confirmed
+  ) {
+    throw badRequest("Confirmation is required before recording a stamp");
+  }
+
+  const minimumPurchaseAmount =
+    shop.settings?.loyalty?.minimumPurchaseAmount ?? 0;
+  if (input.purchaseAmount !== undefined || minimumPurchaseAmount > 0) {
+    const purchaseAmount = Number(input.purchaseAmount);
+    if (
+      !Number.isFinite(purchaseAmount) ||
+      purchaseAmount <= 0 ||
+      purchaseAmount < minimumPurchaseAmount
+    ) {
+      throw badRequest(
+        `Purchase amount must be at least ${minimumPurchaseAmount}`
+      );
+    }
   }
 
   const offer = await Offer.findOne({
@@ -422,6 +450,11 @@ export async function redeemReward(
 
   const shopId = String(req.shopId);
   const actorId = req.auth!.id;
+  const shop = await Shop.findById(shopId);
+  if (!shop) throw notFound("Shop not found");
+  if (shop.settings?.loyalty?.allowRewardRedemption === false) {
+    throw forbidden("Reward redemption is disabled for this shop");
+  }
 
   const existing = await LoyaltyTransaction.findOne({
     shopId,
@@ -449,6 +482,11 @@ export async function redeemReward(
   }
 
   await loadVerifiedSession(ticket.sessionId, shopId, ticket.jti);
+  const customer = await User.findById(ticket.customerId);
+  if (!customer || customer.status !== "active") {
+    throw forbidden("Customer account is not active");
+  }
+  await assertCustomerActiveAtShop(String(customer._id), shopId);
 
   const rewardQuery: Record<string, unknown> = {
     customerId: ticket.customerId,
@@ -553,7 +591,10 @@ export async function redeemReward(
           ? card.spendProgress
           : card.currentStamps;
 
-      if (offer.repeatable) {
+      if (
+        offer.repeatable &&
+        shop.settings?.loyalty?.autoResetAfterRedemption === true
+      ) {
         card.currentStamps = 0;
         card.spendProgress = 0;
         card.cycle += 1;
@@ -600,8 +641,6 @@ export async function redeemReward(
   } finally {
     await session.endSession();
   }
-
-  const shop = await Shop.findById(shopId);
 
   // Existing customer reward-redemption notification
   await notifyUser({

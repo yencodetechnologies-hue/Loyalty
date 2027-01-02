@@ -12,6 +12,25 @@ export interface RazorpaySubscription {
   notes?: Record<string, string>;
 }
 
+export interface RazorpayOrder {
+  id: string;
+  amount: number;
+  currency: string;
+  status: string;
+}
+
+export interface RazorpayPayment {
+  id: string;
+  order_id: string;
+  amount: number;
+  currency: string;
+  status: string;
+  method?: string;
+  error_description?: string;
+  error_reason?: string;
+  created_at?: number;
+}
+
 function requireApiCredentials() {
   if (!env.razorpayKeyId || !env.razorpayKeySecret) {
     throw new AppError(503, "Razorpay is not configured. Add the server-side API key ID and secret.", "PAYMENT_GATEWAY_NOT_CONFIGURED");
@@ -39,6 +58,13 @@ async function razorpayRequest<T>(path: string, method: "GET" | "POST", body?: u
     error?: { description?: string; reason?: string };
   };
   if (!response.ok) {
+    if (response.status === 401 || /authentication failed/i.test(result.error?.description ?? "")) {
+      throw new AppError(
+        503,
+        "Razorpay rejected the configured API credentials. Set a matching key ID and secret from the same test or live mode, then restart the backend.",
+        "PAYMENT_GATEWAY_AUTH_FAILED",
+      );
+    }
     throw new AppError(502, result.error?.description ?? "Razorpay could not complete the request.", "PAYMENT_GATEWAY_ERROR", {
       reason: result.error?.reason,
     });
@@ -93,6 +119,44 @@ export async function createRazorpaySubscription(
   });
 }
 
+export async function createRazorpayOrder(input: {
+  amount: number;
+  currency: string;
+  receipt: string;
+  notes: Record<string, string>;
+}): Promise<RazorpayOrder> {
+  if (!Number.isSafeInteger(input.amount) || input.amount < 100) {
+    throw badRequest("The payment amount must be at least ₹1.");
+  }
+  const order = await razorpayRequest<RazorpayOrder>("/orders", "POST", {
+    amount: input.amount,
+    currency: input.currency,
+    receipt: input.receipt.slice(0, 40),
+    payment_capture: 1,
+    notes: input.notes,
+  });
+  if (!order.id || order.amount !== input.amount || order.currency !== input.currency) {
+    throw new AppError(502, "Razorpay returned an order that does not match the requested amount and currency.", "PAYMENT_GATEWAY_INVALID_ORDER");
+  }
+  return order;
+}
+
+export async function getRazorpayPayment(id: string): Promise<RazorpayPayment> {
+  return razorpayRequest<RazorpayPayment>(`/payments/${encodeURIComponent(id)}`, "GET");
+}
+
+export async function captureRazorpayPayment(
+  id: string,
+  amount: number,
+  currency: string,
+): Promise<RazorpayPayment> {
+  return razorpayRequest<RazorpayPayment>(
+    `/payments/${encodeURIComponent(id)}/capture`,
+    "POST",
+    { amount, currency },
+  );
+}
+
 export async function getRazorpaySubscription(id: string): Promise<RazorpaySubscription> {
   return razorpayRequest<RazorpaySubscription>(`/subscriptions/${encodeURIComponent(id)}`, "GET");
 }
@@ -112,6 +176,14 @@ export function verifyCheckoutSignature(paymentId: string, subscriptionId: strin
   requireApiCredentials();
   const expected = createHmac("sha256", env.razorpayKeySecret)
     .update(`${paymentId}|${subscriptionId}`)
+    .digest("hex");
+  return safeHexEqual(expected, signature);
+}
+
+export function verifyOrderSignature(orderId: string, paymentId: string, signature: string) {
+  requireApiCredentials();
+  const expected = createHmac("sha256", env.razorpayKeySecret)
+    .update(`${orderId}|${paymentId}`)
     .digest("hex");
   return safeHexEqual(expected, signature);
 }

@@ -12,4 +12,6 @@ export { AdminSettings } from "./AdminSettings";
 export { AuditLog } from "./AuditLog";
 export { SubscriptionPlan } from "./SubscriptionPlan";
 export { ShopSubscription } from "./ShopSubscription";
+export { SubscriptionTransaction } from "./SubscriptionTransaction";
+export { InvoiceCounter } from "./InvoiceCounter";
 export { OtpChallenge } from "./OtpChallenge";

@@ -142,6 +142,11 @@ describe("loyalty security workflow", () => {
   it("awards stamps on the server, unlocks one reward, and rejects duplicate redemption", async () => {
     const admin = await loginAdmin();
     const shop = await createShop(admin, "12");
+    const settings = await request(app)
+      .put("/api/shop/settings")
+      .set("Authorization", `Bearer ${shop.token}`)
+      .send({ settings: { loyalty: { autoResetAfterRedemption: true } } });
+    expect(settings.status).toBe(200);
     const offerId = await createOffer(shop.token);
     const customer = await registerCustomer("9876500012");
 

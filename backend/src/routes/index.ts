@@ -332,6 +332,13 @@ shopRouter.get(
   asyncHandler(shop.listCustomers)
 );
 
+shopRouter.put(
+  "/customers/:id/status",
+  authorize("shop_owner"),
+  validate(schemas.shopCustomerStatusSchema),
+  asyncHandler(shop.setCustomerStatus)
+);
+
 shopRouter.get(
   "/loyalty-cards",
   requireStaffPermission("view_customers"),
@@ -374,7 +381,6 @@ shopRouter.get(
 shopRouter.get(
   "/reports/export",
   requireStaffPermission("view_reports"),
-  requireShopEntitlement("report_exports"),
   asyncHandler(shop.exportReports)
 );
 
@@ -393,6 +399,13 @@ shopRouter.post(
   requireShopEntitlement("staff_management"),
   validate(schemas.staffSchema),
   asyncHandler(shop.createStaff)
+);
+
+shopRouter.delete(
+  "/staff/:id",
+  authorize("shop_owner"),
+  requireShopEntitlement("staff_management"),
+  asyncHandler(shop.deleteStaff)
 );
 
 shopRouter.put(
@@ -418,6 +431,12 @@ shopRouter.put(
   asyncHandler(shop.updateSettings)
 );
 
+shopRouter.post(
+  "/settings/qr/regenerate",
+  authorize("shop_owner"),
+  asyncHandler(shop.regenerateShopCode)
+);
+
 // ==========================================
 // SHOP SUBSCRIPTIONS
 // ==========================================
@@ -438,6 +457,22 @@ shopRouter.post(
   authorize("shop_owner"),
   validate(schemas.subscriptionVerifySchema),
   asyncHandler(subscription.verifyCheckout),
+);
+shopRouter.post(
+  "/subscription/payment-failure",
+  authorize("shop_owner"),
+  validate(schemas.subscriptionPaymentFailureSchema),
+  asyncHandler(subscription.markPaymentFailure),
+);
+shopRouter.get(
+  "/subscription/transactions",
+  authorize("shop_owner"),
+  asyncHandler(subscription.listTransactions),
+);
+shopRouter.get(
+  "/subscription/transactions/:id/invoice",
+  authorize("shop_owner"),
+  asyncHandler(subscription.downloadInvoice),
 );
 shopRouter.post(
   "/subscription/cancel",
@@ -479,7 +514,7 @@ router.post(
   authenticate,
   authorize("shop_owner", "shop_staff"),
   requireShopScope,
-  requireStaffPermission("scan"),
+  requireStaffPermission("add_stamps"),
   validate(schemas.awardSchema),
   asyncHandler(loyalty.award)
 );

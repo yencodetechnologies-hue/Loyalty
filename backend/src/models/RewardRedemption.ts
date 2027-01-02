@@ -23,4 +23,6 @@ const schema = new Schema<IRewardRedemption>(
   { timestamps: true }
 );
 
+schema.index({ shopId: 1, redeemedAt: -1 });
+
 export const RewardRedemption = mongoose.model<IRewardRedemption>("RewardRedemption", schema);

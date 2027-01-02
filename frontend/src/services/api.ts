@@ -104,12 +104,40 @@ export function apiError(error: unknown) {
   return err.response?.data?.error?.message || err.message || "Something went wrong";
 }
 
-export async function downloadExport(path: string, filename: string) {
-  const response = await api.get(path, { responseType: "blob" });
-  const url = URL.createObjectURL(response.data);
+async function downloadErrorMessage(error: unknown) {
+  const data = (error as { response?: { data?: unknown } }).response?.data;
+  if (data instanceof Blob) {
+    try {
+      const payload = JSON.parse(await data.text()) as { error?: { message?: string } };
+      if (payload.error?.message) return payload.error.message;
+    } catch {
+      return apiError(error);
+    }
+  }
+  return apiError(error);
+}
+
+export async function downloadExport(path: string, filename?: string) {
+  let response;
+  try {
+    response = await api.get(path, { responseType: "blob" });
+  } catch (error) {
+    throw new Error(await downloadErrorMessage(error));
+  }
+  const blob = response.data as Blob;
+  if (!blob.size) throw new Error("The report export is empty.");
+
+  const disposition = response.headers["content-disposition"] as string | undefined;
+  const serverFilename = disposition?.match(/filename="?([^";]+)"?/i)?.[1];
+  const downloadName = filename ?? serverFilename ?? "report-export";
+  const url = URL.createObjectURL(blob);
   const link = document.createElement("a");
   link.href = url;
-  link.download = filename;
+  link.download = downloadName;
+  document.body.appendChild(link);
   link.click();
-  URL.revokeObjectURL(url);
+  window.setTimeout(() => {
+    link.remove();
+    URL.revokeObjectURL(url);
+  }, 1000);
 }

@@ -1,0 +1,42 @@
+.admin-shops-page .shop-management-page { gap: 10px; }
+.admin-shops-page .shop-page-hero { height: 100px; min-height: 100px; }
+.admin-shops-page .shop-management-stat-copy > span { font-size: 11px; }
+.admin-shops-page .shop-management-search { height: 36px; }
+.admin-shops-page .shop-management-search input { font-size: 13px; }
+.admin-shops-page .shop-management-toolbar-actions > label,
+.admin-shops-page .admin-shops-export,
+.admin-shops-page .admin-shops-add { min-height: 36px; font-size: 12px; }
+.admin-shops-page .admin-shops-export,
+.admin-shops-page .admin-shops-add { display: inline-flex; align-items: center; justify-content: center; gap: 7px; border: 1px solid #dfbde9; border-radius: 7px; padding: 0 13px; background: #fff; color: #65117f; font-weight: 750; text-decoration: none; }
+.admin-shops-page .admin-shops-add { border-color: #741494; background: linear-gradient(90deg,#8420a0,#65117f); color: #fff; box-shadow: 0 3px 8px #7e22ce26; }
+.admin-shops-page .admin-shops-export:hover { background: #fcf4ff; }
+.admin-shops-page .admin-shops-add:hover { filter: brightness(1.08); }
+.admin-shops-page .shop-management-table { min-width: 780px; }
+.admin-shops-page .shop-management-table th { padding: 9px 10px; font-size: 11px; }
+.admin-shops-page .shop-management-table td { padding: 6px 10px; font-size: 12px; }
+.admin-shop-name { display: inline-flex; min-width: 118px; align-items: center; gap: 8px; color: #321044; text-decoration: none; }
+.admin-shop-name:hover b { color: #a21caf; }
+.admin-shop-avatar { display: grid; width: 30px; height: 30px; flex: 0 0 30px; place-items: center; border-radius: 7px; background: #fbe5fa; font-size: 17px; }
+.admin-shop-name > span:last-child { display: grid; gap: 1px; }
+.admin-shop-name b { font-size: 12px; line-height: 1.1; }
+.admin-shop-name small { color: #826e8b; font-size: 10px; }
+.admin-shop-owner { display: inline-flex; align-items: center; gap: 7px; white-space: nowrap; }
+.admin-shop-owner i { display: grid; width: 20px; height: 20px; place-items: center; border-radius: 50%; background: #f2dafa; color: #8717a0; font-size: 10px; font-style: normal; font-weight: 800; }
+.admin-shop-city,.admin-shop-date { display: inline-flex; align-items: center; gap: 6px; white-space: nowrap; }
+.admin-shop-city svg { color: #a21caf; }
+.admin-shop-date { font-size: 11px; }
+.admin-shop-status { display: inline-flex; align-items: center; gap: 6px; border-radius: 999px; padding: 3px 9px; font-size: 11px; font-weight: 750; white-space: nowrap; }
+.admin-shop-status i { width: 7px; height: 7px; border-radius: 50%; background: currentColor; }
+.admin-shop-status.is-active { background: #e1f5e7; color: #16823e; }
+.admin-shop-status.is-pending { background: #fff0db; color: #b65b14; }
+.admin-shop-status.is-inactive { background: #efedf2; color: #746b7c; }
+.admin-shop-actions { display: inline-flex; align-items: center; justify-content: center; gap: 5px; }
+.admin-shop-actions a,.admin-shop-actions button { display: grid; width: 25px; height: 25px; place-items: center; border: 1px solid #e6c6ef; border-radius: 6px; background: #fbf2ff; color: #8717a0; }
+.admin-shop-actions a:hover,.admin-shop-actions button:hover { background: #f2dcfa; }
+.admin-shop-actions button { color: #db327d; }
+.admin-shop-more { color: #70437e; }
+@media (max-width: 640px) {
+  .admin-shops-page .shop-management-toolbar-actions { flex-wrap: wrap; }
+  .admin-shops-page .shop-management-toolbar-actions > label { flex: 1; }
+  .admin-shops-page .shop-page-hero { height: 92px; min-height: 92px; }
+}

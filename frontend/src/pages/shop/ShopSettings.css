@@ -1,1 +1,22 @@
 .shop-settings-header-group { display: flex; flex-direction: column; gap: 5px; }
+
+.shop-settings-number-input { -moz-appearance: textfield; }
+.shop-settings-number-input::-webkit-inner-spin-button,
+.shop-settings-number-input::-webkit-outer-spin-button { -webkit-appearance: none; margin: 0; }
+
+@media print {
+  body * { visibility: hidden !important; }
+  .shop-settings-qr-print,
+  .shop-settings-qr-print * { visibility: visible !important; }
+  .shop-settings-qr-print {
+    position: fixed !important;
+    inset: 0;
+    display: flex !important;
+    min-height: 100vh;
+    align-items: center;
+    justify-content: center;
+    border: 0 !important;
+    background: #fff !important;
+  }
+  @page { margin: 12mm; }
+}
